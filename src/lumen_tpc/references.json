@@ -225,30 +225,6 @@
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/gdml.tar.gz",
    "sha256": "sha256:58d5eb0c26826a93a105be1902968248d9c6441df7e16d1033ffbbb7c80f1138"
   },
-  "mc-gate-lartpc-de9e145": {
-   "files": {
-    "microboone_photons.npz": "sha256:9352023aeaf6e26920a2386e1b9aed96e93cac2a7e2e7c3ecf2d346d1b9fc3d8",
-    "microboone_record.npz": "sha256:5d90be8e1e8ebaf471d9d911a1d2533d300486c69a76d2a6ae54125301009b7b",
-    "sbnd_photons.npz": "sha256:0cbf3f2f549a2f0cdb43189d4dbec7f9d4b833e8534ad67e7b2d0723f035642b",
-    "sbnd_record.npz": "sha256:04427f3af0c142042c52a1a702488a68d2888f4ab2ee6511832d2641beee104f"
-   },
-   "id": "mc-gate-lartpc-de9e145",
-   "inputs": {
-    "microboone_photons.npz": "microboone_photons.npz",
-    "microboone_record.npz": "microboone_record.npz",
-    "sbnd_photons.npz": "sbnd_photons.npz",
-    "sbnd_record.npz": "sbnd_record.npz"
-   },
-   "producer": {
-    "commit": "de9e145",
-    "lumen": "lumen p3/final (lumen-tpc 7abf903)",
-    "photons": "fixed emission rows per detector (FromArrays), sampled once from the detector's golden event by lumen's port of 0.1",
-    "tool": "gates/mc_gate.py (lumen.compare.mc record: 16 seeds x 65,536 photons, the arrivals and the derivatives along each family key)"
-   },
-   "reduced": "2026-11-19",
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/mc-gate-lartpc-de9e145.tar.gz",
-   "sha256": "sha256:60780c51dbb53cfb284acb597aee0c1d5718781dc7814939aa7a33bc819f0082"
-  },
   "sbnd-g4ref-export": {
    "chunks": 60,
    "files": {

@@ -9,7 +9,6 @@ first use. Each product's `producer` entry in the manifest records the tool, its
 | `sbnd-g4ref-original`, `microboone-g4ref-original` | g4ref on the original GDMLs: their producers' `run` blocks with lumen's `tools/g4ref` (`references.sh --runs`, `make_store.sh --runs`) |
 | `sbnd-g4ref-export`, `microboone-g4ref-export` | g4ref on the overlap-free exports (`python -m lumen.compare.ownership`), the same way |
 | `mc-gate-tpc-3b241f1` | lumen's `tools/g4ref/mc_store.sh STORE ID lumen_tpc ...`: the MC gate's records at lumen 3b241f1 (`python -m lumen.compare gate --package lumen_tpc`, each record's environment inside it and in the producer) and the same photon files; the mc checks gate on it |
-| `mc-gate-lartpc-de9e145` | lumen's `tools/g4ref/mc_store.sh STORE ID lumen_tpc ...`: the MC gate's records (`python -m lumen.compare.mc gate --package lumen_tpc`) and its photon files (the id predates the package's name); superseded by mc-gate-tpc-3b241f1 (records before lumen eff19b9, which draws the unpolarised linear state by rng.uniforms: new bits, the same light in expectation) |
 
 `microboone_optics.gdml` (inside `microboone-g4ref-original`) is written by `microboone_optics.py` from the product
 `gdml`'s `microboone.gdml` (sha256 f18c8e60...) and this package's LArSoft tables: its output is the stored file byte for
