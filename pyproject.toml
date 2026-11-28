@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lumen-tpc"
-version = "0.2.0"
+version = "0.2.2"
 description = "lumen for liquid-argon TPC detectors (LArSoft: SBND, MicroBooNE, ICARUS; DUNE)."
 readme = "README.md"
 license = "Apache-2.0"

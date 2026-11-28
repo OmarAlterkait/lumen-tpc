@@ -7,12 +7,12 @@ Owns: LArSoft recipes, LArSoft public optics tables, sensor data and PDS mapping
 ## Install
 
 ```bash
-pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.0"
+pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.2"
 ```
 
-This installs lumen 0.2.0 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
+This installs lumen 0.2.2 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
 package). For a GPU, install lumen's `cuda` extra too and follow [Installing
-lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.0/docs/howto/install.md) (the CUDA 12 driver, the caches).
+lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/install.md) (the CUDA 12 driver, the caches).
 The reference data (the GDMLs this package does not ship, Geant4 and the experiments' reference runs) is fetched on
 first use from this repository's release assets into `LUMEN_DATA`, or `data` under lumen's cache root
 (`LUMEN_CACHE`) when it is unset, and checked by sha256. `LUMEN_ASSETS` names a mirror of the release assets
