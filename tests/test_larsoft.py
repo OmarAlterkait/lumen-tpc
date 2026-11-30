@@ -260,15 +260,16 @@ def test_the_g4ref_references_gate():
 
 
 def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():
-    """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector but ICARUS, whose
-    inputs are given by path at conversion: each entry names the parameter keys it differentiates, and its photons come
-    from the gradients entry of the same name."""
+    """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector whose
+    inputs ship (a recipe made from inputs given by path at conversion has no record): each entry names the parameter
+    keys it differentiates, and its photons come from the gradients entry of the same name."""
     import json
 
     m = json.loads(Path(REFERENCES).read_text())
     mc = {e["name"]: e for e in m["checks"]["mc"]}
     grads = {e["name"] for e in m["checks"]["gradients"]}
-    assert set(mc) == set(DETECTORS) - {"icarus"}
+    by_path = {n for n, d in DETECTORS.items() if callable(d.recipe)}  # a recipe made from inputs given by path
+    assert set(mc) == set(DETECTORS) - by_path
     for name, e in mc.items():
         assert set(e) == {"name", "detector", "keys"} and e["keys"] and name in grads, e
     assert not any(p.startswith("mc-gate-") and not p.endswith("3b241f1") for p in m["products"])
