@@ -83,19 +83,15 @@
     "detector": "sbnd",
     "name": "sbnd",
     "photons": "sbnd_photons.npz",
-    "photons_per_seed": 65536,
     "record": "sbnd_record.npz",
-    "reference": "mc-gate-tpc-3b241f1",
-    "seeds": 16
+    "reference": "mc-gate-tpc-3b241f1"
    },
    {
     "detector": "microboone",
     "name": "microboone",
     "photons": "microboone_photons.npz",
-    "photons_per_seed": 65536,
     "record": "microboone_record.npz",
-    "reference": "mc-gate-tpc-3b241f1",
-    "seeds": 16
+    "reference": "mc-gate-tpc-3b241f1"
    }
   ]
  },
