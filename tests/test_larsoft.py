@@ -98,12 +98,13 @@ def _split_edge():
 def test_the_g4ref_runs_split_at_the_manifest_s_energy():
     """SBND's and MicroBooNE's g4ref runs (the manifest's producers' run blocks), on the original GDML and on the
     export, split the light at the manifest's split_ev (larsim's PhotonHitConverter energy), the energy the value
-    sets' band edge and the charge check read."""
+    sets' band edge and the charge check read. (The detectors without WLS, DUNE's, have no split to check.)"""
     import json
 
     split = references.spec("charge", "sbnd", (REFERENCES,))["split_ev"]
     products = json.loads(Path(REFERENCES).read_text())["products"]
-    runs = {k: e["producer"] for k, e in products.items() if "run" in (e.get("producer") or {})}
+    runs = {k: e["producer"] for k, e in products.items()
+            if "run" in (e.get("producer") or {}) and k.startswith(("sbnd-", "microboone-"))}  # fmt: skip
     flags = {k: p["run"].get("flags", p.get("flags", [])) for k, p in runs.items()}
     assert set(flags) == {"sbnd-g4ref-original", "microboone-g4ref-original", "sbnd-g4ref-export",
                           "microboone-g4ref-export"}, flags  # fmt: skip
