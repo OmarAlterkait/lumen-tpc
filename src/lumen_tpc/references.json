@@ -226,6 +226,34 @@
     "photons": "microboone_photons.npz",
     "record": "microboone_record.npz",
     "reference": "mc-gate-tpc-31c349d"
+   },
+   {
+    "detector": "dune_fd1",
+    "name": "dune_fd1",
+    "photons": "dune_fd1_photons.npz",
+    "record": "dune_fd1_record.npz",
+    "reference": "mc-gate-tpc-4ed3a98"
+   },
+   {
+    "detector": "dune_fd1_1x2x6",
+    "name": "dune_fd1_1x2x6",
+    "photons": "dune_fd1_1x2x6_photons.npz",
+    "record": "dune_fd1_1x2x6_record.npz",
+    "reference": "mc-gate-tpc-4ed3a98"
+   },
+   {
+    "detector": "dune_fd2",
+    "name": "dune_fd2",
+    "photons": "dune_fd2_photons.npz",
+    "record": "dune_fd2_record.npz",
+    "reference": "mc-gate-tpc-4ed3a98"
+   },
+   {
+    "detector": "dune_ndlar",
+    "name": "dune_ndlar",
+    "photons": "dune_ndlar_photons.npz",
+    "record": "dune_ndlar_record.npz",
+    "reference": "mc-gate-tpc-4ed3a98"
    }
   ]
  },
@@ -918,6 +946,88 @@
    "reduced": "2026-11-30",
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/gdml-dune-1861034b.tar.gz",
    "sha256": "sha256:45fe23d22cb16a4631c6cfeb147e2ede1bf3057bb7b69ac1c68bbab49886eeb3"
+  },
+  "mc-gate-tpc-4ed3a98": {
+   "files": {
+    "dune_fd1_1x2x6_photons.npz": "sha256:15139f360cdf01347a6f0834189473fbf595bccd3e06e1b9f5b04f9fb2a2a0a7",
+    "dune_fd1_1x2x6_record.npz": "sha256:3e62287af656daab8e1da9c33e65bf9e3ae98a8e9e125769315e6e9c7354280d",
+    "dune_fd1_photons.npz": "sha256:9a078287814123abacc25cfdd094872452044bc9d49f88d7204a3717824b3cc6",
+    "dune_fd1_record.npz": "sha256:5f9ebb29019255b77822a76893bed30482ef0932decee4aa0aaf7fe96491421a",
+    "dune_fd2_photons.npz": "sha256:2f76016e5f3acfe748e05f8f7a4fc6ee64d60d6e1dec5b8a7ad6dcd57db88fb1",
+    "dune_fd2_record.npz": "sha256:c148770b9f086a01f0cf94b0b1f9af13d91c41bcd5e5eb6c1b838da329e9a0f5",
+    "dune_ndlar_photons.npz": "sha256:275de487ecbeff3f8471e993ee0710e59696a4901d239c8e3befa2e9c7970339",
+    "dune_ndlar_record.npz": "sha256:2966503b4ffd526a189a4772320007609b8d7b2ae188dfcac6a9cb5496c4b233"
+   },
+   "id": "mc-gate-tpc-4ed3a98",
+   "inputs": {
+    "dune_fd1_1x2x6_photons.npz": "dune_fd1_1x2x6_photons.npz",
+    "dune_fd1_1x2x6_record.npz": "dune_fd1_1x2x6_record.npz",
+    "dune_fd1_photons.npz": "dune_fd1_photons.npz",
+    "dune_fd1_record.npz": "dune_fd1_record.npz",
+    "dune_fd2_photons.npz": "dune_fd2_photons.npz",
+    "dune_fd2_record.npz": "dune_fd2_record.npz",
+    "dune_ndlar_photons.npz": "dune_ndlar_photons.npz",
+    "dune_ndlar_record.npz": "dune_ndlar_record.npz"
+   },
+   "producer": {
+    "commit": "4ed3a98",
+    "lumen": "lumen 4ed3a98 (lumen-tpc consol/validation; tallymap v0.9.0 cef8f49)",
+    "photons": "fixed emission rows per detector (FromArrays): tools/g4ref/mc_photons.py PACKAGE NAME DET --keys ... (65,536 isotropic photons from the gradients entry's sources, jax.random.key(0)); the keys: dune_fd1: surfaces/steel/REFLECTIVITY, materials/LAr/ABSLENGTH, materials/LAr/RAYLEIGH; dune_fd1_1x2x6: surfaces/steel/REFLECTIVITY, materials/LAr/ABSLENGTH, materials/LAr/RAYLEIGH; dune_fd2: surfaces/steel/REFLECTIVITY, materials/LAr/ABSLENGTH, materials/LAr/RAYLEIGH; dune_ndlar: materials/LAr/ABSLENGTH, materials/LAr/RAYLEIGH",
+    "tool": "python -m lumen.compare gate --package lumen_tpc (lumen.compare.mc record: 16 seeds x 65,536 photons, the arrivals and the derivatives along each family key)",
+    "environment": {
+     "dune_fd1": {
+      "commits": {
+       "lumen": "0.2.2.dev108+g4ed3a98 (tree 4ed3a986551a)",
+       "tallymap": "0.9.0",
+       "jax": "0.6.2",
+       "jaxlib": "0.6.2",
+       "cuda": "PJRT C API cuda 12080",
+       "nvrtc": "12.9.86"
+      },
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "date": "2026-11-30 02:23"
+     },
+     "dune_fd1_1x2x6": {
+      "commits": {
+       "lumen": "0.2.2.dev108+g4ed3a98 (tree 4ed3a986551a)",
+       "tallymap": "0.9.0",
+       "jax": "0.6.2",
+       "jaxlib": "0.6.2",
+       "cuda": "PJRT C API cuda 12080",
+       "nvrtc": "12.9.86"
+      },
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "date": "2026-11-30 02:23"
+     },
+     "dune_fd2": {
+      "commits": {
+       "lumen": "0.2.2.dev108+g4ed3a98 (tree 4ed3a986551a)",
+       "tallymap": "0.9.0",
+       "jax": "0.6.2",
+       "jaxlib": "0.6.2",
+       "cuda": "PJRT C API cuda 12080",
+       "nvrtc": "12.9.86"
+      },
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "date": "2026-11-30 02:24"
+     },
+     "dune_ndlar": {
+      "commits": {
+       "lumen": "0.2.2.dev108+g4ed3a98 (tree 4ed3a986551a)",
+       "tallymap": "0.9.0",
+       "jax": "0.6.2",
+       "jaxlib": "0.6.2",
+       "cuda": "PJRT C API cuda 12080",
+       "nvrtc": "12.9.86"
+      },
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "date": "2026-11-30 02:25"
+     }
+    }
+   },
+   "reduced": "2026-11-30",
+   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/mc-gate-tpc-4ed3a98.tar.gz",
+   "sha256": "sha256:ae8835dd5342d52cbb202e33da986a30e34870ffc1260eb6425bb525b14595af"
   }
  }
 }

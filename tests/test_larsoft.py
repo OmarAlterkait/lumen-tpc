@@ -260,13 +260,13 @@ def test_the_g4ref_references_gate():
 
 
 def test_every_detector_s_mc_gate_inputs_are_in_the_manifest():
-    """Each detector's MC gate photon file and reference record are files of a manifest product (sha256 pinned): SBND
-    and MicroBooNE (the other detectors have no MC gate record)."""
+    """Each detector's MC gate photon file and reference record are files of a manifest product (sha256 pinned): every
+    detector but ICARUS, whose inputs are given by path at conversion (no record can ship)."""
     import json
 
     m = json.loads(Path(REFERENCES).read_text())
     mc = {e["name"]: e for e in m["checks"]["mc"]}
-    assert set(mc) == {"sbnd", "microboone"} and set(mc) <= set(DETECTORS)
+    assert set(mc) == set(DETECTORS) - {"icarus"}
     for e in mc.values():
         files = m["products"][e["reference"]]["files"]
         assert e["photons"] in files and e["record"] in files
