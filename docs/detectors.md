@@ -99,6 +99,6 @@ Geant4 locates them on the overlap-free export) passes on both.
 
 `python -m lumen.compare charge|geometry|gradients NAME --package lumen_tpc --detector-file NAME.lumen` runs lumen's
 checks (`lumen.compare`) with this package's reference manifest (`src/lumen_tpc/references.json`); the records make
-`docs/validation-report.md` (`python -m lumen.compare report`); the reference products are fetched on first use
-(`refs/README.md` says how each was made). These, and the gradient gates on 64 seeds, need a GPU and run before a
+`docs/validation-report.md` (`python -m lumen.compare report`); the references are built from the manifest's recipes
+in lumen's lumen-sim image (`python -m lumen.compare reference build`; `refs/README.md` says what each recipe runs). These, and the gradient gates on 64 seeds, need a GPU and run before a
 release, not in CI.

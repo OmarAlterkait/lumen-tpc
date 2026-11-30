@@ -26,7 +26,7 @@
     "name": "dune_fd1",
     "nt": 1000,
     "photons_factor": 1.0,
-    "reference": "dune-fd1-g4ref-export-7c5f402a"
+    "reference": "dune-fd1-g4ref-export"
    },
    {
     "detector": "dune_fd1_1x2x6",
@@ -34,7 +34,7 @@
     "name": "dune_fd1_1x2x6",
     "nt": 1000,
     "photons_factor": 1.0,
-    "reference": "dune-fd1-1x2x6-g4ref-export-7c5f402a"
+    "reference": "dune-fd1-1x2x6-g4ref-export"
    },
    {
     "detector": "dune_fd2",
@@ -42,7 +42,7 @@
     "name": "dune_fd2",
     "nt": 1000,
     "photons_factor": 1.0,
-    "reference": "dune-fd2-g4ref-export-7c5f402a"
+    "reference": "dune-fd2-g4ref-export"
    },
    {
     "detector": "dune_ndlar",
@@ -50,7 +50,7 @@
     "name": "dune_ndlar",
     "nt": 1000,
     "photons_factor": 1.0,
-    "reference": "dune-ndlar-g4ref-export-7c5f402a"
+    "reference": "dune-ndlar-g4ref-export"
    },
    {
     "detector": "sbnd",
@@ -78,27 +78,19 @@
    },
    {
     "detector": "dune_fd1",
-    "gdml": "dune10kt_v6_refactored_nowires.gdml",
-    "name": "dune_fd1",
-    "reference": "gdml-dune-1861034b"
+    "name": "dune_fd1"
    },
    {
     "detector": "dune_fd1_1x2x6",
-    "gdml": "dune10kt_v6_refactored_1x2x6.gdml",
-    "name": "dune_fd1_1x2x6",
-    "reference": "gdml-dune-1861034b"
+    "name": "dune_fd1_1x2x6"
    },
    {
     "detector": "dune_fd2",
-    "gdml": "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml",
-    "name": "dune_fd2",
-    "reference": "gdml-dune-1861034b"
+    "name": "dune_fd2"
    },
    {
     "detector": "dune_ndlar",
-    "gdml": "nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml",
-    "name": "dune_ndlar",
-    "reference": "gdml-dune-1861034b"
+    "name": "dune_ndlar"
    }
   ],
   "gradients": [
@@ -285,101 +277,6 @@
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/g4ref-events-tpc-933e631d.tar.gz",
    "sha256": "sha256:aecf28935d32953c5c605345e4175d379fb7db38232be3ebc917e7c9ad7c58be"
   },
-  "microboone-g4ref-original": {
-   "chunks": 100,
-   "files": {
-    "hits.npz": "sha256:023c6e963f642e20179fd14f2b3709c88f4dba95cad23b9ef6493df9fd99ebc7",
-    "launched.json": "sha256:4a26b76636dd608bd84b8fdf5622dcd16f1099960c372f312682f0a49d70ed63",
-    "microboone_optics.gdml": "sha256:2268bca0b7180cfbcddd15b8f70e7260281e68eff3723d83097583068fdd9065",
-    "sensors.csv": "sha256:937a4c8e057e434b15dbbcfb54e7ccc04a4398bbdc1aa7db37a8e7560fb09809",
-    "sources.cfg": "sha256:d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa"
-   },
-   "hits": 2436386,
-   "id": "microboone-g4ref-original",
-   "inputs": {
-    "microboone_optics.gdml": "microboone_optics.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "microboone_sources_2e7.cfg",
-    "config_sha256": "d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa",
-    "flags": [],
-    "gdml": "microboone_optics.gdml",
-    "gdml_sha256": "2268bca0b7180cfbcddd15b8f70e7260281e68eff3723d83097583068fdd9065",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 100,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/microboone_sources_2e7.cfg",
-     "flags": [
-      "--split-ev",
-      "6.19"
-     ],
-     "gdml": "lumen/g4ref/geom/microboone_optics.gdml",
-     "time": "00:20:00"
-    },
-    "seed": 20261101,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-09",
-   "sensors": 30,
-   "sources": 5,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/microboone-g4ref-original.tar.gz",
-   "sha256": "sha256:cf48b39fa97b08db47af46922f35af7110fd98b5dbe5e2594d9e71444966b8f2"
-  },
-  "sbnd-g4ref-original": {
-   "chunks": 60,
-   "files": {
-    "hits.npz": "sha256:08faa55d1afea70debc2ebb9842615c8c2aab301aed5e13506e08ed1b8983240",
-    "launched.json": "sha256:aa1b59accdac9b6b35c61c83ec71ef1594f18f950aa65b1636049dee8439e426",
-    "sensors.csv": "sha256:d5d9abc7c03ee15dd8f033709ae1c28aabf6457bfe0153abce81e8fcdb33553e",
-    "sources.cfg": "sha256:573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f"
-   },
-   "hits": 3865571,
-   "id": "sbnd-g4ref-original",
-   "inputs": {},
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "sbnd_sources_1e7.cfg",
-    "config_sha256": "573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f",
-    "flags": [],
-    "gdml": "sbnd_v02_00_full_simulation.gdml",
-    "gdml_sha256": "c60ee8dc491b3c9bda78ee193cece862ce80602a06434c29ae4a1646c476bf34",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 60,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/sbnd_sources_1e7.cfg",
-     "flags": [
-      "--split-ev",
-      "6.19"
-     ],
-     "gdml": "geom_query/gdml/sbnd_v02_00_full_simulation.gdml",
-     "time": "00:30:00"
-    },
-    "seed": 20261029,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-09",
-   "sensors": 312,
-   "sources": 6,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/sbnd-g4ref-original.tar.gz",
-   "sha256": "sha256:ae2a80e1fc51cb86e1a80601db2065f7e53a317bceab078aef3bffaeb37960dc"
-  },
   "gdml": {
    "files": {
     "microboone.gdml": "sha256:f18c8e60aefb445b335598727ebd879b9c740cc608a3c85736eae3c4f849e970",
@@ -415,354 +312,6 @@
    },
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/gdml.tar.gz",
    "sha256": "sha256:58d5eb0c26826a93a105be1902968248d9c6441df7e16d1033ffbbb7c80f1138"
-  },
-  "sbnd-g4ref-export": {
-   "chunks": 60,
-   "files": {
-    "hits.npz": "sha256:3f55d44d04c93f8b2267e4086e5f0061ba50ff962578e51f54349db26385e0e7",
-    "launched.json": "sha256:aa1b59accdac9b6b35c61c83ec71ef1594f18f950aa65b1636049dee8439e426",
-    "sbnd_owned.gdml": "sha256:2d5b93701713cf636e2822e3eeedde33de3b39f1f4d29de5716d75f8ff4dccef",
-    "sensors.csv": "sha256:d5d9abc7c03ee15dd8f033709ae1c28aabf6457bfe0153abce81e8fcdb33553e",
-    "sources.cfg": "sha256:573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f"
-   },
-   "hits": 3863195,
-   "id": "sbnd-g4ref-export",
-   "inputs": {
-    "sbnd_owned.gdml": "sbnd_owned.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "sbnd_sources_1e7.cfg",
-    "config_sha256": "573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f",
-    "export": {
-     "detector": "sbnd",
-     "detector_digest": "sha256:968f0ca170a4a4c45da13be48da62c01342e0a07d6232844a768d908ffd8d2d9",
-     "lossless": true,
-     "lumen": "0.1.4.dev457+g054390d",
-     "notes": [
-      "volFieldCage in volCryostat less boxCryostatUllage"
-     ],
-     "original": "sbnd-g4ref-original",
-     "sha256": "sha256:2d5b93701713cf636e2822e3eeedde33de3b39f1f4d29de5716d75f8ff4dccef",
-     "tool": "lumen.compare.ownership"
-    },
-    "flags": [
-     "--split-ev",
-     "6.19"
-    ],
-    "gdml": "sbnd_owned.gdml",
-    "gdml_sha256": "2d5b93701713cf636e2822e3eeedde33de3b39f1f4d29de5716d75f8ff4dccef",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 60,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/sbnd_sources_1e7.cfg",
-     "gdml": "lumen/g4ref/export_min2/sbnd_owned.gdml",
-     "time": "03:00:00"
-    },
-    "seed": 20265029,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-19",
-   "sensors": 312,
-   "sources": 6,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/sbnd-g4ref-export.tar.gz",
-   "sha256": "sha256:bc7d0c61c5205fb5efbe367af518b321237cccb5b2cc998ed892ea96451d2ca3"
-  },
-  "microboone-g4ref-export": {
-   "chunks": 100,
-   "files": {
-    "hits.npz": "sha256:48964d83fb6c4eb544db59af4b0935974c46247fbf4278c97ad1fdce712491d2",
-    "launched.json": "sha256:4a26b76636dd608bd84b8fdf5622dcd16f1099960c372f312682f0a49d70ed63",
-    "microboone_owned.gdml": "sha256:53184e59f456a33cd682de6d8ccb44b173d37cbc81281ba0aed62abaa67cd861",
-    "sensors.csv": "sha256:937a4c8e057e434b15dbbcfb54e7ccc04a4398bbdc1aa7db37a8e7560fb09809",
-    "sources.cfg": "sha256:d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa"
-   },
-   "hits": 1910707,
-   "id": "microboone-g4ref-export",
-   "inputs": {
-    "microboone_owned.gdml": "microboone_owned.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "microboone_sources_2e7.cfg",
-    "config_sha256": "d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa",
-    "export": {
-     "detector": "microboone",
-     "detector_digest": "sha256:c052766c2c0a83088efc7f34c921e5ac3c481ea45f8a5f4a9716bd3ae5d96864",
-     "lossless": true,
-     "lumen": "0.1.4.dev457+g054390d",
-     "notes": [
-      "volTPCActive in volTPC less TPCPlane, TPCPlaneVert",
-      "vol_PMT_Underside in volPMT left out: inside PMT_Lens",
-      "volEndCap in volCryostat less SteelTube within Cryostat",
-      "volEndCap in volCryostat within Cryostat",
-      "volTPC in volCryostat less EndCap within Cryostat"
-     ],
-     "original": "microboone-g4ref-original",
-     "sha256": "sha256:53184e59f456a33cd682de6d8ccb44b173d37cbc81281ba0aed62abaa67cd861",
-     "tool": "lumen.compare.ownership"
-    },
-    "flags": [
-     "--split-ev",
-     "6.19"
-    ],
-    "gdml": "microboone_owned.gdml",
-    "gdml_sha256": "53184e59f456a33cd682de6d8ccb44b173d37cbc81281ba0aed62abaa67cd861",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 100,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/microboone_sources_2e7.cfg",
-     "gdml": "lumen/g4ref/export_min2/microboone_owned.gdml",
-     "time": "01:30:00"
-    },
-    "seed": 20265101,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-19",
-   "sensors": 30,
-   "sources": 5,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/microboone-g4ref-export.tar.gz",
-   "sha256": "sha256:7c612ce5b708e00940d5c39ea12b200467d48f296790917ba3a78daf7a2110e7"
-  },
-  "dune-fd1-g4ref-export-7c5f402a": {
-   "chunks": 50,
-   "files": {
-    "dune_fd1_owned.gdml": "sha256:4c9095a7b25abacdd64e5953eedc2231fc9741d298e147977f708ba865a4993a",
-    "hits.npz": "sha256:38a1b43db1f366ff7017b57ef5a05833d1df1b95eb20638f28c36dfdd5eefe95",
-    "launched.json": "sha256:1638f543130b73cc2be6a6b9dec4c4526720849bd6b47305a93785763f02230a",
-    "sensors.csv": "sha256:818b3f93955ebe38ecdc81bce772b911e4916f4e54c28b81e35027472c6f0566",
-    "sources.cfg": "sha256:8c2f5b316c5b603b0c94b78dadcdef1aa39057753d4c19bc9b1a3e3b8a3f5a39"
-   },
-   "hits": 1899983,
-   "id": "dune-fd1-g4ref-export-7c5f402a",
-   "inputs": {
-    "dune_fd1_owned.gdml": "dune_fd1_owned.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "7c5f402a7952c5e36e2bcf94b715bb3d7e94edbc38580caedee43b2ded79b5e2",
-    "config": "dune_fd1_sources.cfg",
-    "config_sha256": "8c2f5b316c5b603b0c94b78dadcdef1aa39057753d4c19bc9b1a3e3b8a3f5a39",
-    "export": {
-     "detector": "dune_fd1",
-     "detector_digest": "sha256:81d33858cbf5f50b06af13242314bb4be49aa088ba9118a5ae507b8e5a62383d",
-     "lossless": true,
-     "lumen": "0.2.2.dev103+geddbb7b.dirty",
-     "notes": [
-      "no overlapping siblings, no daughter reaching out of its mother: written as it is"
-     ],
-     "sha256": "sha256:4c9095a7b25abacdd64e5953eedc2231fc9741d298e147977f708ba865a4993a",
-     "tool": "lumen.compare.ownership"
-    },
-    "flags": [],
-    "gdml": "dune_fd1_owned.gdml",
-    "gdml_sha256": "4c9095a7b25abacdd64e5953eedc2231fc9741d298e147977f708ba865a4993a",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 50,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/dune_fd1_sources.cfg",
-     "gdml": "lumen/g4ref/export_valid/dune_fd1_owned.gdml",
-     "time": "02:00:00"
-    },
-    "seed": 20265031,
-    "sens_regex": "^volOpDetSensitive_\\d+-\\d+-\\d+$",
-    "source": "g4ref.cc",
-    "source_sha256": "f468772c83b75f42cd749be27d5a12673453c380e0c885746956fc3dc23723f9",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-30",
-   "sensors": 6000,
-   "sources": 6,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/dune-fd1-g4ref-export-7c5f402a.tar.gz",
-   "sha256": "sha256:7d92354f0fb6045e585fe57f2350f6e5f6c5742743ec9afff1442b75d53e4a86"
-  },
-  "dune-fd1-1x2x6-g4ref-export-7c5f402a": {
-   "chunks": 100,
-   "files": {
-    "dune_fd1_1x2x6_owned.gdml": "sha256:6fcdd80e8c0ffaedf9f499300ed14b927f1d6e589b6f1d05914300fa6471fbeb",
-    "hits.npz": "sha256:7af0c2fb76e357f0c96325a7ca742d0407eb5772b61c1b167051d6e753e234f3",
-    "launched.json": "sha256:4a51aebfc6fa3ffadc12cc4abd5a5550deb7a08edc376cf9a44a699016c4a00f",
-    "sensors.csv": "sha256:06b4330b334c473ea674b0b27d8556f39300d90d954f0d2b3a2fee72f5b466cf",
-    "sources.cfg": "sha256:40217b0ad8b0a8052329870084763ae5c518532e19fc6092d017ae8f03a47f50"
-   },
-   "hits": 1570019,
-   "id": "dune-fd1-1x2x6-g4ref-export-7c5f402a",
-   "inputs": {
-    "dune_fd1_1x2x6_owned.gdml": "dune_fd1_1x2x6_owned.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "7c5f402a7952c5e36e2bcf94b715bb3d7e94edbc38580caedee43b2ded79b5e2",
-    "config": "dune_fd1_1x2x6_sources.cfg",
-    "config_sha256": "40217b0ad8b0a8052329870084763ae5c518532e19fc6092d017ae8f03a47f50",
-    "export": {
-     "detector": "dune_fd1_1x2x6",
-     "detector_digest": "sha256:521bcfaf04dbc19a37c8510c000546da23b3d3a3582e5ccff7a11b04ed45fc77",
-     "lossless": true,
-     "lumen": "0.2.2.dev103+geddbb7b.dirty",
-     "notes": [
-      "no overlapping siblings, no daughter reaching out of its mother: written as it is"
-     ],
-     "sha256": "sha256:6fcdd80e8c0ffaedf9f499300ed14b927f1d6e589b6f1d05914300fa6471fbeb",
-     "tool": "lumen.compare.ownership"
-    },
-    "flags": [],
-    "gdml": "dune_fd1_1x2x6_owned.gdml",
-    "gdml_sha256": "6fcdd80e8c0ffaedf9f499300ed14b927f1d6e589b6f1d05914300fa6471fbeb",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 100,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/dune_fd1_1x2x6_sources.cfg",
-     "gdml": "lumen/g4ref/export_valid/dune_fd1_1x2x6_owned.gdml",
-     "time": "02:00:00"
-    },
-    "seed": 20265032,
-    "sens_regex": "^volOpDetSensitive_\\d+-\\d+-\\d+$",
-    "source": "g4ref.cc",
-    "source_sha256": "f468772c83b75f42cd749be27d5a12673453c380e0c885746956fc3dc23723f9",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-30",
-   "sensors": 480,
-   "sources": 5,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/dune-fd1-1x2x6-g4ref-export-7c5f402a.tar.gz",
-   "sha256": "sha256:d30c78bdcf19b3eb6a67d7e12887fad1c572cdcb31dc59ecec0a734abf95a33a"
-  },
-  "dune-fd2-g4ref-export-7c5f402a": {
-   "chunks": 50,
-   "files": {
-    "dune_fd2_owned.gdml": "sha256:523d0f1b054292861923ce314171b5d87a72af3e4414d284753b7d7156fec401",
-    "hits.npz": "sha256:8c23f3a206100c0a7e52a33295d56208a17fcd5c829ba0cc3e266792fbd053f2",
-    "launched.json": "sha256:c2fe06c7925feffa006f67b2ba62fef1b38ad3b9eade568dd16cd9c9ac523a06",
-    "sensors.csv": "sha256:e0c609a6b7f0924d2da81ea30fa7f586ea5aab3f7772d325c5da7b4db3994d09",
-    "sources.cfg": "sha256:311cef21586c3f04ef809c1ba4f6abe4e724f436e2e9783c4378eed772fea755"
-   },
-   "hits": 1559822,
-   "id": "dune-fd2-g4ref-export-7c5f402a",
-   "inputs": {
-    "dune_fd2_owned.gdml": "dune_fd2_owned.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "7c5f402a7952c5e36e2bcf94b715bb3d7e94edbc38580caedee43b2ded79b5e2",
-    "config": "dune_fd2_sources.cfg",
-    "config_sha256": "311cef21586c3f04ef809c1ba4f6abe4e724f436e2e9783c4378eed772fea755",
-    "export": {
-     "detector": "dune_fd2",
-     "detector_digest": "sha256:3fdca523a446ec12afeeb4bc44bd842172112a198d74f82819f7df3066cdfd94",
-     "lossless": true,
-     "lumen": "0.2.2.dev103+geddbb7b.dirty",
-     "notes": [
-      "no overlapping siblings, no daughter reaching out of its mother: written as it is"
-     ],
-     "sha256": "sha256:523d0f1b054292861923ce314171b5d87a72af3e4414d284753b7d7156fec401",
-     "tool": "lumen.compare.ownership"
-    },
-    "flags": [],
-    "gdml": "dune_fd2_owned.gdml",
-    "gdml_sha256": "523d0f1b054292861923ce314171b5d87a72af3e4414d284753b7d7156fec401",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 50,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/dune_fd2_sources.cfg",
-     "gdml": "lumen/g4ref/export_valid/dune_fd2_owned.gdml",
-     "time": "02:00:00"
-    },
-    "seed": 20265033,
-    "sens_regex": "^volOpDetSensitive(Double)?$",
-    "source": "g4ref.cc",
-    "source_sha256": "f468772c83b75f42cd749be27d5a12673453c380e0c885746956fc3dc23723f9",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-30",
-   "sensors": 672,
-   "sources": 5,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/dune-fd2-g4ref-export-7c5f402a.tar.gz",
-   "sha256": "sha256:8f9dda0b761fcf26cbe5248e35f8e78fe92a627a382301a0dc6f765731620ff5"
-  },
-  "dune-ndlar-g4ref-export-7c5f402a": {
-   "chunks": 20,
-   "files": {
-    "dune_ndlar_owned.gdml": "sha256:890d8b890cedfef715d589ce0e3d6a1875b9515405b69d7643484442096dfccf",
-    "hits.npz": "sha256:b8d8eca1ad906a97687bac061f349b52afec15c5571625545fe1ee44c8013cea",
-    "launched.json": "sha256:4770b4a0e662d05b38c625d4287cc264d29df2c9ff98921253cf39552735c774",
-    "sensors.csv": "sha256:bb3ff2ea5ca41023ddb67197c5194338d4eca0372505987bf6ea2d128b9254d2",
-    "sources.cfg": "sha256:97da4fa37b3a959f66402c2ccd0018cfb6f079a2f414567faf8b5e656ffe2663"
-   },
-   "hits": 1975731,
-   "id": "dune-ndlar-g4ref-export-7c5f402a",
-   "inputs": {
-    "dune_ndlar_owned.gdml": "dune_ndlar_owned.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "7c5f402a7952c5e36e2bcf94b715bb3d7e94edbc38580caedee43b2ded79b5e2",
-    "config": "dune_ndlar_sources.cfg",
-    "config_sha256": "97da4fa37b3a959f66402c2ccd0018cfb6f079a2f414567faf8b5e656ffe2663",
-    "export": {
-     "detector": "dune_ndlar",
-     "detector_digest": "sha256:0fa7ab8b11b8359dcb31dead30f29bb62a83a4269a9265b95967d94b11bea135",
-     "lossless": true,
-     "lumen": "0.2.2.dev103+geddbb7b.dirty",
-     "notes": [
-      "no overlapping siblings, no daughter reaching out of its mother: written as it is"
-     ],
-     "sha256": "sha256:890d8b890cedfef715d589ce0e3d6a1875b9515405b69d7643484442096dfccf",
-     "tool": "lumen.compare.ownership"
-    },
-    "flags": [],
-    "gdml": "dune_ndlar_owned.gdml",
-    "gdml_sha256": "890d8b890cedfef715d589ce0e3d6a1875b9515405b69d7643484442096dfccf",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 20,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/dune_ndlar_sources.cfg",
-     "gdml": "lumen/g4ref/export_valid/dune_ndlar_owned.gdml",
-     "time": "02:00:00"
-    },
-    "seed": 20265034,
-    "sens_regex": "^volTPB_LAr$",
-    "source": "g4ref.cc",
-    "source_sha256": "f468772c83b75f42cd749be27d5a12673453c380e0c885746956fc3dc23723f9",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-30",
-   "sensors": 1400,
-   "sources": 5,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/dune-ndlar-g4ref-export-7c5f402a.tar.gz",
-   "sha256": "sha256:a22f0d1495be7347f92d808548e4ccfbf013df360599d9326686be36ed622757"
   },
   "larsoft-sbnd-v10_26_00": {
    "files": {
@@ -811,49 +360,77 @@
    "reduced": "2026-11-30",
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/larsoft-sbnd-v10_26_00.tar.gz",
    "sha256": "sha256:9380345a273ed8f10cc918684ccfcb518bfb4a60471b4ee07bb3682ee0c9f322"
+  }
+ },
+ "recipe_defaults": {
+  "seed": 1,
+  "g4ref": {
+   "sensors": "^volOpDetSensitive",
+   "flags": [
+    "--split-ev",
+    "6.19"
+   ]
+  }
+ },
+ "recipes": {
+  "sbnd-g4ref-original": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "original",
+   "sources": "sources/sbnd.cfg"
   },
-  "gdml-dune-1861034b": {
-   "files": {
-    "dune10kt_v6_refactored_1x2x6.gdml": "sha256:c34f78bfdee716adf1177c0f4893de89c5bfb42b2b80f479744f5d9820e8059a",
-    "dune10kt_v6_refactored_nowires.gdml": "sha256:a6705f74cd70ba32f358a3ef582ec78131f8682566b1a0ca3d03c17bb05cfc0f",
-    "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml": "sha256:27e1a7fcd741c2f5f98d471d2c17a7b4e2aba34a93c9ddc64d8bdf6b6a634140",
-    "nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml": "sha256:566f1318d4a48f67e786b880db0c0eca49d7794ace9f87cf3603f77b3751a612"
-   },
-   "id": "gdml-dune-1861034b",
-   "inputs": {
-    "dune10kt_v6_refactored_1x2x6.gdml": "dune10kt_v6_refactored_1x2x6.gdml",
-    "dune10kt_v6_refactored_nowires.gdml": "dune10kt_v6_refactored_nowires.gdml",
-    "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml": "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml",
-    "nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml": "nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml"
-   },
-   "producer": {
-    "sources": {
-     "dune10kt_v6_refactored_1x2x6.gdml": {
-      "commit": "1861034bf807a2f556a476615c0a0f212dc43a0e",
-      "repo": "https://github.com/DUNE/dunecore",
-      "url": "https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dune10kt_v6_refactored_1x2x6.gdml"
-     },
-     "dune10kt_v6_refactored_nowires.gdml": {
-      "commit": "1861034bf807a2f556a476615c0a0f212dc43a0e",
-      "repo": "https://github.com/DUNE/dunecore",
-      "url": "https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dune10kt_v6_refactored_nowires.gdml"
-     },
-     "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml": {
-      "commit": "1861034bf807a2f556a476615c0a0f212dc43a0e",
-      "repo": "https://github.com/DUNE/dunecore",
-      "url": "https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dunevd10kt_3view_30deg_v6_refactored_nowires.gdml"
-     },
-     "nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml": {
-      "commit": "7c621864155483fa30d741a69481fafd8fbcb5a8",
-      "repo": "https://github.com/DUNE/2x2_sim",
-      "url": "https://raw.githubusercontent.com/DUNE/2x2_sim/7c621864155483fa30d741a69481fafd8fbcb5a8/geometry/nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml"
-     }
-    },
-    "tool": "DUNE's public GDMLs as published (the files lumen-tpc ships xz-compressed, decompressed; src/lumen_tpc/gdml/SOURCES.json), for the geometry check's Geant4 probes"
-   },
-   "reduced": "2026-11-30",
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/gdml-dune-1861034b.tar.gz",
-   "sha256": "sha256:45fe23d22cb16a4631c6cfeb147e2ede1bf3057bb7b69ac1c68bbab49886eeb3"
+  "sbnd-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "export",
+   "sources": "sources/sbnd.cfg",
+   "original": "sbnd-g4ref-original"
+  },
+  "microboone-g4ref-original": {
+   "tool": "g4ref",
+   "detector": "microboone",
+   "geometry": "original",
+   "sources": "sources/microboone.cfg",
+   "prepare": "lumen_tpc.microboone_optics:write"
+  },
+  "microboone-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "microboone",
+   "geometry": "export",
+   "sources": "sources/microboone.cfg",
+   "original": "microboone-g4ref-original"
+  },
+  "dune-fd1-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_fd1",
+   "geometry": "export",
+   "sources": "sources/dune_fd1.cfg",
+   "sensors": "^volOpDetSensitive_\\d+-\\d+-\\d+$",
+   "flags": []
+  },
+  "dune-fd1-1x2x6-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_fd1_1x2x6",
+   "geometry": "export",
+   "sources": "sources/dune_fd1_1x2x6.cfg",
+   "sensors": "^volOpDetSensitive_\\d+-\\d+-\\d+$",
+   "flags": []
+  },
+  "dune-fd2-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_fd2",
+   "geometry": "export",
+   "sources": "sources/dune_fd2.cfg",
+   "sensors": "^volOpDetSensitive(Double)?$",
+   "flags": []
+  },
+  "dune-ndlar-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_ndlar",
+   "geometry": "export",
+   "sources": "sources/dune_ndlar.cfg",
+   "sensors": "^volTPB_LAr$",
+   "flags": []
   }
  }
 }
