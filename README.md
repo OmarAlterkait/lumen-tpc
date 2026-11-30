@@ -49,6 +49,6 @@ converted detector (default `./lumen-notebooks`).
 | `tests/` | the recipes', value sets' and references' tests (`pytest`) |
 
 What runs where: `pytest` here needs no GPU except the notebooks. The MC gate (`python -m lumen.compare gate
---package lumen_tpc [NAME ...]`: converted with the recipes, bitwise against the manifest's reference records), the gradient gates
+--package lumen_tpc [NAME ...]`: converted with the recipes, bitwise against the manifest's reference records, made on an NVIDIA A100: bitwise on that GPU model only), the gradient gates
 on 64 seeds and the comparisons with LArSoft and Geant4 need a GPU; they run on a GPU host before a release, not on
 GitHub.

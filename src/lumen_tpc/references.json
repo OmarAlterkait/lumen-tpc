@@ -84,14 +84,14 @@
     "name": "sbnd",
     "photons": "sbnd_photons.npz",
     "record": "sbnd_record.npz",
-    "reference": "mc-gate-tpc-3b241f1"
+    "reference": "mc-gate-tpc-31c349d"
    },
    {
     "detector": "microboone",
     "name": "microboone",
     "photons": "microboone_photons.npz",
     "record": "microboone_record.npz",
-    "reference": "mc-gate-tpc-3b241f1"
+    "reference": "mc-gate-tpc-31c349d"
    }
   ]
  },
@@ -395,6 +395,57 @@
    "reduced": "2026-11-20",
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/mc-gate-tpc-3b241f1.tar.gz",
    "sha256": "sha256:2de7efc1c90316df16a54418228f55a40527d88f13fae6dfcb4e5f5dc86e04ad"
+  },
+  "mc-gate-tpc-31c349d": {
+   "files": {
+    "microboone_photons.npz": "sha256:9352023aeaf6e26920a2386e1b9aed96e93cac2a7e2e7c3ecf2d346d1b9fc3d8",
+    "microboone_record.npz": "sha256:c92d9720f6f02e527cb17f1274b6bcf7e81ab23176bf0ac1329d9a750e320ead",
+    "sbnd_photons.npz": "sha256:0cbf3f2f549a2f0cdb43189d4dbec7f9d4b833e8534ad67e7b2d0723f035642b",
+    "sbnd_record.npz": "sha256:ff42e7560e8d77c4b6f252e4ae95e7e986ae514208b0620f050475a79c55bd9b"
+   },
+   "id": "mc-gate-tpc-31c349d",
+   "inputs": {
+    "microboone_photons.npz": "microboone_photons.npz",
+    "microboone_record.npz": "microboone_record.npz",
+    "sbnd_photons.npz": "sbnd_photons.npz",
+    "sbnd_record.npz": "sbnd_record.npz"
+   },
+   "producer": {
+    "commit": "31c349d",
+    "lumen": "lumen 31c349d (lumen-tpc lumen-0.2.2 dee9044; tallymap v0.9.0 cef8f49)",
+    "photons": "fixed emission rows per detector (FromArrays), sampled once from the detector's reference event",
+    "tool": "python -m lumen.compare gate --package lumen_tpc (lumen.compare.mc record: 16 seeds x 65,536 photons, the arrivals and the derivatives along each family key)",
+    "environment": {
+     "microboone": {
+      "commits": {
+       "lumen": "0.2.2.dev98+g31c349d (tree 31c349d23740)",
+       "tallymap": "0.9.0",
+       "jax": "0.6.2",
+       "jaxlib": "0.6.2",
+       "cuda": "PJRT C API cuda 12080",
+       "nvrtc": "12.9.86"
+      },
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "date": "2026-11-29 22:20"
+     },
+     "sbnd": {
+      "commits": {
+       "lumen": "0.2.2.dev98+g31c349d (tree 31c349d23740)",
+       "tallymap": "0.9.0",
+       "jax": "0.6.2",
+       "jaxlib": "0.6.2",
+       "cuda": "PJRT C API cuda 12080",
+       "nvrtc": "12.9.86"
+      },
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "date": "2026-11-29 22:19"
+     }
+    },
+    "environment_note": "tallymap reports its package version (0.9.0); the tree is its tag v0.9.0 (cef8f49), lumen's pin"
+   },
+   "reduced": "2026-11-29",
+   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/mc-gate-tpc-31c349d.tar.gz",
+   "sha256": "sha256:4a698130727e9daea6f06f3e01aaa7369a3569e4b57c63edf977685aade1061c"
   }
  }
 }
