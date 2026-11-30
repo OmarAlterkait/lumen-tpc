@@ -259,17 +259,19 @@ def test_the_g4ref_references_gate():
         assert references.original(references.spec("charge", n, m)["reference"], m) == f"{n}-g4ref-original"
 
 
-def test_every_detector_s_mc_gate_inputs_are_in_the_manifest():
-    """Each detector's MC gate photon file and reference record are files of a manifest product (sha256 pinned): every
-    detector but ICARUS, whose inputs are given by path at conversion (no record can ship)."""
+def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():
+    """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector but ICARUS, whose
+    inputs are given by path at conversion: each entry names the parameter keys it differentiates, and its photons come
+    from the gradients entry of the same name."""
     import json
 
     m = json.loads(Path(REFERENCES).read_text())
     mc = {e["name"]: e for e in m["checks"]["mc"]}
+    grads = {e["name"] for e in m["checks"]["gradients"]}
     assert set(mc) == set(DETECTORS) - {"icarus"}
-    for e in mc.values():
-        files = m["products"][e["reference"]]["files"]
-        assert e["photons"] in files and e["record"] in files
+    for name, e in mc.items():
+        assert set(e) == {"name", "detector", "keys"} and e["keys"] and name in grads, e
+    assert not any(p.startswith("mc-gate-") and not p.endswith("3b241f1") for p in m["products"])
 
 
 CPA_GDML = """<?xml version="1.0" encoding="UTF-8"?>

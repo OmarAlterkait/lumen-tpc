@@ -14,18 +14,20 @@ first use. Each product's `producer` entry in the manifest records the tool, its
 | `dune-ndlar-g4ref-export-7c5f402a` | the same for `lumen_tpc:dune_ndlar` (`dune_ndlar_sources.cfg`) |
 | `larsoft-sbnd-v10_26_00` | LArSoft (sbndcode v10_26_00, Geant4 11.2.2, Fermilab's fnal-dev-sl7 image) full optical simulation of `sbnd-g4ref-original`'s sources: larsim LightSource point sources through `refs/larsoft` (`ls_task.sh` per task with `ls_gen.fcl`, `ls_g4.fcl`, `sbnd_fullopt_g4.fcl`), per-photon SimPhotons dumps parsed by `parse_dump.py` and reduced by `reduce_compare.py` into the g4ref product form; the `sbnd_larsoft` cross-check |
 | `gdml-dune-1861034b` | DUNE's public GDMLs (`src/lumen_tpc/gdml/SOURCES.json`: dunecore 1861034b, 2x2_sim 7c621864), decompressed: the geometry checks' Geant4 probes |
-| `mc-gate-tpc-4ed3a98` | lumen's `tools/g4ref/mc_store.sh STORE ID lumen_tpc ...`: the MC gate's records of the detectors added in 0.2.2 at lumen 4ed3a98 with tallymap 0.9.0 on an A100 and their photon files, written by lumen's `tools/g4ref/mc_photons.py` (65,536 isotropic photons from each gradients entry's sources; the keys in the producer) |
-| `mc-gate-tpc-31c349d` | lumen's `tools/g4ref/mc_store.sh STORE ID lumen_tpc ...`: the MC gate's records at lumen 31c349d with tallymap 0.9.0 on an A100 (`python -m lumen.compare gate --package lumen_tpc`, each record's environment inside it and in the producer) and the photon files of `mc-gate-tpc-3b241f1`; the mc checks gate on it, bitwise on that GPU model |
-| `mc-gate-tpc-3b241f1` | the same, at lumen 3b241f1 with tallymap 0.7.1 on an RTX 2080 Ti; superseded by `mc-gate-tpc-31c349d`, kept (a record is never overwritten) |
+| `mc-gate-tpc-3b241f1` | the MC gate's stored records at lumen 3b241f1 with tallymap 0.7.1 on an RTX 2080 Ti, from before the gate compared a base ref with the working tree; no check reads it |
 
 `microboone_optics.gdml` (inside `microboone-g4ref-original`) is written by `microboone_optics.py` from the product
 `gdml`'s `microboone.gdml` (sha256 f18c8e60...) and this package's LArSoft tables: its output is the stored file byte for
 byte (sha256 2268bca0...), and `make_store.sh` refuses a run GDML that differs.
 
+The MC gate stores nothing: `python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or
+`--base REF`) and the working tree on the same GPU, photons and seeds and compares their records bit for bit (lumen's
+`lumen.compare.mc`); each `mc` entry names its detector and the parameter keys it differentiates, and its photons are
+written from the gradients entry of the same name. `mc-gate-tpc-3b241f1` is an earlier stored record, read by no check.
+
 Fixed inputs, kept as stored (no producer in any repository): the source configurations `sbnd_sources_1e7.cfg` and
-`microboone_sources_2e7.cfg` (kept inside their g4ref products), the MC gate's photon files (fixed emission rows
-sampled once), and `g4ref-events-tpc-933e631d` (two Geant4 events of SBND, a muon of 800 MeV and an electron of 30 MeV,
-the notebooks' examples).
+`microboone_sources_2e7.cfg` (kept inside their g4ref products) and `g4ref-events-tpc-933e631d` (two Geant4 events of
+SBND, a muon of 800 MeV and an electron of 30 MeV, the notebooks' examples).
 
 ## What g4ref changes in Geant4
 
