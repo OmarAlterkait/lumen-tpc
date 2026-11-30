@@ -7,7 +7,6 @@
     "dt": 1.0,
     "name": "sbnd",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "sbnd-g4ref-export",
     "split_ev": 6.19
    },
@@ -17,7 +16,6 @@
     "name": "microboone",
     "note": "The GDML places the three wire planes as siblings overlapping volTPCActive; lumen's ownership gives the shared region to the planes (proved inside it), so their wires shadow the PMTs. The reference is g4ref on the overlap-free GDML (lumen.compare.ownership); the run on the original GDML, reported beside it, sees 1/0.784 times that light (G4(export) / G4(original) 0.7843 +- 0.0008, measured 2026-11-19): the overlap effect",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "microboone-g4ref-export"
    },
    {
@@ -25,7 +23,6 @@
     "dt": 2.0,
     "name": "dune_fd1",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "dune-fd1-g4ref-export"
    },
    {
@@ -33,7 +30,6 @@
     "dt": 2.0,
     "name": "dune_fd1_1x2x6",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "dune-fd1-1x2x6-g4ref-export"
    },
    {
@@ -41,7 +37,6 @@
     "dt": 2.0,
     "name": "dune_fd2",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "dune-fd2-g4ref-export"
    },
    {
@@ -49,7 +44,6 @@
     "dt": 2.0,
     "name": "dune_ndlar",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "dune-ndlar-g4ref-export"
    },
    {
@@ -57,7 +51,6 @@
     "dt": 1.0,
     "name": "sbnd_larsoft",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "larsoft-sbnd-v10_26_00",
     "split_ev": 6.19,
     "note": "LArSoft's own full optical simulation (sbndcode v10_26_00, Geant4 11.2.2) of sbnd-g4ref-original's sources: a cross-check, reported (sbnd gates on g4ref on its export). Its optics are the GDML's, as g4ref's. Its hit time is the end of the photon's first step inside the OpDet volume, g4ref's (and lumen's) its entry: its times are later by up to 0.08 ns"
