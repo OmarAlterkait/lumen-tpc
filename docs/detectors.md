@@ -60,11 +60,11 @@ terms, so a Geant4 reference runs the geometry lumen simulates. The charge and g
 Geant4 on that export (the g4ref products whose producer has an `export`) and report Geant4 on the original GDML beside it; on
 MicroBooNE Geant4 on the export sees 0.784 of the light Geant4 on the original sees, on SBND 0.9994 ± 0.0007.
 
-## Validation summary (0.2.0)
+## Validation summary (0.2.2)
 
-From the records in [validation-report.md](validation-report.md) (`python -m lumen.compare charge|gradients`, lumen
-3b241f1 with tallymap cba41b6 and jax 0.6.2, RTX 2080 Ti, 2026-11-20). Total charge, lumen over Geant4 10.7.4 (g4ref) on
-the overlap-free export, which gates (|z| ≤ 3), with Geant4 on the original GDML reported beside it:
+From the records in [validation-report.md](validation-report.md) (`python -m lumen.compare charge|geometry|gradients`,
+lumen 31c349d with tallymap 0.9.0 and jax 0.6.2, NVIDIA A100, 2026-11-29). Total charge, lumen over Geant4 10.7.4
+(g4ref) on the overlap-free export, which gates (|z| ≤ 3), with Geant4 on the original GDML reported beside it:
 
 | detector | lumen / Geant4 (export) | lumen / Geant4 (original) | Geant4 export / original |
 |---|---|---|---|
@@ -73,10 +73,11 @@ the overlap-free export, which gates (|z| ≤ 3), with Geant4 on the original GD
 
 Every gated charge row passes (40 of 40, per-sensor agreement included). MicroBooNE's 0.784 is the overlap effect
 (above): its wire planes overlap `volTPCActive`, and Geant4 on the original GDML navigates them its own way, so the
-original-GDML rows are reported, never gated. Gradient gates (16 seeds of 32,768 photons; the production comparison on
-64 seeds): MicroBooNE 6 of 6, SBND 14 of 14 gated parameter families pass; SBND reports 2 more. SBND's reverse-mode row
-(jax.grad of a fixed weighting of the arrivals against fixed-reference finite differences, lumen 96f0633 with tallymap
-a7d93d4): largest ratio 0.038, 11 of 11 tested families agree; MicroBooNE has no reverse-mode row.
+original-GDML rows are reported, never gated. Gradient gates (64 seeds of 32,768 photons; the production comparison
+on 64 seeds): MicroBooNE 6 of 6, SBND 14 of 14 gated parameter families pass; SBND reports 2 more. SBND's
+reverse-mode row (jax.grad of a fixed weighting of the arrivals against fixed-reference finite differences): largest
+ratio 0.043, 12 of 12 tested families agree; MicroBooNE has no reverse-mode row. The geometry check (points located as
+Geant4 locates them on the overlap-free export) passes on both.
 
 ## Comparisons
 
