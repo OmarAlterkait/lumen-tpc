@@ -13,10 +13,12 @@ pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-t
 This installs lumen 0.2.2 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
 package). For a GPU, install lumen's `cuda` extra too and follow [Installing
 lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/install.md) (the CUDA 12 driver, the caches).
-The reference data (the GDMLs this package does not ship, Geant4 and the experiments' reference runs) is fetched on
-first use from this repository's release assets into `LUMEN_DATA`, or `data` under lumen's cache root
-(`LUMEN_CACHE`) when it is unset, and checked by sha256. `LUMEN_ASSETS` names a mirror of the release assets
-(a base URL, `file://` too) to fetch them from instead.
+The Geant4 and WCSim references the checks compare against are built by you, from this package's recipes, in
+lumen's lumen-sim image (`python -m lumen.compare reference build NAME --package lumen_tpc`; lumen's
+[references how-to](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/references.md)), into `LUMEN_DATA`,
+or `data` under lumen's cache root (`LUMEN_CACHE`) when it is unset. The few fixed inputs (the GDMLs this package
+does not ship, the references no recipe can rebuild: `refs/README.md`) are fetched on first use from this
+repository's release assets and checked by sha256; `LUMEN_ASSETS` names a mirror of them (a base URL, `file://` too).
 
 ## Start here
 
@@ -44,11 +46,13 @@ converted detector (default `./lumen-notebooks`).
 | `src/lumen_tpc/sensor_values/` | the PMT and X-ARAPUCA value sets, `lumen_tpc:<set>` (written by `tools/transcribe.py`) |
 | `src/lumen_tpc/references.json` | the reference manifest of the comparisons (`python -m lumen.compare charge|geometry|gradients NAME --package lumen_tpc`) |
 | `docs/detectors.md`, `docs/validation-report.md` | the detectors; the comparisons' report |
-| `refs/` | how every reference product was made (`README.md`; the g4ref runs are the manifest's producers' `run` blocks, with lumen's `tools/g4ref`) |
+| `refs/` | how every reference is made (`README.md`: the recipes, built with `python -m lumen.compare reference build` in lumen-sim) and the LArSoft cross-check's tools (`larsoft/`) |
 | `notebooks/` | the user notebooks (Start here, above) |
 | `tests/` | the recipes', value sets' and references' tests (`pytest`) |
 
-What runs where: `pytest` here needs no GPU except the notebooks. The MC gate (`python -m lumen.compare gate
---package lumen_tpc [NAME ...]`: converted with the recipes, bitwise against the manifest's reference records, made on an NVIDIA A100: bitwise on that GPU model only), the gradient gates
-on 64 seeds and the comparisons with LArSoft and Geant4 need a GPU; they run on a GPU host before a release, not on
-GitHub.
+What runs where: `pytest` here needs no GPU except the notebooks. The MC gate (`python -m lumen.compare gate --package
+lumen_tpc [NAME ...] [--base REF]`: lumen's latest release tag, or REF, installed with its own pinned dependencies in an
+isolated environment, and the working tree, each converting the detectors with the recipes and running the same photons
+and seeds on the same GPU, compared bit for bit; a change meant to alter outputs fails it by design and is validated by
+the charge and gradient checks), the gradient gates on 64 seeds and the comparisons with LArSoft and Geant4 need a GPU;
+they run on a GPU host before a release, not on GitHub.

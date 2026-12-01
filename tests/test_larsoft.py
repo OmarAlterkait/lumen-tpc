@@ -96,18 +96,16 @@ def _split_edge():
 
 
 def test_the_g4ref_runs_split_at_the_manifest_s_energy():
-    """SBND's and MicroBooNE's g4ref runs (the manifest's producers' run blocks), on the original GDML and on the
-    export, split the light at the manifest's split_ev (larsim's PhotonHitConverter energy), the energy the value
-    sets' band edge and the charge check read."""
-    import json
+    """SBND's and MicroBooNE's g4ref recipes, on the original GDML and on the export, split the light at the manifest's
+    split_ev (larsim's PhotonHitConverter energy), the energy the value sets' band edge and the charge check read.
+    (The detectors without WLS, DUNE's, have no split to check.)"""
+    from lumen.compare import recipes
 
     split = references.spec("charge", "sbnd", (REFERENCES,))["split_ev"]
-    products = json.loads(Path(REFERENCES).read_text())["products"]
-    runs = {k: e["producer"] for k, e in products.items() if "run" in (e.get("producer") or {})}
-    flags = {k: p["run"].get("flags", p.get("flags", [])) for k, p in runs.items()}
-    assert set(flags) == {"sbnd-g4ref-original", "microboone-g4ref-original", "sbnd-g4ref-export",
-                          "microboone-g4ref-export"}, flags  # fmt: skip
-    assert all(float(f[f.index("--split-ev") + 1]) == split for f in flags.values()), flags
+    runs = {k: r for k, r in recipes.recipes((REFERENCES,)).items() if k.startswith(("sbnd-", "microboone-"))}
+    assert set(runs) == {"sbnd-g4ref-original", "microboone-g4ref-original", "sbnd-g4ref-export",
+                         "microboone-g4ref-export"}, sorted(runs)  # fmt: skip
+    assert all(float(r["flags"][r["flags"].index("--split-ev") + 1]) == split for r in runs.values())
 
 
 def _band_edges(m):
@@ -258,17 +256,20 @@ def test_the_g4ref_references_gate():
         assert references.original(references.spec("charge", n, m)["reference"], m) == f"{n}-g4ref-original"
 
 
-def test_every_detector_s_mc_gate_inputs_are_in_the_manifest():
-    """Each detector's MC gate photon file and reference record are files of a manifest product (sha256 pinned): SBND
-    and MicroBooNE (the other detectors have no MC gate record)."""
+def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():
+    """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector whose
+    inputs ship (a recipe made from inputs given by path at conversion has no record): each entry names the parameter
+    keys it differentiates, and its photons come from the gradients entry of the same name."""
     import json
 
     m = json.loads(Path(REFERENCES).read_text())
     mc = {e["name"]: e for e in m["checks"]["mc"]}
-    assert set(mc) == {"sbnd", "microboone"} and set(mc) <= set(DETECTORS)
-    for e in mc.values():
-        files = m["products"][e["reference"]]["files"]
-        assert e["photons"] in files and e["record"] in files
+    grads = {e["name"] for e in m["checks"]["gradients"]}
+    by_path = {n for n, d in DETECTORS.items() if callable(d.recipe)}  # a recipe made from inputs given by path
+    assert set(mc) == set(DETECTORS) - by_path
+    for name, e in mc.items():
+        assert set(e) == {"name", "detector", "keys"} and e["keys"] and name in grads, e
+    assert not any(p.startswith("mc-gate-") for p in m["products"])  # nothing stored
 
 
 CPA_GDML = """<?xml version="1.0" encoding="UTF-8"?>

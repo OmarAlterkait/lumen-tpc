@@ -1,0 +1,5 @@
+#include "g4_full_simulation_sbnd.fcl"
+# sbndcode v10_26_00's g4_full_simulation_sbnd.fcl puts "simdrift" in its path but defines no such module
+# (fhicl config validation: "Entry with name simdrift in path simulate does not have a module configuration"):
+# drop it, and mcreco/genericcrt (not needed for photons)
+physics.simulate: [ "rns", "loader", "largeant", "ionandscint", "ionandscintout", "photonhitconverter" ]

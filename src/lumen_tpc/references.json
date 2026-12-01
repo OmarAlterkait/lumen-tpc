@@ -7,7 +7,6 @@
     "dt": 1.0,
     "name": "sbnd",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "sbnd-g4ref-export",
     "split_ev": 6.19
    },
@@ -17,8 +16,44 @@
     "name": "microboone",
     "note": "The GDML places the three wire planes as siblings overlapping volTPCActive; lumen's ownership gives the shared region to the planes (proved inside it), so their wires shadow the PMTs. The reference is g4ref on the overlap-free GDML (lumen.compare.ownership); the run on the original GDML, reported beside it, sees 1/0.784 times that light (G4(export) / G4(original) 0.7843 +- 0.0008, measured 2026-11-19): the overlap effect",
     "nt": 1000,
-    "photons_factor": 1.0,
     "reference": "microboone-g4ref-export"
+   },
+   {
+    "detector": "dune_fd1",
+    "dt": 2.0,
+    "name": "dune_fd1",
+    "nt": 1000,
+    "reference": "dune-fd1-g4ref-export"
+   },
+   {
+    "detector": "dune_fd1_1x2x6",
+    "dt": 2.0,
+    "name": "dune_fd1_1x2x6",
+    "nt": 1000,
+    "reference": "dune-fd1-1x2x6-g4ref-export"
+   },
+   {
+    "detector": "dune_fd2",
+    "dt": 2.0,
+    "name": "dune_fd2",
+    "nt": 1000,
+    "reference": "dune-fd2-g4ref-export"
+   },
+   {
+    "detector": "dune_ndlar",
+    "dt": 2.0,
+    "name": "dune_ndlar",
+    "nt": 1000,
+    "reference": "dune-ndlar-g4ref-export"
+   },
+   {
+    "detector": "sbnd",
+    "dt": 1.0,
+    "name": "sbnd_larsoft",
+    "nt": 1000,
+    "reference": "larsoft-sbnd-v10_26_00",
+    "split_ev": 6.19,
+    "note": "LArSoft's own full optical simulation (sbndcode v10_26_00, Geant4 11.2.2) of sbnd-g4ref-original's sources: a cross-check, reported (sbnd gates on g4ref on its export). Its optics are the GDML's, as g4ref's. Its hit time is the end of the photon's first step inside the OpDet volume, g4ref's (and lumen's) its entry: its times are later by up to 0.08 ns"
    }
   ],
   "geometry": [
@@ -33,6 +68,22 @@
     "gdml": "microboone.gdml",
     "name": "microboone",
     "reference": "gdml"
+   },
+   {
+    "detector": "dune_fd1",
+    "name": "dune_fd1"
+   },
+   {
+    "detector": "dune_fd1_1x2x6",
+    "name": "dune_fd1_1x2x6"
+   },
+   {
+    "detector": "dune_fd2",
+    "name": "dune_fd2"
+   },
+   {
+    "detector": "dune_ndlar",
+    "name": "dune_ndlar"
    }
   ],
   "gradients": [
@@ -76,22 +127,128 @@
     ],
     "volume": "volTPCActive",
     "wavelength": 128.0
+   },
+   {
+    "detector": "dune_fd1",
+    "name": "dune_fd1",
+    "sources": [
+     [
+      -1.837,
+      0.15,
+      29.04
+     ],
+     [
+      4.0,
+      3.5,
+      45.0
+     ]
+    ],
+    "wavelength": 128.0
+   },
+   {
+    "detector": "dune_fd1_1x2x6",
+    "name": "dune_fd1_1x2x6",
+    "sources": [
+     [
+      -1.837,
+      0.15,
+      8.125
+     ],
+     [
+      1.2,
+      3.5,
+      10.5
+     ]
+    ],
+    "wavelength": 128.0
+   },
+   {
+    "detector": "dune_fd2",
+    "name": "dune_fd2",
+    "sources": [
+     [
+      -3.27,
+      0.843,
+      30.534
+     ],
+     [
+      3.27,
+      -3.0,
+      52.0
+     ]
+    ],
+    "wavelength": 128.0
+   },
+   {
+    "detector": "dune_ndlar",
+    "name": "dune_ndlar",
+    "sources": [
+     [
+      -0.237,
+      -0.669,
+      6.658
+     ],
+     [
+      2.763,
+      0.5,
+      8.4
+     ]
+    ],
+    "wavelength": 128.0
    }
   ],
   "mc": [
    {
     "detector": "sbnd",
-    "name": "sbnd",
-    "photons": "sbnd_photons.npz",
-    "record": "sbnd_record.npz",
-    "reference": "mc-gate-tpc-31c349d"
+    "keys": [
+     "surfaces/Surface_Steel_10/REFLECTIVITY",
+     "materials/LAr/ABSLENGTH",
+     "materials/LAr/RAYLEIGH"
+    ],
+    "name": "sbnd"
    },
    {
     "detector": "microboone",
-    "name": "microboone",
-    "photons": "microboone_photons.npz",
-    "record": "microboone_record.npz",
-    "reference": "mc-gate-tpc-31c349d"
+    "keys": [
+     "materials/LAr/ABSLENGTH",
+     "materials/LAr/RAYLEIGH"
+    ],
+    "name": "microboone"
+   },
+   {
+    "detector": "dune_fd1",
+    "keys": [
+     "surfaces/steel/REFLECTIVITY",
+     "materials/LAr/ABSLENGTH",
+     "materials/LAr/RAYLEIGH"
+    ],
+    "name": "dune_fd1"
+   },
+   {
+    "detector": "dune_fd1_1x2x6",
+    "keys": [
+     "surfaces/steel/REFLECTIVITY",
+     "materials/LAr/ABSLENGTH",
+     "materials/LAr/RAYLEIGH"
+    ],
+    "name": "dune_fd1_1x2x6"
+   },
+   {
+    "detector": "dune_fd2",
+    "keys": [
+     "surfaces/steel/REFLECTIVITY",
+     "materials/LAr/ABSLENGTH",
+     "materials/LAr/RAYLEIGH"
+    ],
+    "name": "dune_fd2"
+   },
+   {
+    "detector": "dune_ndlar",
+    "keys": [
+     "materials/LAr/ABSLENGTH",
+     "materials/LAr/RAYLEIGH"
+    ],
+    "name": "dune_ndlar"
    }
   ]
  },
@@ -113,101 +270,6 @@
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/g4ref-events-tpc-933e631d.tar.gz",
    "sha256": "sha256:aecf28935d32953c5c605345e4175d379fb7db38232be3ebc917e7c9ad7c58be"
   },
-  "microboone-g4ref-original": {
-   "chunks": 100,
-   "files": {
-    "hits.npz": "sha256:023c6e963f642e20179fd14f2b3709c88f4dba95cad23b9ef6493df9fd99ebc7",
-    "launched.json": "sha256:4a26b76636dd608bd84b8fdf5622dcd16f1099960c372f312682f0a49d70ed63",
-    "microboone_optics.gdml": "sha256:2268bca0b7180cfbcddd15b8f70e7260281e68eff3723d83097583068fdd9065",
-    "sensors.csv": "sha256:937a4c8e057e434b15dbbcfb54e7ccc04a4398bbdc1aa7db37a8e7560fb09809",
-    "sources.cfg": "sha256:d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa"
-   },
-   "hits": 2436386,
-   "id": "microboone-g4ref-original",
-   "inputs": {
-    "microboone_optics.gdml": "microboone_optics.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "microboone_sources_2e7.cfg",
-    "config_sha256": "d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa",
-    "flags": [],
-    "gdml": "microboone_optics.gdml",
-    "gdml_sha256": "2268bca0b7180cfbcddd15b8f70e7260281e68eff3723d83097583068fdd9065",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 100,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/microboone_sources_2e7.cfg",
-     "flags": [
-      "--split-ev",
-      "6.19"
-     ],
-     "gdml": "lumen/g4ref/geom/microboone_optics.gdml",
-     "time": "00:20:00"
-    },
-    "seed": 20261101,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-09",
-   "sensors": 30,
-   "sources": 5,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/microboone-g4ref-original.tar.gz",
-   "sha256": "sha256:cf48b39fa97b08db47af46922f35af7110fd98b5dbe5e2594d9e71444966b8f2"
-  },
-  "sbnd-g4ref-original": {
-   "chunks": 60,
-   "files": {
-    "hits.npz": "sha256:08faa55d1afea70debc2ebb9842615c8c2aab301aed5e13506e08ed1b8983240",
-    "launched.json": "sha256:aa1b59accdac9b6b35c61c83ec71ef1594f18f950aa65b1636049dee8439e426",
-    "sensors.csv": "sha256:d5d9abc7c03ee15dd8f033709ae1c28aabf6457bfe0153abce81e8fcdb33553e",
-    "sources.cfg": "sha256:573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f"
-   },
-   "hits": 3865571,
-   "id": "sbnd-g4ref-original",
-   "inputs": {},
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "sbnd_sources_1e7.cfg",
-    "config_sha256": "573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f",
-    "flags": [],
-    "gdml": "sbnd_v02_00_full_simulation.gdml",
-    "gdml_sha256": "c60ee8dc491b3c9bda78ee193cece862ce80602a06434c29ae4a1646c476bf34",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 60,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/sbnd_sources_1e7.cfg",
-     "flags": [
-      "--split-ev",
-      "6.19"
-     ],
-     "gdml": "geom_query/gdml/sbnd_v02_00_full_simulation.gdml",
-     "time": "00:30:00"
-    },
-    "seed": 20261029,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-09",
-   "sensors": 312,
-   "sources": 6,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/sbnd-g4ref-original.tar.gz",
-   "sha256": "sha256:ae2a80e1fc51cb86e1a80601db2065f7e53a317bceab078aef3bffaeb37960dc"
-  },
   "gdml": {
    "files": {
     "microboone.gdml": "sha256:f18c8e60aefb445b335598727ebd879b9c740cc608a3c85736eae3c4f849e970",
@@ -216,236 +278,152 @@
    },
    "id": "gdml",
    "producer": {
-    "tool": "the GDMLs the public detector files were converted from (sbndcode, ubcode)"
+    "tool": "the public GDMLs the detector files are converted from, unmodified: downloaded from the commits below (refs/make_store.sh), sha256 checked",
+    "sources": {
+     "sbnd_v02_00_full_simulation.gdml": {
+      "url": "https://raw.githubusercontent.com/SBNSoftware/sbndcode/22e38df93d45ba61c69d1b069dc129568227734c/sbndcode/Geometry/gdml/sbnd_v02_00_full_simulation.gdml",
+      "repo": "https://github.com/SBNSoftware/sbndcode",
+      "commit": "22e38df93d45ba61c69d1b069dc129568227734c",
+      "path": "sbndcode/Geometry/gdml/sbnd_v02_00_full_simulation.gdml",
+      "note": "the commit that added it; the same bytes at v10_26_00"
+     },
+     "sbnd_pds_mapping.json": {
+      "url": "https://raw.githubusercontent.com/SBNSoftware/sbndcode/010083a937570e07abb3c6f6a04a4b36c6e4c7db/sbndcode/OpDetSim/sbnd_pds_mapping.json",
+      "repo": "https://github.com/SBNSoftware/sbndcode",
+      "commit": "010083a937570e07abb3c6f6a04a4b36c6e4c7db",
+      "path": "sbndcode/OpDetSim/sbnd_pds_mapping.json",
+      "note": "the commit that wrote these bytes; the same at v10_26_00"
+     },
+     "microboone.gdml": {
+      "url": "https://raw.githubusercontent.com/uboone/ubcore/4039e3fd42f69b61d9fb7b73d0c5e5cb69925ac7/ubcore/Geometry/gdml/microboone.gdml",
+      "repo": "https://github.com/uboone/ubcore",
+      "commit": "4039e3fd42f69b61d9fb7b73d0c5e5cb69925ac7",
+      "path": "ubcore/Geometry/gdml/microboone.gdml",
+      "note": "generated by ubcore's Geometry/gdml/microboone/GenerateMicroBooNEGDML.sh and committed; the same bytes first in uboone/uboonecode 38a44ee2f6d7036f873f7ec8cc98e74ad79f0cf8 (uboone/Geometry/gdml/microboone.gdml); the same at ubcore v11_00_00"
+     }
+    }
    },
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/gdml.tar.gz",
    "sha256": "sha256:58d5eb0c26826a93a105be1902968248d9c6441df7e16d1033ffbbb7c80f1138"
   },
-  "sbnd-g4ref-export": {
-   "chunks": 60,
+  "larsoft-sbnd-v10_26_00": {
    "files": {
-    "hits.npz": "sha256:3f55d44d04c93f8b2267e4086e5f0061ba50ff962578e51f54349db26385e0e7",
-    "launched.json": "sha256:aa1b59accdac9b6b35c61c83ec71ef1594f18f950aa65b1636049dee8439e426",
-    "sbnd_owned.gdml": "sha256:2d5b93701713cf636e2822e3eeedde33de3b39f1f4d29de5716d75f8ff4dccef",
-    "sensors.csv": "sha256:d5d9abc7c03ee15dd8f033709ae1c28aabf6457bfe0153abce81e8fcdb33553e",
+    "hits.npz": "sha256:e8de0dfbcf30775170d1d152b362f8d74cb92a73305036363458f5d6d2b13857",
+    "launched.json": "sha256:504820ceed05e198817eebb4d4f5f773d8cb31e63fea1119f2e3009bc32ecadd",
+    "sensors.csv": "sha256:acc77abf21695f39529d365d245db06bab1a71b4a0d7e0f678fbefb66f452c9c",
     "sources.cfg": "sha256:573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f"
    },
-   "hits": 3863195,
-   "id": "sbnd-g4ref-export",
+   "id": "larsoft-sbnd-v10_26_00",
    "inputs": {
-    "sbnd_owned.gdml": "sbnd_owned.gdml"
+    "hits.npz": "hits.npz",
+    "launched.json": "launched.json",
+    "sensors.csv": "sensors.csv",
+    "sources.cfg": "sources.cfg"
    },
    "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "sbnd_sources_1e7.cfg",
-    "config_sha256": "573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f",
-    "export": {
-     "detector": "sbnd",
-     "detector_digest": "sha256:968f0ca170a4a4c45da13be48da62c01342e0a07d6232844a768d908ffd8d2d9",
-     "lossless": true,
-     "lumen": "0.1.4.dev457+g054390d",
-     "notes": [
-      "volFieldCage in volCryostat less boxCryostatUllage"
-     ],
-     "original": "sbnd-g4ref-original",
-     "sha256": "sha256:2d5b93701713cf636e2822e3eeedde33de3b39f1f4d29de5716d75f8ff4dccef",
-     "tool": "lumen.compare.ownership"
+    "container": "Fermilab's fnal-dev-sl7:latest (OSG CVMFS singularity images)",
+    "counting": "artg4tk PhotonSD on SensDet PhotonDetector volumes: first step inside, photon killed; ID = physvol copy number = OpChannel; PhotonHitConverter (UseLitePhotons false) splits E>6.19 eV direct / else Reflected; no QE or prescale in this path; t = post-step global time of that first step",
+    "events_per_source_per_task": 2,
+    "fcls": {
+     "g4_full_simulation_sbnd.fcl (sbndcode v10_26_00)": "sha256:a8d682f9c577578c2a22dad939d44744a475e07f504435cde353c537c1bc634a",
+     "ls_g4.fcl": "sha256:48d9b7818dda7a8798d54858db0766e12795230aa8e39e28e8675dfd1141eddf",
+     "ls_gen.fcl": "sha256:6de2c33777f28b7a118f755a227842c34d95b1c912d846489a6fec8675debb03",
+     "sbnd_fullopt_g4.fcl": "sha256:42144eff019969323f0b53933d9f4f5350d8b6298e52b9673867def2575a75c7"
     },
-    "flags": [
-     "--split-ev",
-     "6.19"
-    ],
-    "gdml": "sbnd_owned.gdml",
-    "gdml_sha256": "2d5b93701713cf636e2822e3eeedde33de3b39f1f4d29de5716d75f8ff4dccef",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 60,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/sbnd_sources_1e7.cfg",
-     "gdml": "lumen/g4ref/export_min2/sbnd_owned.gdml",
-     "time": "03:00:00"
+    "gdml": "sbnd_v02_00_full_simulation.gdml sha256:c60ee8dc491b3c9bda78ee193cece862ce80602a06434c29ae4a1646c476bf34",
+    "harness": "lumen-tpc refs/larsoft: ls_task.sh (per task), ls_gen.fcl, ls_g4.fcl, sbnd_fullopt_g4.fcl; parse_dump.py, reduce_compare.py",
+    "hits": 3864162,
+    "launched_per_source": 10000000.0,
+    "optics": "every optical property and surface from the GDML (larg4Main reads no LArProperties tables in the full optical simulation), Geant4 11.2.2",
+    "photons_per_event": 100000,
+    "scripts": {
+     "j_ls.sbatch": "sha256:5b60659f4a995fd3325fa8e09f58bfdf7919a5cf2d033f2c446d231d130bc484",
+     "ls_task.sh": "sha256:3c1d331f969abf2af0bd1c704278b99e5b201bd0e29e0dfad506241abd44feed",
+     "parse_dump.py": "sha256:f9b8be2af567f3ba92c7e95a511e88b6ca4ab626b9471dc63751256d9c0bfe4f",
+     "reduce_compare.py": "sha256:a9115ec96a5a2e2e4e7e60843d6ae2fcc036258ab2608daee4e3c7c9a40b211e"
     },
-    "seed": 20265029,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
+    "seeds": "task i: LightSource Seed 20261130+i, largeant seed (20261130+i)%9e8+1, subRun 20261130+i",
+    "setup": "source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh; setup sbndcode v10_26_00 -q e26:prof",
+    "source": "larsim LightSource file mode: per source line N=100000 photons, point, isotropic, P=E eV (SigmaP 0), t=0; polarisation null -> Geant4 G4PrimaryTransformer random polarisation (ZeroPolarization warning seen)",
+    "tasks": 50,
+    "tasks_submitted": 50,
+    "time": "the post-step global time of the photon's first step inside the OpDet volume (g4ref: its entry)",
+    "tool": "LArSoft (sbndcode v10_26_00: larsoft v10_26_00, larsim v10_22_01, larg4 v10_20_07, artg4tk v13_00_01, geant4 v4_11_2_p02, art 3.14.04; e26:prof)"
    },
-   "reduced": "2026-11-19",
-   "sensors": 312,
-   "sources": 6,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/sbnd-g4ref-export.tar.gz",
-   "sha256": "sha256:bc7d0c61c5205fb5efbe367af518b321237cccb5b2cc998ed892ea96451d2ca3"
+   "reduced": "2026-11-30",
+   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/larsoft-sbnd-v10_26_00.tar.gz",
+   "sha256": "sha256:9380345a273ed8f10cc918684ccfcb518bfb4a60471b4ee07bb3682ee0c9f322"
+  }
+ },
+ "recipe_defaults": {
+  "seed": 1,
+  "g4ref": {
+   "sensors": "^volOpDetSensitive",
+   "flags": [
+    "--split-ev",
+    "6.19"
+   ]
+  }
+ },
+ "recipes": {
+  "sbnd-g4ref-original": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "original",
+   "sources": "sources/sbnd.cfg"
+  },
+  "sbnd-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "export",
+   "sources": "sources/sbnd.cfg",
+   "original": "sbnd-g4ref-original"
+  },
+  "microboone-g4ref-original": {
+   "tool": "g4ref",
+   "detector": "microboone",
+   "geometry": "original",
+   "sources": "sources/microboone.cfg",
+   "prepare": "lumen_tpc.microboone_optics:write"
   },
   "microboone-g4ref-export": {
-   "chunks": 100,
-   "files": {
-    "hits.npz": "sha256:48964d83fb6c4eb544db59af4b0935974c46247fbf4278c97ad1fdce712491d2",
-    "launched.json": "sha256:4a26b76636dd608bd84b8fdf5622dcd16f1099960c372f312682f0a49d70ed63",
-    "microboone_owned.gdml": "sha256:53184e59f456a33cd682de6d8ccb44b173d37cbc81281ba0aed62abaa67cd861",
-    "sensors.csv": "sha256:937a4c8e057e434b15dbbcfb54e7ccc04a4398bbdc1aa7db37a8e7560fb09809",
-    "sources.cfg": "sha256:d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa"
-   },
-   "hits": 1910707,
-   "id": "microboone-g4ref-export",
-   "inputs": {
-    "microboone_owned.gdml": "microboone_owned.gdml"
-   },
-   "producer": {
-    "binary": "g4ref",
-    "binary_sha256": "9fd555c0c4982458834db9800bfcd7e5c7a4815de5c1e4005f4910018a24fd84",
-    "config": "microboone_sources_2e7.cfg",
-    "config_sha256": "d2a905f068bd148106f1498ea7df0707ad9e0966cbe5ce09454ade0a008929fa",
-    "export": {
-     "detector": "microboone",
-     "detector_digest": "sha256:c052766c2c0a83088efc7f34c921e5ac3c481ea45f8a5f4a9716bd3ae5d96864",
-     "lossless": true,
-     "lumen": "0.1.4.dev457+g054390d",
-     "notes": [
-      "volTPCActive in volTPC less TPCPlane, TPCPlaneVert",
-      "vol_PMT_Underside in volPMT left out: inside PMT_Lens",
-      "volEndCap in volCryostat less SteelTube within Cryostat",
-      "volEndCap in volCryostat within Cryostat",
-      "volTPC in volCryostat less EndCap within Cryostat"
-     ],
-     "original": "microboone-g4ref-original",
-     "sha256": "sha256:53184e59f456a33cd682de6d8ccb44b173d37cbc81281ba0aed62abaa67cd861",
-     "tool": "lumen.compare.ownership"
-    },
-    "flags": [
-     "--split-ev",
-     "6.19"
-    ],
-    "gdml": "microboone_owned.gdml",
-    "gdml_sha256": "53184e59f456a33cd682de6d8ccb44b173d37cbc81281ba0aed62abaa67cd861",
-    "geant4": "10.7.4",
-    "image": "Geant4 10.7.4 image",
-    "nchunks": 100,
-    "patch": "tools/g4ref/velocity_after_relocation.patch (the photon speed after a reflection at a relocation: the medium of the volume it continues in)",
-    "pencil": null,
-    "physics": "G4OpticalPhysics, photons as primaries",
-    "run": {
-     "config": "lumen/g4ref/geom/microboone_sources_2e7.cfg",
-     "gdml": "lumen/g4ref/export_min2/microboone_owned.gdml",
-     "time": "01:30:00"
-    },
-    "seed": 20265101,
-    "sens_regex": "^volOpDetSensitive",
-    "source": "g4ref.cc",
-    "source_sha256": "50ca6bdd08af3a082399778e86a1b260dae39a89a6d5131e7093f27b046528a1",
-    "tool": "g4ref"
-   },
-   "reduced": "2026-11-19",
-   "sensors": 30,
-   "sources": 5,
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/microboone-g4ref-export.tar.gz",
-   "sha256": "sha256:7c612ce5b708e00940d5c39ea12b200467d48f296790917ba3a78daf7a2110e7"
+   "tool": "g4ref",
+   "detector": "microboone",
+   "geometry": "export",
+   "sources": "sources/microboone.cfg",
+   "original": "microboone-g4ref-original"
   },
-  "mc-gate-tpc-3b241f1": {
-   "files": {
-    "microboone_photons.npz": "sha256:9352023aeaf6e26920a2386e1b9aed96e93cac2a7e2e7c3ecf2d346d1b9fc3d8",
-    "microboone_record.npz": "sha256:db0050b144d07d17c089403bdca8db65940581e9523791cc4d42512204a26033",
-    "sbnd_photons.npz": "sha256:0cbf3f2f549a2f0cdb43189d4dbec7f9d4b833e8534ad67e7b2d0723f035642b",
-    "sbnd_record.npz": "sha256:c21e1f74926efde0d515e91e44aaac3d08fd4210286e427dbd4c738560a5be5b"
-   },
-   "id": "mc-gate-tpc-3b241f1",
-   "inputs": {
-    "microboone_photons.npz": "microboone_photons.npz",
-    "microboone_record.npz": "microboone_record.npz",
-    "sbnd_photons.npz": "sbnd_photons.npz",
-    "sbnd_record.npz": "sbnd_record.npz"
-   },
-   "producer": {
-    "commit": "3b241f1",
-    "lumen": "lumen p3/final 3b241f1 (lumen-tpc p3/rebase, recipes as 52843df; tallymap cba41b6)",
-    "photons": "fixed emission rows per detector (FromArrays), sampled once from the detector's reference event",
-    "tool": "python -m lumen.compare gate --package lumen_tpc (lumen.compare.mc record: 16 seeds x 65,536 photons, the arrivals and the derivatives along each family key)",
-    "environment": {
-     "microboone": {
-      "commits": {
-       "lumen": "0.1.4.dev632+g3b241f1",
-       "tallymap": "0.7.1",
-       "jax": "0.6.2",
-       "jaxlib": "0.6.2",
-       "cuda": "PJRT C API cuda 12080",
-       "nvrtc": "12.9.86"
-      },
-      "gpu": "NVIDIA GeForce RTX 2080 Ti",
-      "date": "2026-11-20 11:08"
-     },
-     "sbnd": {
-      "commits": {
-       "lumen": "0.1.4.dev632+g3b241f1",
-       "tallymap": "0.7.1",
-       "jax": "0.6.2",
-       "jaxlib": "0.6.2",
-       "cuda": "PJRT C API cuda 12080",
-       "nvrtc": "12.9.86"
-      },
-      "gpu": "NVIDIA GeForce RTX 2080 Ti",
-      "date": "2026-11-20 11:11"
-     }
-    },
-    "environment_note": "tallymap reports its package version (0.7.1); the tree is main cba41b6, lumen's pin"
-   },
-   "reduced": "2026-11-20",
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/mc-gate-tpc-3b241f1.tar.gz",
-   "sha256": "sha256:2de7efc1c90316df16a54418228f55a40527d88f13fae6dfcb4e5f5dc86e04ad"
+  "dune-fd1-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_fd1",
+   "geometry": "export",
+   "sources": "sources/dune_fd1.cfg",
+   "sensors": "^volOpDetSensitive_\\d+-\\d+-\\d+$",
+   "flags": []
   },
-  "mc-gate-tpc-31c349d": {
-   "files": {
-    "microboone_photons.npz": "sha256:9352023aeaf6e26920a2386e1b9aed96e93cac2a7e2e7c3ecf2d346d1b9fc3d8",
-    "microboone_record.npz": "sha256:c92d9720f6f02e527cb17f1274b6bcf7e81ab23176bf0ac1329d9a750e320ead",
-    "sbnd_photons.npz": "sha256:0cbf3f2f549a2f0cdb43189d4dbec7f9d4b833e8534ad67e7b2d0723f035642b",
-    "sbnd_record.npz": "sha256:ff42e7560e8d77c4b6f252e4ae95e7e986ae514208b0620f050475a79c55bd9b"
-   },
-   "id": "mc-gate-tpc-31c349d",
-   "inputs": {
-    "microboone_photons.npz": "microboone_photons.npz",
-    "microboone_record.npz": "microboone_record.npz",
-    "sbnd_photons.npz": "sbnd_photons.npz",
-    "sbnd_record.npz": "sbnd_record.npz"
-   },
-   "producer": {
-    "commit": "31c349d",
-    "lumen": "lumen 31c349d (lumen-tpc lumen-0.2.2 dee9044; tallymap v0.9.0 cef8f49)",
-    "photons": "fixed emission rows per detector (FromArrays), sampled once from the detector's reference event",
-    "tool": "python -m lumen.compare gate --package lumen_tpc (lumen.compare.mc record: 16 seeds x 65,536 photons, the arrivals and the derivatives along each family key)",
-    "environment": {
-     "microboone": {
-      "commits": {
-       "lumen": "0.2.2.dev98+g31c349d (tree 31c349d23740)",
-       "tallymap": "0.9.0",
-       "jax": "0.6.2",
-       "jaxlib": "0.6.2",
-       "cuda": "PJRT C API cuda 12080",
-       "nvrtc": "12.9.86"
-      },
-      "gpu": "NVIDIA A100-SXM4-40GB",
-      "date": "2026-11-29 22:20"
-     },
-     "sbnd": {
-      "commits": {
-       "lumen": "0.2.2.dev98+g31c349d (tree 31c349d23740)",
-       "tallymap": "0.9.0",
-       "jax": "0.6.2",
-       "jaxlib": "0.6.2",
-       "cuda": "PJRT C API cuda 12080",
-       "nvrtc": "12.9.86"
-      },
-      "gpu": "NVIDIA A100-SXM4-40GB",
-      "date": "2026-11-29 22:19"
-     }
-    },
-    "environment_note": "tallymap reports its package version (0.9.0); the tree is its tag v0.9.0 (cef8f49), lumen's pin"
-   },
-   "reduced": "2026-11-29",
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/mc-gate-tpc-31c349d.tar.gz",
-   "sha256": "sha256:4a698130727e9daea6f06f3e01aaa7369a3569e4b57c63edf977685aade1061c"
+  "dune-fd1-1x2x6-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_fd1_1x2x6",
+   "geometry": "export",
+   "sources": "sources/dune_fd1_1x2x6.cfg",
+   "sensors": "^volOpDetSensitive_\\d+-\\d+-\\d+$",
+   "flags": []
+  },
+  "dune-fd2-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_fd2",
+   "geometry": "export",
+   "sources": "sources/dune_fd2.cfg",
+   "sensors": "^volOpDetSensitive(Double)?$",
+   "flags": []
+  },
+  "dune-ndlar-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "dune_ndlar",
+   "geometry": "export",
+   "sources": "sources/dune_ndlar.cfg",
+   "sensors": "^volTPB_LAr$",
+   "flags": []
   }
  }
 }
