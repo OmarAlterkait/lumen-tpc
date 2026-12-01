@@ -54,6 +54,13 @@
     "reference": "larsoft-sbnd-v10_26_00",
     "split_ev": 6.19,
     "note": "LArSoft's own full optical simulation (sbndcode v10_26_00, Geant4 11.2.2) of sbnd-g4ref-original's sources: a cross-check, reported (sbnd gates on g4ref on its export). Its optics are the GDML's, as g4ref's. Its hit time is the end of the photon's first step inside the OpDet volume, g4ref's (and lumen's) its entry: its times are later by up to 0.08 ns"
+   },
+   {
+    "detector": "icarus",
+    "dt": 2.0,
+    "name": "icarus",
+    "nt": 1000,
+    "reference": "icarus-g4ref-export"
    }
   ],
   "geometry": [
@@ -84,6 +91,10 @@
    {
     "detector": "dune_ndlar",
     "name": "dune_ndlar"
+   },
+   {
+    "detector": "icarus",
+    "name": "icarus"
    }
   ],
   "gradients": [
@@ -195,6 +206,23 @@
      ]
     ],
     "wavelength": 128.0
+   },
+   {
+    "detector": "icarus",
+    "name": "icarus",
+    "sources": [
+     [
+      -2.844,
+      -0.234,
+      -4.475
+     ],
+     [
+      1.36,
+      -1.5,
+      -7.0
+     ]
+    ],
+    "wavelength": 128.0
    }
   ],
   "mc": [
@@ -249,6 +277,15 @@
      "materials/LAr/RAYLEIGH"
     ],
     "name": "dune_ndlar"
+   },
+   {
+    "detector": "icarus",
+    "keys": [
+     "surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY",
+     "materials/LAr/ABSLENGTH",
+     "materials/LAr/RAYLEIGH"
+    ],
+    "name": "icarus"
    }
   ]
  },
@@ -423,6 +460,14 @@
    "geometry": "export",
    "sources": "sources/dune_ndlar.cfg",
    "sensors": "^volTPB_LAr$",
+   "flags": []
+  },
+  "icarus-g4ref-export": {
+   "tool": "g4ref",
+   "detector": "icarus",
+   "geometry": "export",
+   "sources": "sources/icarus.cfg",
+   "sensors": "^volOpDetSensitive$",
    "flags": []
   }
  }

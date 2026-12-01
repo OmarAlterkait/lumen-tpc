@@ -17,10 +17,11 @@ gives DUNE its optics at run time, from fcl, and the recipe gives them as LArSof
 - Sensors, counted on entry: FD1's X-ARAPUCA windows (volOpDetSensitive_<i>-<j>-<k>, one LV each), FD2's single and
   double-sided X-ARAPUCAs (volOpDetSensitive, volOpDetSensitiveDouble), ND-LAr's ArCLight tiles (their LAr-side TPB
   layer volTPB_LAr: volArCLight itself is filled by its daughters, so a photon never enters it). Each group is read by
-  ``lumen:sensor`` with a published detection efficiency (``sensor_values/dune_*.json``, written by
-  ``tools/dune_values.py``), readout ``pe``. No readout gate: DUNE publishes none after emission (duneopdet's
-  digitizer window is a triggered waveform window, ReadoutWindow 1000 ticks with PreTrigger 100, within a simulation
-  window of minus one drift to the TPC readout's end; duneopdet 303d07d2
+  ``lumen:sensor`` with its detection efficiency (``sensor_values/dune_*.json``, written by ``tools/dune_values.py``:
+  the X-ARAPUCAs' is DUNE's simulation's, duneopdet 303d07d2 opticaldetectorservices_dune.fcl QuantumEfficiency 0.03
+  per real photon, flat; ArCLight's a published number), readout ``pe``. No readout gate: DUNE publishes none after
+  emission (duneopdet's digitizer window is a triggered waveform window, ReadoutWindow 1000 ticks with PreTrigger 100,
+  within a simulation window of minus one drift to the TPC readout's end; duneopdet 303d07d2
   opticaldetectormodules_dune.fcl:28-36); a run gives its own.
 - The detector volume: FD1 and FD2 the cryostat's LAr (``auto:argon,lar``); ND-LAr the common mother of its 35
   modules, volArgonCubeDetector75 (the module LV volNDBucket is placed 35 times).

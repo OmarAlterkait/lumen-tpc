@@ -212,9 +212,9 @@ def test_sbnd_recipe_reads_each_sensor_type_and_the_physical_yield(tmp_path):
     assert "RINDEX" in p and "YIELDRATIO" not in p  # the GDML's tables kept, its Geant4 10 keys replaced
 
 
-def test_microboone_lar_scintillates_as_standard_properties(tmp_path):
-    """MicroBooNE: LAr carries LArSoft's tables and standard_properties' scintillation (ScintByParticleType false: the
-    fast share ScintYieldRatio), in Geant4 11 keys."""
+def test_microboone_lar_scintillates_as_its_geant4_jobs(tmp_path):
+    """MicroBooNE: LAr carries LArSoft's tables and the scintillation of its Geant4 jobs (microboone_g4_services:
+    ScintByParticleType true, the muon's 40000 /MeV and fast share 0.23), in Geant4 11 keys."""
     import dataclasses
 
     from lumen.gdml import importer
@@ -223,10 +223,11 @@ def test_microboone_lar_scintillates_as_standard_properties(tmp_path):
     lar_ = dataclasses.replace(df.materials["Water"], name="LAr")
     out = larsoft.microboone_optics(dataclasses.replace(df, materials={**df.materials, "LAr": lar_}), {})
     p = out.materials["LAr"].properties
-    assert float(p["SCINTILLATIONYIELD"].value) == 24000.0 and float(p["SCINTILLATIONYIELD1"].value) == 0.3
+    assert float(p["SCINTILLATIONYIELD"].value) == 40000.0 and float(p["SCINTILLATIONYIELD1"].value) == 0.23
     assert {"RINDEX", "SCINTILLATIONCOMPONENT1", "SCINTILLATIONCOMPONENT2", "SCINTILLATIONTIMECONSTANT1",
             "SCINTILLATIONTIMECONSTANT2", "SCINTILLATIONYIELD2"} <= set(p)  # fmt: skip
-    assert "larproperties.fcl:32 (ScintYieldRatio)" in p["SCINTILLATIONYIELD1"].note
+    assert "services_microboone_simulation.fcl:91 (MuonScintYield)" in p["SCINTILLATIONYIELD"].note
+    assert "services_microboone_simulation.fcl:92 (MuonScintYieldRatio)" in p["SCINTILLATIONYIELD1"].note
 
 
 def test_every_shipped_timed_group_has_a_readout_gate():
@@ -257,16 +258,15 @@ def test_the_g4ref_references_gate():
 
 
 def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():
-    """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector whose
-    inputs ship (a recipe made from inputs given by path at conversion has no record): each entry names the parameter
-    keys it differentiates, and its photons come from the gradients entry of the same name."""
+    """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector (one whose inputs
+    are given by path converts from them under LUMEN_DATA on both sides): each entry names the parameter keys it
+    differentiates, and its photons come from the gradients entry of the same name."""
     import json
 
     m = json.loads(Path(REFERENCES).read_text())
     mc = {e["name"]: e for e in m["checks"]["mc"]}
     grads = {e["name"] for e in m["checks"]["gradients"]}
-    by_path = {n for n, d in DETECTORS.items() if callable(d.recipe)}  # a recipe made from inputs given by path
-    assert set(mc) == set(DETECTORS) - by_path
+    assert set(mc) == set(DETECTORS)
     for name, e in mc.items():
         assert set(e) == {"name", "detector", "keys"} and e["keys"] and name in grads, e
     assert not any(p.startswith("mc-gate-") for p in m["products"])  # nothing stored
@@ -274,12 +274,15 @@ def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():
 
 CPA_GDML = """<?xml version="1.0" encoding="UTF-8"?>
 <gdml>
-<define/>
+<define>
+  <matrix name="WLA" coldim="2" values="0.05*eV 100000.0*mm 5.0675*eV 100000.0*mm 7.42*eV 0.001*mm 7.75*eV 1e-11*mm
+    50.39*eV 1e-11*mm"/>
+</define>
 <materials>
   <element name="Ar" formula="Ar" Z="18"><atom value="39.95"/></element>
   <material name="LAr"><D value="1.39"/><fraction n="1" ref="Ar"/></material>
   <material name="vm2000"><D value="1.2"/><fraction n="1" ref="Ar"/></material>
-  <material name="TPB"><D value="1.4"/><fraction n="1" ref="Ar"/></material>
+  <material name="TPB"><D value="1.4"/><fraction n="1" ref="Ar"/><property name="WLSABSLENGTH" ref="WLA"/></material>
 </materials>
 <solids>
   <box name="W" x="4000" y="4000" z="4000" lunit="mm"/>
@@ -309,10 +312,25 @@ CPA_GDML = """<?xml version="1.0" encoding="UTF-8"?>
 
 def test_sbnd_s_cpa_foil_is_split_into_a_tpb_half_and_a_vm2000_half(tmp_path):
     """The 23 nm TPB box is dropped; the foil (50.8 um vm2000) becomes a 25.4 um TPB half on the film's side and a
-    25.4 um vm2000 half keeping its skin, flush, inside the foil's old slab, as SBND's GDML places them."""
+    25.4 um vm2000 half keeping its skin, flush, inside the foil's old slab, as SBND's GDML places them. TPB's
+    WLSABSLENGTH is the GDML's x 25.4 um / 23 nm, so the half absorbs as the film: the same d / L at every energy."""
+    import dataclasses
+
     from lumen.gdml import importer
 
-    df = larsoft.sbnd_cpa_tpb(importer.read_gdml(write(tmp_path, CPA_GDML)), {})
+    src = importer.read_gdml(write(tmp_path, CPA_GDML))
+    df = larsoft.sbnd_cpa_tpb(src, {})
+    old, new = src.materials["TPB"].properties["WLSABSLENGTH"], df.materials["TPB"].properties["WLSABSLENGTH"]
+    k = 25.4e-6 / 23e-9
+    assert np.array_equal(new.energy, old.energy) and np.allclose(new.value, old.value * k, rtol=1e-12, atol=0)
+    assert new.origin == "recipe" and "1104.35" in new.note
+    e = np.array([7.42, 7.5, 7.6, 7.7, 7.74, 9.69])  # eV: the film's optical depth, kept by the half
+    assert np.allclose(25.4e-6 / np.interp(e, new.energy, new.value), 23e-9 / np.interp(e, old.energy, old.value),
+                       rtol=1e-9)  # fmt: skip
+    assert any("WLSABSLENGTH x 1104.35" in r for r in df.report)
+    with pytest.raises(ValueError, match="not 'volCPATPB'"):  # TPB elsewhere: its table cannot be scaled for the CPA
+        other = dataclasses.replace(src.volumes["volCPAFoil"], name="volOther", material="TPB")
+        larsoft.sbnd_cpa_tpb(dataclasses.replace(src, volumes={**src.volumes, "volOther": other}), {})
     assert "volCPATPB" not in df.volumes and "boxCPATPB" not in df.solids
     front, back = df.volumes["volCPAFoilTPB"], df.volumes["volCPAFoil"]
     assert (front.material, back.material) == ("TPB", "vm2000") and front.solid == back.solid

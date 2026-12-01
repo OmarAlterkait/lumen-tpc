@@ -1,11 +1,14 @@
 # ICARUS
 
-ICARUS's inputs are not in this repository. lumen-tpc converts ICARUS when they are given, by path, at conversion:
-a directory holding the three files `lumen_tpc.icarus.INPUTS` names (the GDML, the optics transcription and the PMT
-value set), each with the sha256 the recipe expects and where it comes from. Without them, or with another file, the
-recipe refuses and names what is missing:
+ICARUS's inputs are public: `tools/icarus_inputs.py` downloads ICARUS's GDML and transcribes its optics and PMT
+efficiency from SBNSoftware/icarusalg and icaruscode v10_31_00_02 and LArSoft/larsim at pinned commits, every number
+with its file and line. The files are not in this repository; lumen-tpc converts ICARUS when they are given, by path,
+at conversion: a directory holding the three files `lumen_tpc.icarus.INPUTS` names (the GDML, the optics transcription
+and the PMT value set), each with the sha256 the recipe expects and where it comes from. Without them, or with another
+file, the recipe refuses and names what is missing:
 
 ```python
+# python tools/icarus_inputs.py icarus_inputs_dir     (from lumen-tpc's repository)
 import lumen
 det = lumen.load(lumen.convert("lumen_tpc:icarus", out="icarus.lumen", data=icarus_inputs_dir))
 ```
@@ -39,7 +42,7 @@ repository: keep the inputs, the converted detector and your results outside it.
 
 ### 1. The three inputs
 
-Put the three files in one directory, under the names `lumen_tpc.icarus.INPUTS` gives:
+`python tools/icarus_inputs.py DIR` writes the three files into DIR, under the names `lumen_tpc.icarus.INPUTS` gives:
 
 | Input | File | What it is |
 |---|---|---|

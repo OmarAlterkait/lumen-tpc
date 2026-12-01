@@ -1,6 +1,7 @@
 """The recipe for ICARUS: its inputs are given by path at conversion; this package holds their sha256 and provenance.
 
-    path = lumen.convert("lumen_tpc:icarus", out="icarus.lumen", data=icarus_dir)   # it holds the three INPUTS files
+    python tools/icarus_inputs.py icarus_dir     # the three INPUTS files, from public sources at pinned commits
+    path = lumen.convert("lumen_tpc:icarus", out="icarus.lumen", data=icarus_dir)
 
 ``recipe(gdml, inputs)`` refuses to build unless every input is there with its expected sha256 (``INPUTS``). The
 recipe is LArSoft's legacy optical loader read from the inputs, as MicroBooNE's is from LArSoft's public tables:
@@ -34,22 +35,25 @@ LAR = "LAr"
 DETECTOR_VOLUME = "volDetEnclosure"
 SENSOR_LV = "volOpDetSensitive"
 
-# name: its file name in the directory given, its sha256, where it comes from
+# name: its file name in the directory given, its sha256, where it comes from: each written from public sources at
+# pinned commits by tools/icarus_inputs.py (which downloads and transcribes them)
 INPUTS = {
     "gdml": dict(file="icarus_complete_20220518_overburden.gdml",
                  sha256="6618ab11ed161a6e1ee4434a276fba6a8a467a7a992974f960762821cbb0da9e",
-                 source="ICARUS's GDML, SBNSoftware icarusalg geometry, as published"),
+                 source="ICARUS's GDML as published: SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c) "
+                 "icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml"),
     "optics": dict(file="icarus_optics.json",
-                   sha256="93ca230224339f723e8962008918634b37734448412bcaaf11c61649a57f92e8",
-                   source="ICARUS's LAr scintillation record (lar), ReflectiveSurface tables and LArSoft run settings, "
-                   "transcribed from SBNSoftware/icarusalg v10_31_00_02 (692ba35c) "
-                   "fcl/services/opticalproperties_icarus.fcl and "
-                   "detectorproperties_icarus.fcl, with LArSoft/larsim 0c42311b "
-                   "LegacyLArG4/MaterialPropertyLoader.cxx's surface (each value's line in the file)"),
+                   sha256="37b7a1ffc8657bafb2e3b9428ed67a482d96cda134282c76498efc4bdc4b8e58",
+                   source="ICARUS's LAr scintillation record (lar), reflective-surface tables and LArSoft run settings,"
+                   " "
+                   "transcribed by tools/icarus_inputs.py from SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c) "
+                   "fcl/services/opticalproperties_icarus.fcl and detectorproperties_icarus.fcl, with LArSoft/larsim "
+                   "0c42311b larsim/LegacyLArG4/MaterialPropertyLoader.cxx's skins (each value's line in the file)"),
     "pmt": dict(file="icarus_pmt.json",
-                sha256="03de5238efa85c580c8c2ce4d94e3509d655c0806e9d71079513eef1cd007604",
-                source="ICARUS's PMT value set (lumen-sensor-values/1), its QE from icaruscode "
-                "pmtsimulation_icarus.fcl (the tag read is not recorded: unverified)"),
+                sha256="43108f2b6ee73481c2e9527117df05e6c7bab202845c5f3ecca99b3101ef86d1",
+                source="ICARUS's PMT value set (lumen-sensor-values/1), transcribed by tools/icarus_inputs.py: its QE "
+                "from SBNSoftware/icaruscode v10_31_00_02 (commit d740fc7b, which pins icarusalg v10_31_00_02) "
+                "icaruscode/PMT/Algorithms/pmtsimulation_icarus.fcl and PMTsimulationAlg.cxx"),
 }  # fmt: skip
 
 
