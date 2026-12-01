@@ -53,7 +53,7 @@
     "nt": 1000,
     "reference": "larsoft-sbnd-v10_26_00",
     "split_ev": 6.19,
-    "note": "LArSoft's own full optical simulation (sbndcode v10_26_00, Geant4 11.2.2) of sbnd-g4ref-original's sources: a cross-check, reported (sbnd gates on g4ref on its export). Its optics are the GDML's, as g4ref's. Its hit time is the end of the photon's first step inside the OpDet volume, g4ref's (and lumen's) its entry: its times are later by up to 0.08 ns"
+    "note": "LArSoft's own full optical simulation (sbndcode v10_26_00, Geant4 11.2.2) of sbnd-g4ref-original's sources: an optional cross-check, reported, run only where its user has made the product (user-supplied; sbnd gates on g4ref on its export). Its optics are the GDML's, as g4ref's. Its hit time is the end of the photon's first step inside the OpDet volume, g4ref's (and lumen's) its entry"
    },
    {
     "detector": "icarus",
@@ -380,52 +380,36 @@
    "sha256": "sha256:58d5eb0c26826a93a105be1902968248d9c6441df7e16d1033ffbbb7c80f1138"
   },
   "larsoft-sbnd-v10_26_00": {
-   "files": {
-    "hits.npz": "sha256:e8de0dfbcf30775170d1d152b362f8d74cb92a73305036363458f5d6d2b13857",
-    "launched.json": "sha256:504820ceed05e198817eebb4d4f5f773d8cb31e63fea1119f2e3009bc32ecadd",
-    "sensors.csv": "sha256:acc77abf21695f39529d365d245db06bab1a71b4a0d7e0f678fbefb66f452c9c",
-    "sources.cfg": "sha256:573ef33fac8223ebc36dedfe9fc16cd0f1603d284351d635ee80d55dcd7e756f"
-   },
+   "files": [
+    "hits.npz",
+    "launched.json",
+    "sensors.csv",
+    "sources.cfg"
+   ],
    "id": "larsoft-sbnd-v10_26_00",
-   "inputs": {
-    "hits.npz": "hits.npz",
-    "launched.json": "launched.json",
-    "sensors.csv": "sensors.csv",
-    "sources.cfg": "sources.cfg"
-   },
+   "user_supplied": "LArSoft's own run of SBND, made with your own LArSoft install (CVMFS): lumen-tpc's refs/README.md, 'The LArSoft cross-check (optional)'",
    "producer": {
-    "container": "Fermilab's fnal-dev-sl7:latest (OSG CVMFS singularity images)",
-    "counting": "artg4tk PhotonSD on SensDet PhotonDetector volumes: first step inside, photon killed; ID = physvol copy number = OpChannel; PhotonHitConverter (UseLitePhotons false) splits E>6.19 eV direct / else Reflected; no QE or prescale in this path; t = post-step global time of that first step",
-    "events_per_source_per_task": 2,
+    "tool": "LArSoft (sbndcode v10_26_00: larsoft v10_26_00, larsim v10_22_01, larg4 v10_20_07, artg4tk v13_00_01, geant4 v4_11_2_p02, art 3.14.04; e26:prof)",
+    "setup": "source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh; setup sbndcode v10_26_00 -q e26:prof",
+    "container": "Fermilab's fnal-dev-sl7 (Scientific Linux 7 with /cvmfs)",
+    "harness": "lumen-tpc refs/larsoft: ls_task.sh (one task), ls_gen.fcl, ls_g4.fcl, sbnd_fullopt_g4.fcl; parse_dump.py, reduce_compare.py",
     "fcls": {
      "g4_full_simulation_sbnd.fcl (sbndcode v10_26_00)": "sha256:a8d682f9c577578c2a22dad939d44744a475e07f504435cde353c537c1bc634a",
      "ls_g4.fcl": "sha256:48d9b7818dda7a8798d54858db0766e12795230aa8e39e28e8675dfd1141eddf",
      "ls_gen.fcl": "sha256:6de2c33777f28b7a118f755a227842c34d95b1c912d846489a6fec8675debb03",
      "sbnd_fullopt_g4.fcl": "sha256:42144eff019969323f0b53933d9f4f5350d8b6298e52b9673867def2575a75c7"
     },
-    "gdml": "sbnd_v02_00_full_simulation.gdml sha256:c60ee8dc491b3c9bda78ee193cece862ce80602a06434c29ae4a1646c476bf34",
-    "harness": "lumen-tpc refs/larsoft: ls_task.sh (per task), ls_gen.fcl, ls_g4.fcl, sbnd_fullopt_g4.fcl; parse_dump.py, reduce_compare.py",
-    "hits": 3864162,
-    "launched_per_source": 10000000.0,
-    "optics": "every optical property and surface from the GDML (larg4Main reads no LArProperties tables in the full optical simulation), Geant4 11.2.2",
-    "photons_per_event": 100000,
     "scripts": {
-     "j_ls.sbatch": "sha256:5b60659f4a995fd3325fa8e09f58bfdf7919a5cf2d033f2c446d231d130bc484",
      "ls_task.sh": "sha256:3c1d331f969abf2af0bd1c704278b99e5b201bd0e29e0dfad506241abd44feed",
-     "parse_dump.py": "sha256:f9b8be2af567f3ba92c7e95a511e88b6ca4ab626b9471dc63751256d9c0bfe4f",
-     "reduce_compare.py": "sha256:a9115ec96a5a2e2e4e7e60843d6ae2fcc036258ab2608daee4e3c7c9a40b211e"
+     "parse_dump.py": "sha256:7f00e7068d4f0fc24133860c6cc145e89f9ee6c76a6e82104d19278ad58b966c",
+     "reduce_compare.py": "sha256:fe5f44f4cb6e26d0d0ccd2fa6fd0a4e83075e8bdfab2e927c002a2baa7546c0a"
     },
-    "seeds": "task i: LightSource Seed 20261130+i, largeant seed (20261130+i)%9e8+1, subRun 20261130+i",
-    "setup": "source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh; setup sbndcode v10_26_00 -q e26:prof",
+    "gdml": "sbnd_v02_00_full_simulation.gdml sha256:c60ee8dc491b3c9bda78ee193cece862ce80602a06434c29ae4a1646c476bf34",
     "source": "larsim LightSource file mode: per source line N=100000 photons, point, isotropic, P=E eV (SigmaP 0), t=0; polarisation null -> Geant4 G4PrimaryTransformer random polarisation (ZeroPolarization warning seen)",
-    "tasks": 50,
-    "tasks_submitted": 50,
+    "counting": "artg4tk PhotonSD on SensDet PhotonDetector volumes: first step inside, photon killed; ID = physvol copy number = OpChannel; PhotonHitConverter (UseLitePhotons false) splits E>6.19 eV direct / else Reflected; no QE or prescale in this path; t = post-step global time of that first step",
     "time": "the post-step global time of the photon's first step inside the OpDet volume (g4ref: its entry)",
-    "tool": "LArSoft (sbndcode v10_26_00: larsoft v10_26_00, larsim v10_22_01, larg4 v10_20_07, artg4tk v13_00_01, geant4 v4_11_2_p02, art 3.14.04; e26:prof)"
-   },
-   "reduced": "2026-11-30",
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.2/larsoft-sbnd-v10_26_00.tar.gz",
-   "sha256": "sha256:9380345a273ed8f10cc918684ccfcb518bfb4a60471b4ee07bb3682ee0c9f322"
+    "optics": "every optical property and surface from the GDML (larg4Main reads no LArProperties tables in the full optical simulation), Geant4 11.2.2"
+   }
   }
  },
  "recipe_defaults": {

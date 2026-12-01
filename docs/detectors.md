@@ -80,9 +80,9 @@ NVIDIA A100, 2026-11-29/30). Total charge, lumen over Geant4 10.7.4 (g4ref) on t
 | DUNE ND-LAr | 1.0002 ± 0.0009 | | (export written as it is) |
 
 DUNE's GDMLs hold no optics (LArSoft gives them at run time): the Geant4 references run on the exports, which carry the
-detector files' LArSoft optics. LArSoft's own full optical simulation of SBND (sbndcode v10_26_00, Geant4 11.2.2, its
-optics the GDML's) at the same sources, a reported cross-check: lumen / LArSoft 0.9999 ± 0.0006; its hit time is the end
-of a photon's first step inside the OpDet (g4ref's its entry), later by up to 0.08 ns, so its times are not compared.
+detector files' LArSoft optics. LArSoft's own full optical simulation of SBND at the same sources is an optional
+cross-check you run with your own LArSoft install (`refs/README.md`, "The LArSoft cross-check (optional)"); nothing of
+it ships.
 The arrival times gate per source and band, as the ratio: the mean time over every arrival and the times' distribution
 (Kolmogorov-Smirnov); every one passes, SBND's visible band (TPB's re-emitted light) included. The geometry check passes
 on every detector but ICARUS; the gradient check on SBND, MicroBooNE and the four DUNE configurations (7, 7, 7 and 3
