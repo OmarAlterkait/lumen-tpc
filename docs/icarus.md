@@ -48,7 +48,7 @@ repository: keep the inputs, the converted detector and your results outside it.
 |---|---|---|
 | `gdml` | `INPUTS["gdml"]["file"]` | ICARUS's GDML, from SBNSoftware's icarusalg geometry, as published (not repaired) |
 | `optics` | `INPUTS["optics"]["file"]` | the transcription of ICARUS's optical fcl (the JSON form below) |
-| `pmt` | `INPUTS["pmt"]["file"]` | the PMT value set (`lumen-sensor-values/1`, lumen's [value sets](https://github.com/OmarAlterkait/lumen/blob/v0.2.0/docs/reference/value-sets.md)) |
+| `pmt` | `INPUTS["pmt"]["file"]` | the PMT value set (`lumen-sensor-values/1`, lumen's [value sets](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/reference/value-sets.md)) |
 
 `INPUTS[name]["source"]` says where each file comes from. Check them before converting; the recipe checks them too:
 
@@ -96,7 +96,7 @@ sensors, in the order every result uses, are `det.sensor_table()`.
 
 ### 3. Simulate light
 
-Any of lumen's [sources](https://github.com/OmarAlterkait/lumen/blob/v0.2.0/docs/howto/sources.md) runs on ICARUS. Use
+Any of lumen's [sources](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/sources.md) runs on ICARUS. Use
 positions in m in the GDML's frame, inside the argon:
 
 ```python
