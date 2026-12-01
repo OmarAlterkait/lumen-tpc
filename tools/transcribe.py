@@ -5,7 +5,7 @@
         --sbndcode SBNDCODE --sbnd-data SBND_DATA --larsim LARSIM --lardataalg LARPROPERTIES_FCL
         --ubevt PMTCONFIG_MICROBOONE_FCL --ubsim UBOPTICALCHCONFIG_CC
         --fcl dune=LARPROPERTIES_DUNE_FCL
-        --fcl microboone=LARPROPERTIES_MICROBOONE_FCL
+        --fcl microboone=SERVICES_MICROBOONE_SIMULATION_FCL
     python tools/transcribe.py --optics src/lumen_tpc/data/larsoft_optics_public.json --lardataalg LARPROPERTIES_FCL
         --fcl sbnd=OPTICALPROPERTIES_SBND_FCL --fcl dune=... --fcl microboone=...   (the tables only)
 
@@ -45,7 +45,12 @@ DUNECORE = "DUNE/dunecore 1861034bf807a2f556a476615c0a0f212dc43a0e"
 # key in that table is read. A detector whose inputs are given by path carries its record in its own input
 EXPERIMENTS = {
     "dune": (f"{DUNECORE} dunecore/Utilities/larproperties_dune.fcl", "dunefd_properties"),
-    "microboone": (f"{UBEVT} ubevt/Utilities/larproperties_microboone.fcl", "microboone_properties"),
+    # MicroBooNE's Geant4 jobs (uboonecode standard_g4_uboone.fcl: @table::microboone_g4_services) set its
+    # LArProperties' scintillation in microboone_g4_services (microboone_properties itself is standard_properties)
+    "microboone": (
+        f"{UBEVT} ubevt/Utilities/services_microboone_simulation.fcl",
+        "microboone_g4_services.LArPropertiesService",
+    ),
     "sbnd": (f"{SBNDCODE} sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl", "sbnd_opticalproperties"),
 }
 
@@ -443,12 +448,12 @@ def scint_overrides(fcl, src, table):
     """{entry: {value, source}} of each of SCINT_OVERRIDES the experiment's fcl table ``table`` sets, each with its
     line: the first line of the key inside ``table: { ... }``, or written ``table.KEY: value``; ``src`` names the
     file. A table set as ``@local::standard_properties`` alone overrides nothing."""  # noqa: D205, D209
-    out, depth = {}, 0
+    out, depth, t = {}, 0, re.escape(table)
     for i, ln in enumerate(Path(fcl).read_text().splitlines(), 1):
         code = ln.split("#")[0]
         if depth == 0:
-            key = re.match(rf"\s*{table}\.(\w+):\s*([-+0-9.eE]+|true|false)\b", code)
-            if re.match(rf"\s*{table}\s*:\s*{{", code):
+            key = re.match(rf"\s*{t}\.(\w+):\s*([-+0-9.eE]+|true|false)\b", code)
+            if re.match(rf"\s*{t}\s*:\s*{{", code):
                 depth = code.count("{") - code.count("}")
                 continue
         else:
@@ -465,7 +470,7 @@ def experiment_record(name, fcl):
     """The record ``lar.<name>`` of the tables: the experiment's fcl overrides of standard_properties, each with its
     line (``EXPERIMENTS``)."""  # noqa: D205, D209
     src, table = EXPERIMENTS[name]
-    if not any(re.match(rf"\s*{table}\s*[:.]", ln) for ln in Path(fcl).read_text().splitlines()):
+    if not any(re.match(rf"\s*{re.escape(table)}\s*[:.]", ln) for ln in Path(fcl).read_text().splitlines()):
         raise ValueError(f"{fcl}: no fcl table {table!r} ({name})")
     over = scint_overrides(fcl, src, table)
     note = f"{table}' scintillation constants over standard_properties'" + ("" if over else " (none)")

@@ -43,22 +43,27 @@ def test_dune_value_sets_load_with_provenance(name):
         d = sensors.read_values(f"lumen_tpc:{name}")
         sensors.model_from_dict(d)
     p = d["provenance"]
-    assert p["status"] == "unverified" and p["source"] and "not published" in p["warning"]
+    assert p["source"] and "not published" in p["warning"]
+    if "xarapuca" in name:  # DUNE's simulation's efficiency, flat, transcribed from duneopdet with its lines
+        assert p["status"] == "transcribed" and d["qe"] == {"band_edges_nm": [], "values": [0.03]}
+        assert "opticaldetectorservices_dune.fcl:47" in p["fields"]["qe"] and "arXiv" not in p["fields"]["qe"]
+    else:
+        assert p["status"] == "unverified"
     assert d["tts"] is None and d["charge"] is None  # no public number: left out
     assert abs(sum(d["delay"]["pdf"]) - 1.0) < 1e-9 and d["delay"]["edges_ns"][-1] == 12000.0  # the full table
 
 
 def test_lar_scintillation_is_larsofts_physical_light():
     """Each experiment's light in Geant4 11 keys, by one rule: ScintYield and ScintYieldRatio, or the muon's when its
-    fcl sets ScintByParticleType (DUNE, SBND, and ICARUS by its input's record; MicroBooNE is standard_properties)."""
+    fcl sets ScintByParticleType (all four: DUNE, SBND, MicroBooNE's Geant4 jobs, and ICARUS by its input's record)."""
     by_type = {"overrides": {"by_particle_type": {"value": True, "source": "an input's record"}}}
-    for name, record, fast in (("microboone", None, 0.3), ("dune", None, 0.23), ("icarus", by_type, 0.23),
-                               ("sbnd", None, 0.23)):  # fmt: skip
+    for name, record, y, fast in (("microboone", None, 40000.0, 0.23), ("dune", None, 24000.0, 0.23),
+                                  ("icarus", by_type, 24000.0, 0.23), ("sbnd", None, 24000.0, 0.23)):  # fmt: skip
         s = lar_scintillation(name, record)
         assert set(s) == {"SCINTILLATIONYIELD", "SCINTILLATIONCOMPONENT1", "SCINTILLATIONCOMPONENT2",
                           "SCINTILLATIONTIMECONSTANT1", "SCINTILLATIONTIMECONSTANT2", "SCINTILLATIONYIELD1",
                           "SCINTILLATIONYIELD2"}  # fmt: skip
-        assert float(s["SCINTILLATIONYIELD"].value) == 24000.0  # ScintYield, no ScintPreScale
+        assert float(s["SCINTILLATIONYIELD"].value) == y  # the muon's ScintYield, no ScintPreScale
         assert float(s["SCINTILLATIONYIELD1"].value) == fast and float(s["SCINTILLATIONYIELD2"].value) == 1.0 - fast
         assert float(s["SCINTILLATIONTIMECONSTANT1"].value) == 6.0
         assert float(s["SCINTILLATIONTIMECONSTANT2"].value) == (1300.0 if name == "sbnd" else 1590.0)
@@ -73,6 +78,9 @@ def test_every_larsoft_experiment_has_its_fcl_record():
     assert set(lar) == {larsoft_optics.STANDARD, "dune", "microboone", "sbnd"}
     for name in ("dune", "microboone", "sbnd"):
         assert lar[name]["table"] and all(":" in o["source"] for o in lar[name]["overrides"].values())
+    # MicroBooNE's record is its Geant4 jobs' (standard_g4_uboone.fcl: @table::microboone_g4_services)
+    assert lar["microboone"]["table"] == "microboone_g4_services.LArPropertiesService"
+    assert lar["microboone"]["source"].endswith("ubevt/Utilities/services_microboone_simulation.fcl")
     with pytest.raises(ValueError, match="no LArSoft experiment"):
         lar_scintillation("nonexistent")
 
@@ -109,11 +117,21 @@ def _files():
 
 
 def test_nothing_of_icarus_but_provenance_and_sha256():
-    """ICARUS's inputs are never in the repository: only icarus.py names its inputs (file, sha256, provenance);
-    elsewhere ICARUS is named, never described (no data file, no number of it)."""
+    """ICARUS's inputs are never in the repository: only icarus.py names its inputs (file, sha256, provenance), and
+    tools/icarus_inputs.py writes them from public sources at pinned commits (every source a public GitHub repository
+    at a full commit hash, nothing read from anywhere else); the reference manifest names its checks and its source
+    points (positions in the public GDML's frame); elsewhere ICARUS is named, never described (no data file, no number
+    of it)."""
     allowed = {"src/lumen_tpc/icarus.py", "src/lumen_tpc/__init__.py", "src/lumen_tpc/runs.py",
                "tests/test_dune_icarus.py", "README.md", "pyproject.toml", "docs/icarus.md",
-               "docs/detectors.md"}  # fmt: skip
+               "docs/detectors.md", "tools/icarus_inputs.py", "src/lumen_tpc/references.json",
+               "src/lumen_tpc/sources/icarus.cfg", "docs/validation-report.md", "refs/README.md"}  # fmt: skip
+    tool = (ROOT / "tools" / "icarus_inputs.py").read_text()
+    repos = re.findall(r'^\w+ = \("([\w-]+/[\w-]+)", (?:"[\w.]+"|None), "([0-9a-f]+)"\)$', tool, re.M)
+    assert {r for r, _ in repos} == {"SBNSoftware/icarusalg", "SBNSoftware/icaruscode", "LArSoft/larsim"}
+    assert all(len(c) == 40 for _, c in repos)
+    urls = re.findall(r'https?://[^\s"\'{}]+', tool)
+    assert all(u.startswith(("https://raw.githubusercontent.com/", "https://github.com/")) for u in urls), urls
     seen = set()
     for p in _files():
         rel = p.relative_to(ROOT).as_posix()

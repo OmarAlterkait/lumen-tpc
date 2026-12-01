@@ -26,14 +26,17 @@ print(len(det.params()), "parameters;", len(det.sensor_table().name), "sensors")
 | `icarus` | ICARUS, from its inputs given by path (never shipped): [icarus.md](icarus.md) | the PMTs of both cryostats | the PMT input |
 
 SBND has four modelled groups: read each with `light.group("pmt_coated")` and so on. SBND's LAr scintillates as
-sbndcode's LArSoft gives it to Geant4: LArSoft's standard_properties under sbndcode's opticalproperties_sbnd.fcl, at the
+sbndcode's LArProperties give it: LArSoft's standard_properties under sbndcode's opticalproperties_sbnd.fcl, at the
 physical yield, 24000 photons/MeV, with the muon's fast share 0.23 (ScintByParticleType true) and time constants 6 ns
 and 1300 ns. These replace the GDML's keys: its yield, 720, carries LArSoft's ScintPreScale, which stands in for the
 detection efficiency that the value sets apply here, and its YIELDRATIO 0.27 is not what LArSoft uses. SBND's readout gate is 0 to 6500 ns after emission (five of
 LAr's 1.3 µs slow scintillation time constants); `lumen.simulate(..., gate=(start, end))` overrides it for a run.
 SBND's GDML gives its scintillation in Geant4 10's keys (FASTCOMPONENT, YIELDRATIO, ...); the recipe replaces them
-with the keys above. MicroBooNE's GDML has none: its LAr scintillates as LArSoft's standard_properties (microboone_properties
-is standard_properties): 24000 photons/MeV, fast share ScintYieldRatio 0.3, time constants 6 ns and 1590 ns.
+with the keys above. MicroBooNE's GDML has none: its LAr scintillates as MicroBooNE's Geant4 jobs give it
+(uboonecode standard_g4_uboone.fcl: ubevt services_microboone_simulation.fcl's microboone_g4_services over
+standard_properties): 40000 photons/MeV, the muon's fast share 0.23 (ScintByParticleType true), time constants 6 ns and
+1590 ns. Its ScintPreScale 0.0093 and Cherenkov switch (off) are settings of MicroBooNE's run, not of the detector:
+`lumen_tpc.runs.config("microboone", "larsoft")` sets them for a comparison with its LArSoft output.
 
 ## Where the GDML comes from
 

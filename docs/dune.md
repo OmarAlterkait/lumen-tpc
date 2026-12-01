@@ -42,15 +42,17 @@ waveform windows of 1000 ticks, duneopdet 303d07d2 opticaldetectormodules_dune.f
 
 ## The value sets
 
-`tools/dune_values.py` writes them from published numbers (status `unverified`; sources field by field): the photon
-detection efficiency for LAr scintillation light (FD1 X-ARAPUCA 2.5 %, arXiv:2511.20400; FD2 3.7 %, the low end of
-3.7-4.5 %, arXiv:2511.20400 and the FD2 TDR; ArCLight 0.19 %, the 2x2 demonstrator, Calivers' thesis), and the full
-wavelength-shifter delay table (ArCLight: TPB re-emission, Segreto, convolved with EJ-280; X-ARAPUCA: pTP, bar and box
-times derived from SBND's, not measured for DUNE). An X-ARAPUCA's efficiency is 0 above 400 nm: its window's dichroic
-filter has its cut-off there and reflects longer wavelengths (arXiv:2511.20400 sec 2), so the physical run's Cherenkov
-light above 400 nm is not counted; below it the efficiency is flat, as DUNE's own simulation applies it (duneopdet
-opticaldetectorservices_dune.fcl, no wavelength cut, Cherenkov light off). Left out, with no public number: the
-efficiency's wavelength dependence below 400 nm (X-ARAPUCA) and at every wavelength (ArCLight: flat, so its visible
+`tools/dune_values.py OPTICALDETECTORSERVICES_DUNE_FCL` writes them, sources field by field. The X-ARAPUCAs' (FD1
+and FD2) detection efficiency is DUNE's own simulation's, parsed from duneopdet 303d07d2
+opticaldetectorservices_dune.fcl (status `transcribed`): QuantumEfficiency 0.03 (:47, the table dunefd_opdetresponse
+is set to at :65), flat, with no wavelength cut (:49-50), per real photon (DUNEOpDetResponse divides it by
+ScintPreScale and applies the quotient to the prescaled photons). DUNE's standard Geant4 jobs for FD1 (1x2x6) and FD2
+both resolve it unchanged. The published X-ARAPUCA PDEs (FD1 2.5 %, FD2 3.7-4.5 %, arXiv:2511.20400) and the window's
+400 nm dichroic cut-off are context in the provenance, not the value: as in DUNE's simulation, the physical run's
+Cherenkov light is counted at the flat efficiency at every wavelength. ArCLight's efficiency is a published number
+(0.19 %, the 2x2 demonstrator, Calivers' thesis; status `unverified`). The wavelength-shifter delay tables: ArCLight,
+TPB re-emission (Segreto) convolved with EJ-280; X-ARAPUCA, pTP, bar and box times derived from SBND's, not measured
+for DUNE. Left out, with no public number: the efficiency's wavelength dependence (ArCLight: flat, so its visible
 Cherenkov light is counted at the scintillation efficiency), the single-photoelectron time and charge spread, the SiPM
 cross-talk, ND-LAr's dark rate and plate transport time.
 

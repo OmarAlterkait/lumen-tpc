@@ -28,8 +28,16 @@ def test_sbnd_gdml_run_is_the_scintillation_geant4_reads_from_its_gdml():
     assert p[lar] == 720.0 and p[f"{lar}1"] == 0.27 and p[f"{lar}2"] == 0.73  # the GDML's values
 
 
+def test_microboone_larsoft_run_takes_its_g4_jobs_settings():
+    """MicroBooNE's Geant4 jobs: ScintPreScale 0.0093 on the physical 40000 /MeV, Cherenkov light off."""
+    run = runs.config("microboone", "larsoft")
+    assert run.lights == ("scintillation",) and "services_microboone_simulation.fcl:86" in run.source
+    lar = "materials/LAr/SCINTILLATIONYIELD"
+    assert run.params(_Params({lar: 40000.0}))[lar] == pytest.approx(372.0, rel=1e-12)
+
+
 def test_a_run_a_detector_has_not_is_refused():
     with pytest.raises(ValueError, match="no run 'larsoft'"):
-        runs.config("microboone", "larsoft")
+        runs.config("dune_ndlar", "larsoft")
     with pytest.raises(ValueError, match="lights"):
         runs.Run("x", ("muons",))
