@@ -34,7 +34,7 @@ FINE, T_MAX = 0.01, 60000.0  # ns: the convolutions' grid and its span
 
 TPB = ((0.60, 2.0), (0.30, 49.0), (0.02, 309.0), (0.08, 3550.0))  # TPB re-emission: (share, ns), Segreto
 TAU_EJ280 = 8.5  # ns, EJ-280 WLS plate (ArCLight)
-TAU_PTP, TAU_BAR, TAU_BOX = 1.14, 1.2, 2.19  # ns, X-ARAPUCA: pTP, EJ-286 bar, box transport (SBND's)
+TAU_PTP, TAU_BAR = 1.14, 1.2  # ns, X-ARAPUCA: pTP, EJ-286 bar (SBND's; the box transport time is not published)
 DUNEOPDET = "DUNE/duneopdet@303d07d2a0431c7fdab9f485b57b7197d20b4188"
 OPDET_FCL = "duneopdet/OpticalDetector/opticaldetectorservices_dune.fcl"
 DUNEOPDETRESPONSE = (f"{DUNEOPDET} duneopdet/OpticalDetector/DUNEOpDetResponse_service.cc:69 (fQE = "
@@ -53,9 +53,9 @@ SOURCES = {
     "segreto": "TPB re-emission time profile: E. Segreto, Phys. Rev. C 91 (2015) 035503 (60 % 2 ns, 30 % 49 ns, "
     "2 % 309 ns, 8 % 3.55 us)",
     "ej280": "EJ-280 decay 8.5 ns: Eljen datasheet, as used by SBND, arXiv:2406.07514 sec 3.2",
-    "sbnd_xa": "X-ARAPUCA pTP 1.14 ns, EJ-286 bar 1.2 ns (arXiv:2406.07514 sec 3.2) and box transport 2.19 ns "
-    "(sbndcode's VUV box table, as SBND's reemission projection): SBND's X-ARAPUCA, DERIVED FROM SBND, "
-    "not measured for DUNE",
+    "sbnd_xa": "X-ARAPUCA pTP 1.14 ns and EJ-286 bar 1.2 ns (arXiv:2406.07514 sec 3.2), convolved: SBND's "
+    "X-ARAPUCA, DERIVED FROM SBND, not measured for DUNE; the light's transport inside the box is not published "
+    "(left out)",
     "daphne": "DAPHNE 62.5 MS/s: DUNE FD2 TDR arXiv:2312.03130, Table PD-Digi-Parameters; the 2x2/ND-LAr light readout "
     "62.5 MHz, arXiv:2509.07012 sec 2.6",
     "dark": "DarkNoiseRate 10 Hz: DUNE/duneopdet@303d07d2a0431c7fdab9f485b57b7197d20b4188 "
@@ -137,14 +137,14 @@ def _set(name, pde, pde_source, delay, delay_source, dark, warning, status="unve
 COMMON_GAPS = "not published, left out: the single-photoelectron time spread and charge spread"
 XA_GAPS = ("not in DUNE's simulation: the efficiency's wavelength dependence (flat, as DUNE applies it: the physical "
            "run's Cherenkov light is counted at it at every wavelength, though the window's dichroic filter reflects "
-           "above 400 nm); " + COMMON_GAPS + "; the SiPM cross-talk")  # fmt: skip
+           "above 400 nm); " + COMMON_GAPS + "; the SiPM cross-talk; the box transport time")  # fmt: skip
 ARC_GAPS = ("not published: the PDE's wavelength dependence (flat: Cherenkov light outside the VUV is counted at "
             "it); " + COMMON_GAPS)  # fmt: skip
 
 
 def sets(opdet_fcl) -> dict:
     """Return the value sets by name (``opdet_fcl``: duneopdet's opticaldetectorservices_dune.fcl)."""
-    xa = _delay(_exp(TAU_PTP), _exp(TAU_BAR), _exp(TAU_BOX))
+    xa = _delay(_exp(TAU_PTP), _exp(TAU_BAR))
     xa_src = SOURCES["sbnd_xa"]
     qe, qe_src = dune_qe(opdet_fcl)
     fd = {"FD1": "FD1 (horizontal drift; standard_g4_dune10kt_1x2x6.fcl resolves it)",
