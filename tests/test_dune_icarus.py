@@ -53,6 +53,20 @@ def test_dune_value_sets_load_with_provenance(name):
     assert abs(sum(d["delay"]["pdf"]) - 1.0) < 1e-9 and d["delay"]["edges_ns"][-1] == 12000.0  # the full table
 
 
+def test_xarapuca_delay_is_the_papers_two_decays():
+    """The X-ARAPUCA sets' delay is the pTP and EJ-286 decays of arXiv:2406.07514 convolved, nothing else (the box
+    transport time is not published): its mean is the two decay times' sum, to the table's binning."""
+    for name in ("dune_fd1_xarapuca", "dune_fd2_xarapuca"):
+        d = sensors.read_values(f"lumen_tpc:{name}")
+        edges, pdf = np.asarray(d["delay"]["edges_ns"]), np.asarray(d["delay"]["pdf"])
+        mean = float(np.sum(pdf * 0.5 * (edges[:-1] + edges[1:])))
+        assert abs(mean - (1.14 + 1.2)) < 0.02, (name, mean)
+        assert (
+            "arXiv:2406.07514" in d["provenance"]["fields"]["delay"]
+            and "box transport time" in d["provenance"]["warning"]
+        )
+
+
 def test_lar_scintillation_is_larsofts_physical_light():
     """Each experiment's light in Geant4 11 keys, by one rule: ScintYield and ScintYieldRatio, or the muon's when its
     fcl sets ScintByParticleType (all four: DUNE, SBND, MicroBooNE's Geant4 jobs, and ICARUS by its input's record)."""

@@ -1,6 +1,6 @@
 """Reduce the LArSoft SBND LightSource run into a g4ref-format product and compare it with sbnd-g4ref-original.
 
-    python reduce_compare.py RUN_DIR PRODUCT_DIR [--nph N --k K]     (LUMEN_DATA: the store holding sbnd-g4ref-original)
+    python reduce_compare.py RUN_DIR PRODUCT_DIR --nph N --k K     (sbnd-g4ref-original built: lumen-tpc refs/README.md)
 
 RUN_DIR holds task_*/photons.npz (parse_dump.py) and task_*/g4.log. Each task ran K events per source, NPH photons
 each, the sources cycling in sources.cfg order (event i is source i % S). The product's sensor index is the OpChannel
@@ -13,16 +13,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 from pathlib import Path
 
 import numpy as np
 from scipy import stats
 
+import lumen_tpc
+from lumen.compare import references
 from lumen.compare.charge import geant4_ratio, read_reference
 
-REF = Path(os.environ["LUMEN_DATA"]) / "sbnd-g4ref-original"  # the reference store's g4ref run of the same sources
+REF = references.product("sbnd-g4ref-original", None, [lumen_tpc.REFERENCES])  # g4ref's run of the same sources
 VIS_EV = 6.19  # PhotonHitConverter's split: above, direct (VUV); at or below, "Reflected" (wavelength-shifted)
 
 

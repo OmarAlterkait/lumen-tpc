@@ -22,15 +22,36 @@ Fixed inputs, not rebuilt (each file's sha256 in the manifest):
 
 - `gdml`: the public GDMLs SBND's and MicroBooNE's detector files are converted from and SBND's PDS mapping,
   unmodified, from the sbndcode and ubcore commits its producer names (each URL and commit there).
-- `larsoft-sbnd-v10_26_00`: LArSoft (sbndcode v10_26_00, Geant4 11.2.2, Fermilab's fnal-dev-sl7 image with CVMFS)
-  running `sources/sbnd.cfg`'s sources through `refs/larsoft` (`ls_task.sh` per task with `ls_gen.fcl`, `ls_g4.fcl`,
-  `sbnd_fullopt_g4.fcl`; per-photon SimPhotons dumps parsed by `parse_dump.py`, reduced by `reduce_compare.py`). lumen-sim
-  cannot run LArSoft: this is an external input, identified by its manifest entry (the sbndcode release, the sha256 of
-  each fcl file, the container, and every file's sha256), the reported `sbnd_larsoft` cross-check.
 - `g4ref-events-tpc-933e631d` (two Geant4 events of SBND, a muon of 800 MeV and an electron of 30 MeV, the notebooks'
   examples).
 - The MC gate stores nothing: `python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or `--base REF`) and the working tree
   on the same GPU, photons and seeds and compares their records bit for bit (lumen's `lumen.compare.mc`).
+
+## The LArSoft cross-check (optional)
+
+`sbnd_larsoft` compares lumen with LArSoft's own full optical simulation of SBND at `sources/sbnd.cfg`'s sources. Nothing
+of LArSoft's run ships with lumen-tpc: its product `larsoft-sbnd-v10_26_00` is user-supplied (`"user_supplied"` in the
+manifest, no release asset, no sha256), and `python -m lumen.compare charge --package lumen_tpc` reports the entry as
+skipped until you make it. lumen-sim cannot run LArSoft; you need your own LArSoft install, from CVMFS:
+
+- Fermilab's `fnal-dev-sl7` image (Scientific Linux 7) with `/cvmfs` mounted;
+- `source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh` and `setup sbndcode v10_26_00 -q e26:prof`
+  (larsoft v10_26_00, larsim v10_22_01, larg4 v10_20_07, artg4tk v13_00_01, geant4 v4_11_2_p02, art 3.14.04).
+
+Then, with `refs/larsoft/`:
+
+1. In the image, run `ls_task.sh` once per task (environment: `WD` the task's directory `RUN_DIR/task_<i>`, `SRC` the sources file
+   `src/lumen_tpc/sources/sbnd.cfg`, `NPH` photons per event, `K` events per source, `SEED` the task's seed, distinct per
+   task). It writes the per-photon SimPhotons dump `DumpSimPhotons.log.gz` in `WD`. `sbnd_fullopt_g4.fcl` includes
+   sbndcode's `g4_full_simulation_sbnd.fcl` (the full optical simulation; its optics are the GDML's).
+2. Outside the image (lumen's environment): `python parse_dump.py WD/DumpSimPhotons.log.gz WD/photons.npz` per task.
+3. Build `sbnd-g4ref-original` (above), then `python reduce_compare.py RUN_DIR $LUMEN_DATA/larsoft-sbnd-v10_26_00
+   --nph NPH --k K`. It writes the product's four files and compares
+   them with g4ref's run of the same sources.
+
+`python -m lumen.compare charge sbnd_larsoft --package lumen_tpc` then runs the cross-check. Its rows are reported,
+never gated (sbnd gates on g4ref on its export). LArSoft times a hit at the end of the photon's first step inside the
+OpDet volume, g4ref and lumen at its entry, so its times are not compared at that resolution.
 
 DUNE's GDMLs ship in `src/lumen_tpc/gdml/` (xz, `SOURCES.json`: their public URLs and commits); the geometry checks
 read them there.

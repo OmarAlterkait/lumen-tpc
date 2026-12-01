@@ -9,10 +9,11 @@
     python tools/transcribe.py --optics src/lumen_tpc/data/larsoft_optics_public.json --lardataalg LARPROPERTIES_FCL
         --fcl sbnd=OPTICALPROPERTIES_SBND_FCL --fcl dune=... --fcl microboone=...   (the tables only)
 
-SBNDCODE: the sbndcode v10_26_00 product (its fcl/ and source/sbndcode/OpDetSim/; SBNDSoftware/sbndcode tag v10_26_00 =
-commit b21d990d). SBND_DATA: the sbnd_data v01_42_00 product (OpDetSim/*.root, CalibrationDatabase/pds_calibration.db).
-LARSIM: the larsim v10_22_01 product sbndcode v10_26_00 runs with (through sbncode and larsoft v10_26_00; its
-source/larsim/PhotonHitConverter/). LARPROPERTIES_FCL: LArSoft/lardataalg 03f5e9a2
+Every source is a GitHub checkout at its pinned commit (``git fetch --depth 1 origin COMMIT``). SBNDCODE:
+SBNSoftware/sbndcode at tag v10_26_00 = commit b21d990d (the files ``SBND_FILES`` names). SBND_DATA:
+SBNSoftware/sbnd_data at tag v01_42_00 = commit 8f3deb61 (OpDetSim/*.root, CalibrationDatabase/pds_calibration.db).
+LARSIM: LArSoft/larsim at tag v10_22_01 = commit 72d698f8, the larsim sbndcode v10_26_00 runs with (through sbncode
+and larsoft v10_26_00; its larsim/PhotonHitConverter/). LARPROPERTIES_FCL: LArSoft/lardataalg 03f5e9a2
 lardataalg/DetectorInfo/larproperties.fcl. PMTCONFIG_MICROBOONE_FCL: uboone/ubevt 14ad3eb1
 ubevt/Utilities/pmtconfig_microboone.fcl. UBOPTICALCHCONFIG_CC: uboone/ubsim df3e2431
 ubsim/OpticalDetectorSim/UBOpticalChConfig.cc. The ROOT vectors are read with uproot, the calibration with sqlite3.
@@ -61,13 +62,27 @@ def github(ref):
     return f"https://github.com/{repo}/tree/{rest[-1].rstrip(')')}"
 
 
+# the sbndcode files the SBND sets read, by name: their paths in SBNSoftware/sbndcode
+SBND_FILES = {
+    "digi_pmt_sbnd.fcl": "sbndcode/OpDetSim/digi_pmt_sbnd.fcl",
+    "digi_arapuca_sbnd.fcl": "sbndcode/OpDetSim/digi_arapuca_sbnd.fcl",
+    "DigiPMTSBNDAlg.cc": "sbndcode/OpDetSim/DigiPMTSBNDAlg.cc",
+    "DigiPMTSBNDAlg.hh": "sbndcode/OpDetSim/DigiPMTSBNDAlg.hh",
+    "DigiArapucaSBNDAlg.cc": "sbndcode/OpDetSim/DigiArapucaSBNDAlg.cc",
+    "opDetDigitizerWorker.cc": "sbndcode/OpDetSim/opDetDigitizerWorker.cc",
+    "detectorclocks_sbnd.fcl": "sbndcode/Utilities/detectorclocks_sbnd.fcl",
+    "opticalproperties_sbnd.fcl": "sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl",
+    "calibration_database_PDS_TagSets_sbnd.fcl": "sbndcode/Calibration/configurations/"
+    "calibration_database_PDS_TagSets_sbnd.fcl",
+}
 SBND_REF = (
     f"{SBNDCODE} ({github(SBNDCODE)}): sbndcode/OpDetSim/{{digi_pmt_sbnd.fcl, digi_arapuca_sbnd.fcl, "
     "DigiPMTSBNDAlg.cc, DigiPMTSBNDAlg.hh, DigiArapucaSBNDAlg.cc, opDetDigitizerWorker.cc}, "
-    "sbndcode/LArSoftConfigurations/{detectorclocks_sbnd.fcl, opticalproperties_sbnd.fcl}, "
-    f"calibration_database_PDS_TagSets_sbnd.fcl; {SBND_DATA} ({github(SBND_DATA)}): "
-    "OpDetSim/digi_pmt_sbnd_v2int0.root, OpDetSim/digi_arapuca_sbnd.root, CalibrationDatabase/pds_calibration.db; "
-    f"{LARSIM} ({github(LARSIM)}): larsim/PhotonHitConverter/PhotonHitConverter_module.cc"
+    "sbndcode/Utilities/detectorclocks_sbnd.fcl, sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl, "
+    f"sbndcode/Calibration/configurations/calibration_database_PDS_TagSets_sbnd.fcl; {SBND_DATA} "
+    f"({github(SBND_DATA)}): OpDetSim/digi_pmt_sbnd_v2int0.root, OpDetSim/digi_arapuca_sbnd.root, "
+    f"CalibrationDatabase/pds_calibration.db; {LARSIM} ({github(LARSIM)}): "
+    "larsim/PhotonHitConverter/PhotonHitConverter_module.cc"
 )
 
 RANGES_CHOICE = (
@@ -169,12 +184,10 @@ class Sbnd:
     """sbndcode's, sbnd_data's and larsim's files, and the numbers read from them that more than one set uses."""
 
     def __init__(self, sbndcode, sbnd_data, larsim):
-        root, self.data = Path(sbndcode), Path(sbnd_data)
-        src = root / "source" / "sbndcode" / "OpDetSim"
-        self.fcl = root / "fcl"
-        self.pmt_alg, self.pmt_hh = Text(src / "DigiPMTSBNDAlg.cc"), Text(src / "DigiPMTSBNDAlg.hh")
-        self.xa_alg, self.worker = Text(src / "DigiArapucaSBNDAlg.cc"), Text(src / "opDetDigitizerWorker.cc")
-        phc = Text(Path(larsim) / "source" / "larsim" / "PhotonHitConverter" / "PhotonHitConverter_module.cc")
+        self.root, self.data = Path(sbndcode), Path(sbnd_data)
+        self.pmt_alg, self.pmt_hh = Text(self.file("DigiPMTSBNDAlg.cc")), Text(self.file("DigiPMTSBNDAlg.hh"))
+        self.xa_alg, self.worker = Text(self.file("DigiArapucaSBNDAlg.cc")), Text(self.file("opDetDigitizerWorker.cc"))
+        phc = Text(Path(larsim) / "larsim" / "PhotonHitConverter" / "PhotonHitConverter_module.cc")
         split = r"> ([0-9.]+) \* CLHEP::eV"
         values = {float(m.group(1)) for _, m in phc.find(split)}
         if len(values) != 1:
@@ -182,8 +195,12 @@ class Sbnd:
         self.split_ev = values.pop()
         self.split_cite = f"{LARSIM} larsim/PhotonHitConverter/" + phc.at(split)
         self.edges = [wavelength_of(self.split_ev)]  # nm, between the VUV band (below) and the visible one (above)
-        m, ln = Text(self.fcl / "opticalproperties_sbnd.fcl").one(r"^\s*ScintPreScale:\s*([0-9.]+)")
+        m, ln = Text(self.file("opticalproperties_sbnd.fcl")).one(r"^\s*ScintPreScale:\s*([0-9.]+)")
         self.prescale, self.prescale_cite = float(m.group(1)), f"opticalproperties_sbnd.fcl:{ln}"
+
+    def file(self, name):
+        """The path of one of sbndcode's files (``SBND_FILES``) in the checkout."""
+        return self.root / SBND_FILES[name]
 
     def bands_note(self):
         return (f"the bands meet at {self.split_ev} eV ({self.edges[0]:.1f} nm), where larsim's PhotonHitConverter "
@@ -196,7 +213,7 @@ class Sbnd:
 
     def calibration(self):
         """The mean over the calibrated PMT channels of spe_amp_std / spe_amp, at the tag sbndcode's fcl names."""
-        tags = Text(self.fcl / "calibration_database_PDS_TagSets_sbnd.fcl")
+        tags = Text(self.file("calibration_database_PDS_TagSets_sbnd.fcl"))
         (m, lt), (s, ls) = tags.one(r'PMTCalibrationDatabaseTag:\s*"(\w+)"'), tags.one(r"DatabaseTimeStamp:\s*(\d+)")
         tag, stamp = m.group(1), int(s.group(1)) // 10**9  # ns -> s, the iovs' unit
         db = self.data / "CalibrationDatabase" / "pds_calibration.db"
@@ -220,10 +237,10 @@ def sbnd_sets(s):
     keys = ("PMTRiseTime", "PMTFallTime", "PMTMeanAmplitude", "TransitTime", "PMTChargeToADC", "TTS", "CableTime",
             "PMTBaseline", "PMTBaselineRMS", "PMTDarkNoiseRate", "PMTCoatedVUVEff_tpc0", "PMTCoatedVISEff_tpc0",
             "PMTUncoatedEff_tpc0")  # fmt: skip
-    f = fcl_values(s.fcl / "digi_pmt_sbnd.fcl", keys)
+    f = fcl_values(s.file("digi_pmt_sbnd.fcl"), keys)
     ln = {k: f"digi_pmt_sbnd.fcl:{x[1]}" for k, x in f.items()}
     v = {k: x[0] for k, x in f.items()}
-    clock, lc = fcl_values(s.fcl / "detectorclocks_sbnd.fcl", ("ClockSpeedOptical",))["ClockSpeedOptical"]
+    clock, lc = fcl_values(s.file("detectorclocks_sbnd.fcl"), ("ClockSpeedOptical",))["ClockSpeedOptical"]
     alg = s.pmt_alg
     m, lw = alg.one(r"sigma1 = fParams\.PMTRiseTime / \(std::sqrt\(([0-9.]+)\) \* \(std::sqrt\(-std::log\("
                     r"([0-9.]+)\)\) - std::sqrt\(-std::log\(([0-9.]+)\)\)\)\)")  # fmt: skip
@@ -316,7 +333,7 @@ def xarapuca_sets(s):
     keys = ("ArapucaBaselineRMS", "ArapucaDarkNoiseRate", "CrossTalk", "ArapucaBaseline", "ArapucaMeanAmplitude",
             "XArapucaVUVEffVUV", "XArapucaVUVEffVis", "XArapucaVISEff", "DecayTXArapucaVIS", "DaphneFrequency",
             "AmpFluctuation")  # fmt: skip
-    f = fcl_values(s.fcl / "digi_arapuca_sbnd.fcl", keys)
+    f = fcl_values(s.file("digi_arapuca_sbnd.fcl"), keys)
     ln = {k: f"digi_arapuca_sbnd.fcl:{x[1]}" for k, x in f.items()}
     v = {k: x[0] for k, x in f.items()}
     vuv_t, tpb = s.vector("digi_arapuca_sbnd.root", "TimeXArapucaVUV"), s.vector("digi_arapuca_sbnd.root", "timeTPB")
@@ -588,7 +605,7 @@ def main():
         sets["microboone_qe"] = microboone_set(a.ubevt, a.ubsim)
         for name, d in sets.items():
             (out / f"{name}.json").write_text(json.dumps(d, indent=1) + "\n")
-        fcls.setdefault("sbnd", str(s.fcl / "opticalproperties_sbnd.fcl"))
+        fcls.setdefault("sbnd", str(s.file("opticalproperties_sbnd.fcl")))
         print("wrote", sorted(sets))
     if set(fcls) != set(EXPERIMENTS):
         ap.error(f"--fcl: every experiment's fcl is needed; missing {sorted(set(EXPERIMENTS) - set(fcls))}")

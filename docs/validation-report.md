@@ -14,7 +14,6 @@ Records from: cuda PJRT C API cuda 12080, jax 0.6.2, jaxlib 0.6.2, lumen 0.2.2.d
 | charge | dune_ndlar | 23 of 23 |
 | charge | microboone | 23 of 23 |
 | charge | sbnd | 51 of 51 |
-| charge | sbnd_larsoft | 2 of 2 |
 | geometry | dune_fd1 | 1 of 1 |
 | geometry | dune_fd1_1x2x6 | 1 of 1 |
 | geometry | dune_fd2 | 1 of 1 |
@@ -225,57 +224,6 @@ Records from: cuda PJRT C API cuda 12080, jax 0.6.2, jaxlib 0.6.2, lumen 0.2.2.d
 | sbnd | sensors agree source 5 band 0 | 3.4744 |  | pass | sbnd-g4ref-export | NVIDIA A100-SXM4-40GB | 2026-11-30 02:29 |
 | sbnd | sensors agree source 5 band 1 | 2.7423 |  | pass | sbnd-g4ref-export | NVIDIA A100-SXM4-40GB | 2026-11-30 02:29 |
 | sbnd | truncated weight | 0 |  | pass | sbnd-g4ref-export | NVIDIA A100-SXM4-40GB | 2026-11-30 02:29 |
-| sbnd_larsoft | arrival times agree source 0 band 0 | 0.0039487 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 0 band 1 | 0.0034451 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 1 band 0 | 0.013926 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 1 band 1 | 0.0045805 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 2 band 0 | 0.0029079 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 2 band 1 | 0.0015147 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 3 band 0 | 0.0044548 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 3 band 1 | 0.0028428 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 4 band 0 | 0.010313 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 4 band 1 | 0.0037274 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 5 band 0 | 0.0046601 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | arrival times agree source 5 band 1 | 0.0031402 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | lost and abandoned weight | 0.10599 ± 1.3e+03 |  | pass | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 0 band 0 (ns) | -0.0076616 ± 0.026 | -0.29466 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 0 band 1 (ns) | -0.0095435 ± 0.05 | -0.18983 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 1 band 0 (ns) | -0.050816 ± 0.017 | -3.0065 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 1 band 1 (ns) | 0.074291 ± 0.085 | 0.87604 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 2 band 0 (ns) | -0.045638 ± 0.044 | -1.0382 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 2 band 1 (ns) | -0.029517 ± 0.035 | -0.85543 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 3 band 0 (ns) | -0.066243 ± 0.026 | -2.5446 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 3 band 1 (ns) | -0.074824 ± 0.05 | -1.4926 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 4 band 0 (ns) | -0.063775 ± 0.018 | -3.5224 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 4 band 1 (ns) | -0.087528 ± 0.085 | -1.0347 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 5 band 0 (ns) | -0.018372 ± 0.044 | -0.41315 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | mean time lumen - reference source 5 band 1 (ns) | -0.031391 ± 0.034 | -0.93592 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio | 0.99993 ± 0.00061 | -0.11066 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 0 band 0 | 1.0011 ± 0.0017 | 0.636 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 0 band 1 | 1.006 ± 0.0029 | 2.0508 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 1 band 0 | 1.0008 ± 0.0014 | 0.60454 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 1 band 1 | 0.99132 ± 0.0049 | -1.7791 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 2 band 0 | 1.001 ± 0.0028 | 0.33686 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 2 band 1 | 0.99966 ± 0.0024 | -0.14399 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 3 band 0 | 1.0011 ± 0.0017 | 0.68606 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 3 band 1 | 0.99923 ± 0.0029 | -0.26762 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 4 band 0 | 0.99721 ± 0.0014 | -1.9702 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 4 band 1 | 1.0003 ± 0.0048 | 0.067875 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 5 band 0 | 1.002 ± 0.0029 | 0.70305 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | ratio source 5 band 1 | 0.99728 ± 0.0023 | -1.1624 | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 0 band 0 | 2.5894 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 0 band 1 | 3.3031 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 1 band 0 | 2.8866 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 1 band 1 | 2.6477 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 2 band 0 | 3.0256 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 2 band 1 | 2.8559 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 3 band 0 | 2.7218 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 3 band 1 | 3.3785 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 4 band 0 | 2.7522 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 4 band 1 | 2.8593 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 5 band 0 | 2.7815 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | sensors agree source 5 band 1 | 3.0247 |  | reported | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
-| sbnd_larsoft | truncated weight | 0 |  | pass | larsoft-sbnd-v10_26_00 | NVIDIA A100-SXM4-40GB | 2026-11-30 02:30 |
 
 
 ## Gradients
