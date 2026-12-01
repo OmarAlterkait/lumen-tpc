@@ -102,7 +102,8 @@ def test_the_g4ref_runs_split_at_the_manifest_s_energy():
     from lumen.compare import recipes
 
     split = references.spec("charge", "sbnd", (REFERENCES,))["split_ev"]
-    runs = {k: r for k, r in recipes.recipes((REFERENCES,)).items() if k.startswith(("sbnd-", "microboone-"))}
+    runs = {k: r for k, r in recipes.recipes((REFERENCES,)).items()
+            if k.startswith(("sbnd-", "microboone-")) and "sources" in r}  # the photon references  # fmt: skip
     assert set(runs) == {"sbnd-g4ref-original", "microboone-g4ref-original", "sbnd-g4ref-export",
                          "microboone-g4ref-export"}, sorted(runs)  # fmt: skip
     assert all(float(r["flags"][r["flags"].index("--split-ev") + 1]) == split for r in runs.values())
@@ -255,6 +256,36 @@ def test_the_g4ref_references_gate():
     m = (REFERENCES,)
     for n in ("sbnd", "microboone"):
         assert references.original(references.spec("charge", n, m)["reference"], m) == f"{n}-g4ref-original"
+
+
+def test_sbnd_s_events_checks_gate_on_the_export_and_report_the_original():
+    """SBND's events checks (scintillation, Cherenkov) read Geant4 events of one table run on the export, which gate,
+    and the Cherenkov one on the original GDML (its CPA film), reported; the table holds 100 mu- of 800 MeV and 100 e-
+    of 30 MeV, each row a gun event."""
+    import json
+
+    from lumen.compare import event, recipes
+
+    m = (REFERENCES,)
+    entries = {e["name"]: e for e in json.loads(Path(REFERENCES).read_text())["checks"]["events"]}
+    assert set(entries) == {"sbnd_scint", "sbnd_cherenkov", "sbnd_cherenkov_original"}
+    gate = {n: references.gated("events", references.spec("events", n, m), m) for n in entries}
+    assert gate == {"sbnd_scint": True, "sbnd_cherenkov": True, "sbnd_cherenkov_original": False}
+    for n, e in entries.items():
+        assert e["detector"] == "sbnd" and set(e["lights"]) <= set(event.LIGHTS) and e["samples"] > 0, n
+        r = recipes.recipe(e["reference"], m)
+        assert r["tool"] == "g4ref" and r["detector"] == "sbnd" and "sources" not in r
+        assert all(f"--{x}" in r["flags"] for x in e["lights"]), n  # g4ref makes the light the check compares
+    assert recipes.recipe("sbnd-g4ref-events-export", m)["geometry"] == "export"
+    assert recipes.recipe("sbnd-g4ref-events-original", m)["geometry"] == "original"
+    rows = json.loads((Path(REFERENCES).parent / recipes.recipe("sbnd-g4ref-events-export", m)["events"]).read_text())
+    rows = rows["rows"]
+    kinds = {(r["particle"], r["mev"]): 0 for r in rows}
+    for r in rows:
+        kinds[(r["particle"], r["mev"])] += 1
+        assert set(r) == {"name", "particle", "mev", "vertex_m", "direction", "seed"}
+        assert abs(np.linalg.norm(r["direction"]) - 1) < 1e-6
+    assert kinds == {("mu-", 800.0): 100, ("e-", 30.0): 100} and len({r["name"] for r in rows}) == 200
 
 
 def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():

@@ -287,6 +287,42 @@
     ],
     "name": "icarus"
    }
+  ],
+  "events": [
+   {
+    "name": "sbnd_scint",
+    "detector": "sbnd",
+    "reference": "sbnd-g4ref-events-export",
+    "lights": [
+     "scintillation"
+    ],
+    "samples": 1048576,
+    "dt": 2.0,
+    "nt": 4000
+   },
+   {
+    "name": "sbnd_cherenkov",
+    "detector": "sbnd",
+    "reference": "sbnd-g4ref-events-export",
+    "lights": [
+     "cherenkov"
+    ],
+    "samples": 1048576,
+    "dt": 1.0,
+    "nt": 1000
+   },
+   {
+    "name": "sbnd_cherenkov_original",
+    "detector": "sbnd",
+    "reference": "sbnd-g4ref-events-original",
+    "lights": [
+     "cherenkov"
+    ],
+    "samples": 1048576,
+    "dt": 1.0,
+    "nt": 1000,
+    "note": "g4ref on SBND's original GDML, its CPA's vm2000 foil carrying the 23 nm TPB film, where the detector file and its export make the foil's front half TPB with its WLSABSLENGTH scaled to absorb as the film (lumen_tpc.larsoft.sbnd_cpa_tpb): reported beside sbnd_cherenkov, it shows what that geometry changes"
+   }
   ]
  },
  "products": {
@@ -469,6 +505,29 @@
    "sources": "sources/icarus.cfg",
    "sensors": "^volOpDetSensitive$",
    "flags": []
+  },
+  "sbnd-g4ref-events-export": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "export",
+   "events": "sources/sbnd_events.json",
+   "flags": [
+    "--cherenkov",
+    "--scintillation",
+    "--split-ev",
+    "6.19"
+   ]
+  },
+  "sbnd-g4ref-events-original": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "original",
+   "events": "sources/sbnd_events.json",
+   "flags": [
+    "--cherenkov",
+    "--split-ev",
+    "6.19"
+   ]
   }
  }
 }
