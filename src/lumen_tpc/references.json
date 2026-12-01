@@ -540,57 +540,6 @@
    "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/microboone-g4ref-export.tar.gz",
    "sha256": "sha256:7c612ce5b708e00940d5c39ea12b200467d48f296790917ba3a78daf7a2110e7"
   },
-  "mc-gate-tpc-3b241f1": {
-   "files": {
-    "microboone_photons.npz": "sha256:9352023aeaf6e26920a2386e1b9aed96e93cac2a7e2e7c3ecf2d346d1b9fc3d8",
-    "microboone_record.npz": "sha256:db0050b144d07d17c089403bdca8db65940581e9523791cc4d42512204a26033",
-    "sbnd_photons.npz": "sha256:0cbf3f2f549a2f0cdb43189d4dbec7f9d4b833e8534ad67e7b2d0723f035642b",
-    "sbnd_record.npz": "sha256:c21e1f74926efde0d515e91e44aaac3d08fd4210286e427dbd4c738560a5be5b"
-   },
-   "id": "mc-gate-tpc-3b241f1",
-   "inputs": {
-    "microboone_photons.npz": "microboone_photons.npz",
-    "microboone_record.npz": "microboone_record.npz",
-    "sbnd_photons.npz": "sbnd_photons.npz",
-    "sbnd_record.npz": "sbnd_record.npz"
-   },
-   "producer": {
-    "commit": "3b241f1",
-    "lumen": "lumen p3/final 3b241f1 (lumen-tpc p3/rebase, recipes as 52843df; tallymap cba41b6)",
-    "photons": "fixed emission rows per detector (FromArrays), sampled once from the detector's reference event",
-    "tool": "python -m lumen.compare gate --package lumen_tpc (lumen.compare.mc record: 16 seeds x 65,536 photons, the arrivals and the derivatives along each family key)",
-    "environment": {
-     "microboone": {
-      "commits": {
-       "lumen": "0.1.4.dev632+g3b241f1",
-       "tallymap": "0.7.1",
-       "jax": "0.6.2",
-       "jaxlib": "0.6.2",
-       "cuda": "PJRT C API cuda 12080",
-       "nvrtc": "12.9.86"
-      },
-      "gpu": "NVIDIA GeForce RTX 2080 Ti",
-      "date": "2026-11-20 11:08"
-     },
-     "sbnd": {
-      "commits": {
-       "lumen": "0.1.4.dev632+g3b241f1",
-       "tallymap": "0.7.1",
-       "jax": "0.6.2",
-       "jaxlib": "0.6.2",
-       "cuda": "PJRT C API cuda 12080",
-       "nvrtc": "12.9.86"
-      },
-      "gpu": "NVIDIA GeForce RTX 2080 Ti",
-      "date": "2026-11-20 11:11"
-     }
-    },
-    "environment_note": "tallymap reports its package version (0.7.1); the tree is main cba41b6, lumen's pin"
-   },
-   "reduced": "2026-11-20",
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/mc-gate-tpc-3b241f1.tar.gz",
-   "sha256": "sha256:2de7efc1c90316df16a54418228f55a40527d88f13fae6dfcb4e5f5dc86e04ad"
-  },
   "dune-fd1-g4ref-export-7c5f402a": {
    "chunks": 50,
    "files": {
