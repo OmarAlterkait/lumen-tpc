@@ -374,8 +374,8 @@ def test_sbnd_s_cpa_foil_is_split_into_a_tpb_half_and_a_vm2000_half(tmp_path):
 
 
 def test_every_input_is_checked_by_one_rule(tmp_path):
-    """Every file a conversion reads has a sha256 this package records (SBND's pds_mapping as its GDML); another file,
-    or one with another sha256, is refused before anything reads it."""
+    """Every file a conversion reads has a sha256 this package records (SBND's pds_mapping as its GDML, both shipped in
+    gdml/ with SOURCES.json); another file is refused before anything reads it."""
     import lumen_tpc
     from lumen_tpc import inputs
 
@@ -384,7 +384,7 @@ def test_every_input_is_checked_by_one_rule(tmp_path):
     for f in ("sbnd_v02_00_full_simulation.gdml", "sbnd_pds_mapping.json"):
         (d / f).write_text("[]")
     gdml, mapping = d / "sbnd_v02_00_full_simulation.gdml", d / "sbnd_pds_mapping.json"
-    with pytest.raises(inputs.InputError, match="sbnd_pds_mapping.json has sha256"):
+    with pytest.raises(inputs.InputError, match="records no sha256"):  # the shipped files' names, not where they ship
         with lumen_tpc.prepare(larsoft.SBND, gdml, {"pds_mapping": mapping}):
             pass
     with pytest.raises(inputs.InputError, match="records no sha256"):

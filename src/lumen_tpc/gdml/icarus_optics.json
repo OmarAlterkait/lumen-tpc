@@ -1,0 +1,134 @@
+{
+ "lar": {
+  "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl",
+  "table": "icarus_opticalproperties",
+  "overrides": {
+   "scint_yield": {
+    "value": 24000.0,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:18 (ScintYield)"
+   },
+   "yield_ratio": {
+    "value": 0.23,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:23 (ScintYieldRatio)"
+   },
+   "by_particle_type": {
+    "value": true,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:26 (ScintByParticleType)"
+   },
+   "per_particle.Muon.yield_per_MeV": {
+    "value": 24000.0,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:24 (MuonScintYield)"
+   },
+   "per_particle.Muon.fast_fraction": {
+    "value": 0.23,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:25 (MuonScintYieldRatio)"
+   },
+   "per_particle.Pion.yield_per_MeV": {
+    "value": 24000.0,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:27 (PionScintYield)"
+   },
+   "per_particle.Pion.fast_fraction": {
+    "value": 0.23,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:28 (PionScintYieldRatio)"
+   },
+   "per_particle.Electron.yield_per_MeV": {
+    "value": 20000.0,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:29 (ElectronScintYield)"
+   },
+   "per_particle.Electron.fast_fraction": {
+    "value": 0.27,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:30 (ElectronScintYieldRatio)"
+   },
+   "per_particle.Kaon.yield_per_MeV": {
+    "value": 24000.0,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:31 (KaonScintYield)"
+   },
+   "per_particle.Kaon.fast_fraction": {
+    "value": 0.23,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:32 (KaonScintYieldRatio)"
+   },
+   "per_particle.Proton.yield_per_MeV": {
+    "value": 19200.0,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:33 (ProtonScintYield)"
+   },
+   "per_particle.Proton.fast_fraction": {
+    "value": 0.29,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:34 (ProtonScintYieldRatio)"
+   },
+   "per_particle.Alpha.yield_per_MeV": {
+    "value": 16800.0,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:35 (AlphaScintYield)"
+   },
+   "per_particle.Alpha.fast_fraction": {
+    "value": 0.56,
+    "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:36 (AlphaScintYieldRatio)"
+   }
+  },
+  "note": "icarus_opticalproperties's scintillation constants over standard_properties'"
+ },
+ "surfaces": {
+  "energies_eV": [
+   1.77,
+   2.0675,
+   2.481,
+   2.819,
+   2.953,
+   3.1807,
+   3.54,
+   4.135,
+   4.962,
+   5.39,
+   7.0,
+   15.0
+  ],
+  "reflectivity": {
+   "STEEL_STAINLESS_Fe7Cr2Ni": [
+    0.66,
+    0.64,
+    0.62,
+    0.6,
+    0.59,
+    0.57,
+    0.53,
+    0.47,
+    0.39,
+    0.36,
+    0.27,
+    0.25
+   ],
+   "ALUMINUM_Al": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.47,
+    0.39,
+    0.36,
+    0.27,
+    0.25
+   ]
+  },
+  "type": "dielectric_metal",
+  "model": "glisur",
+  "finish": "ground",
+  "polish": 0.5
+ },
+ "provenance": {
+  "reflective_surfaces": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:45, 46, 55 (ReflectiveSurfaceEnergies, Names, Reflectances); the materials LArSoft's loader gives a skin and the GDML places (STEEL_STAINLESS_Fe7Cr2Ni, ALUMINUM_Al)",
+  "surface": "LArSoft/larsim 0c42311b0925a0d1e1f4e734bcc53fe092d22689 larsim/LegacyLArG4/MaterialPropertyLoader.cxx (G4OpticalSurface STEEL_STAINLESS_Fe7Cr2Ni:226, ALUMINUM_Al:212; SetPolish lines 229, 215); SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/detectorproperties_icarus.fcl:33 (SimpleBoundaryProcess false)"
+ },
+ "runs": {
+  "larsoft": {
+   "lights": [
+    "scintillation"
+   ],
+   "scale": {
+    "materials/LAr/SCINTILLATIONYIELD": 0.073
+   },
+   "source": "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) fcl/services/opticalproperties_icarus.fcl:76 (icarus_opticalproperties.ScintPreScale) and :38 (EnableCerenkovLight)"
+  }
+ }
+}

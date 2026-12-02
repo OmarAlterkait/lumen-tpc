@@ -1,16 +1,14 @@
 # ICARUS
 
-ICARUS's inputs are public: `tools/icarus_inputs.py` downloads ICARUS's GDML and transcribes its optics and PMT
-efficiency from SBNSoftware/icarusalg and icaruscode v10_31_00_02 and LArSoft/larsim at pinned commits, every number
-with its file and line. The files are not in this repository; lumen-tpc converts ICARUS when they are given, by path,
-at conversion: a directory holding the three files `lumen_tpc.icarus.INPUTS` names (the GDML, the optics transcription
-and the PMT value set), each with the sha256 the recipe expects and where it comes from. Without them, or with another
-file, the recipe refuses and names what is missing:
+ICARUS's inputs are public and ship in the package (`src/lumen_tpc/gdml/`): ICARUS's GDML, and its optics and PMT
+efficiency transcribed from SBNSoftware/icarusalg and icaruscode v10_31_00_02 and LArSoft/larsim at pinned commits,
+every number with its file and line. `gdml/SOURCES.json` gives each file's source, sha256 and rebuild
+(`python tools/icarus_inputs.py DIR` writes all three), and why this GDML. The recipe checks each file's sha256 and
+refuses another file, by name:
 
 ```python
-# python tools/icarus_inputs.py icarus_inputs_dir     (from lumen-tpc's repository)
 import lumen
-det = lumen.load(lumen.convert("lumen_tpc:icarus", out="icarus.lumen", data=icarus_inputs_dir))
+det = lumen.load(lumen.convert("lumen_tpc:icarus", out="icarus.lumen"))
 ```
 
 The recipe (`lumen_tpc.icarus`) is LArSoft's legacy optical loader read from those inputs: LAr with LArSoft's tables
@@ -28,21 +26,20 @@ common mother of both cryostats (360 PMTs).
   in the optics input's `runs` record (with their sources), applied to the run, never to the detector file:
 
 ```python
-from lumen_tpc import icarus, runs
-run = runs.config("icarus", "larsoft", inputs={"optics": icarus_inputs_dir / icarus.INPUTS["optics"]["file"]})
+from lumen_tpc import GDML_DIR, icarus, runs
+run = runs.config("icarus", "larsoft", inputs={"optics": GDML_DIR / icarus.INPUTS["optics"]["file"]})
 params = run.params(det.params())          # the run's values; emit only the lights in run.lights
 ```
 
 ## Using ICARUS, step by step
 
-This is for someone with access to ICARUS's inputs who wants to simulate, differentiate or calibrate ICARUS's light
-with lumen. Everything else in lumen-tpc works for ICARUS as it does for SBND: the notebooks (`notebooks/`, SBND as
-the running example) are the tutorial, and each step below says what differs. Nothing of ICARUS goes back into this
-repository: keep the inputs, the converted detector and your results outside it.
+This is for someone who wants to simulate, differentiate or calibrate ICARUS's light with lumen. Everything else in lumen-tpc works for ICARUS as it does for SBND: the notebooks (`notebooks/`, SBND as
+the running example) are the tutorial, and each step below says what differs.
 
 ### 1. The three inputs
 
-`python tools/icarus_inputs.py DIR` writes the three files into DIR, under the names `lumen_tpc.icarus.INPUTS` gives:
+The package ships the three files in `lumen_tpc.GDML_DIR` (the GDML xz-compressed), under the names
+`lumen_tpc.icarus.INPUTS` gives; `python tools/icarus_inputs.py DIR` writes them again from their sources:
 
 | Input | File | What it is |
 |---|---|---|
@@ -50,19 +47,7 @@ repository: keep the inputs, the converted detector and your results outside it.
 | `optics` | `INPUTS["optics"]["file"]` | the transcription of ICARUS's optical fcl (the JSON form below) |
 | `pmt` | `INPUTS["pmt"]["file"]` | the PMT value set (`lumen-sensor-values/1`, lumen's [value sets](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/reference/value-sets.md)) |
 
-`INPUTS[name]["source"]` says where each file comes from. Check them before converting; the recipe checks them too:
-
-```python
-import hashlib
-from pathlib import Path
-from lumen_tpc import icarus
-
-icarus_inputs_dir = Path("/path/to/icarus-inputs")
-for name, i in icarus.INPUTS.items():
-    p = icarus_inputs_dir / i["file"]
-    ok = p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == i["sha256"]
-    print(f"{name:7s} {i['file']}: {'ok' if ok else 'MISSING or a different file'}")
-```
+`INPUTS[name]["source"]` says where each file comes from, and the recipe checks each one's sha256.
 
 The optics input is one JSON object, which the recipe and `lumen_tpc.runs` read:
 
@@ -82,7 +67,7 @@ The optics input is one JSON object, which the recipe and `lumen_tpc.runs` read:
 ```python
 import lumen
 
-path = lumen.convert("lumen_tpc:icarus", out="/path/to/work/icarus.lumen", data=icarus_inputs_dir)
+path = lumen.convert("lumen_tpc:icarus", out="/path/to/work/icarus.lumen")
 det = lumen.load(path)
 print(det)
 for line in det.file.report:   # every decision, and the placement check's verdict
@@ -116,15 +101,14 @@ The detector file is physical: LAr's full scintillation yield and Cherenkov ligh
 LArSoft/Geant4 output, run with its settings (the run modes above) and emit only `run.lights`:
 
 ```python
-run = runs.config("icarus", "larsoft", inputs={"optics": icarus_inputs_dir / icarus.INPUTS["optics"]["file"]})
+run = runs.config("icarus", "larsoft", inputs={"optics": GDML_DIR / icarus.INPUTS["optics"]["file"]})
 res = event.compare(det, ev, run.params(det.params()), lights=run.lights, samples=2**18, seed=0)
 ```
 
 `event.compare` needs the event's Geant4 hits as well as its steps (notebook 02). This package's reference manifest
 validates ICARUS as it does the other detectors, against Geant4 on its overlap-free export (`icarus-g4ref-export`, 128
 nm point sources in `sources/icarus.cfg`): the charge check (`python -m lumen.compare charge icarus --package
-lumen_tpc`), with its timing, the geometry, gradient and MC-gate checks, all with `LUMEN_DATA` holding the three
-inputs. A comparison with ICARUS's own LArSoft output is yours to make and keep.
+lumen_tpc`), with its timing, the geometry, gradient and MC-gate checks, A comparison with ICARUS's own LArSoft output is yours to make and keep.
 
 ### 5. Derivatives and calibration
 
@@ -140,7 +124,7 @@ gradients`) runs the entries of this package's reference manifest, ICARUS's amon
 ### 6. Another version of the inputs
 
 The recipe accepts only the files whose sha256 `INPUTS` holds; a newer GDML or optics fcl is refused, by name, rather
-than read silently. To use another version, write its three files and change `INPUTS` (file, sha256 and source) in
-your installed copy, or propose the change to this repository: it then still holds only those three records, never
-the files. If the new GDML renames the sensors' volume or the detector volume, `SENSOR_LV` and `DETECTOR_VOLUME` in
-`lumen_tpc.icarus` change with it.
+than read silently. To use another version, write its three files (`tools/icarus_inputs.py` with new sources), put them
+in `src/lumen_tpc/gdml/` and change `INPUTS` (file, sha256 and source) and `gdml/SOURCES.json` with them. If the new
+GDML renames the sensors' volume or the detector volume, `SENSOR_LV` and `DETECTOR_VOLUME` in `lumen_tpc.icarus`
+change with it.

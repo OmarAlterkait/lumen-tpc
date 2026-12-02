@@ -2,11 +2,11 @@
 
 lumen-tpc converts DUNE's far detectors and ND-LAr from DUNE's public GDML, which ships here (xz-compressed,
 `src/lumen_tpc/gdml/`, each file's URL, commit and sha256 in `gdml/SOURCES.json`; the sha256 is checked when it is
-converted). No data directory is read:
+converted; its `why` says which public file this is and why). No data directory is read:
 
 ```python
 import lumen
-det = lumen.load(lumen.convert("lumen_tpc:dune_fd2", out="dune_fd2.lumen", data="."))
+det = lumen.load(lumen.convert("lumen_tpc:dune_fd2", out="dune_fd2.lumen"))
 ```
 
 | Name | Detector (GDML) | Sensors, counted on entry | Value set (`lumen:sensor`, readout `pe`) |
@@ -51,7 +51,7 @@ both resolve it unchanged. The published X-ARAPUCA PDEs (FD1 2.5 %, FD2 3.7-4.5 
 400 nm dichroic cut-off are context in the provenance, not the value: as in DUNE's simulation, the physical run's
 Cherenkov light is counted at the flat efficiency at every wavelength. ArCLight's efficiency is a published number
 (0.19 %, the 2x2 demonstrator, Calivers' thesis; status `unverified`). The wavelength-shifter delay tables: ArCLight,
-TPB re-emission (Segreto) convolved with EJ-280; X-ARAPUCA, pTP, bar and box times derived from SBND's, not measured
+TPB re-emission (Segreto) convolved with EJ-280; X-ARAPUCA, pTP and bar times derived from SBND's (the box transport time is not published), not measured
 for DUNE. Left out, with no public number: the efficiency's wavelength dependence (ArCLight: flat, so its visible
 Cherenkov light is counted at the scintillation efficiency), the single-photoelectron time and charge spread, the SiPM
 cross-talk, ND-LAr's dark rate and plate transport time.
