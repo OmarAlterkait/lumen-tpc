@@ -26,14 +26,17 @@ print(len(det.params()), "parameters;", len(det.sensor_table().name), "sensors")
 | `icarus` | ICARUS, from its inputs given by path (never shipped): [icarus.md](icarus.md) | the PMTs of both cryostats | the PMT input |
 
 SBND has four modelled groups: read each with `light.group("pmt_coated")` and so on. SBND's LAr scintillates as
-sbndcode's LArSoft gives it to Geant4: LArSoft's standard_properties under sbndcode's opticalproperties_sbnd.fcl, at the
+sbndcode's LArProperties give it: LArSoft's standard_properties under sbndcode's opticalproperties_sbnd.fcl, at the
 physical yield, 24000 photons/MeV, with the muon's fast share 0.23 (ScintByParticleType true) and time constants 6 ns
 and 1300 ns. These replace the GDML's keys: its yield, 720, carries LArSoft's ScintPreScale, which stands in for the
 detection efficiency that the value sets apply here, and its YIELDRATIO 0.27 is not what LArSoft uses. SBND's readout gate is 0 to 6500 ns after emission (five of
 LAr's 1.3 µs slow scintillation time constants); `lumen.simulate(..., gate=(start, end))` overrides it for a run.
 SBND's GDML gives its scintillation in Geant4 10's keys (FASTCOMPONENT, YIELDRATIO, ...); the recipe replaces them
-with the keys above. MicroBooNE's GDML has none: its LAr scintillates as LArSoft's standard_properties (microboone_properties
-is standard_properties): 24000 photons/MeV, fast share ScintYieldRatio 0.3, time constants 6 ns and 1590 ns.
+with the keys above. MicroBooNE's GDML has none: its LAr scintillates as MicroBooNE's Geant4 jobs give it
+(uboonecode standard_g4_uboone.fcl: ubevt services_microboone_simulation.fcl's microboone_g4_services over
+standard_properties): 40000 photons/MeV, the muon's fast share 0.23 (ScintByParticleType true), time constants 6 ns and
+1590 ns. Its ScintPreScale 0.0093 and Cherenkov switch (off) are settings of MicroBooNE's run, not of the detector:
+`lumen_tpc.runs.config("microboone", "larsoft")` sets them for a comparison with its LArSoft output.
 
 ## Where the GDML comes from
 
@@ -60,28 +63,45 @@ terms, so a Geant4 reference runs the geometry lumen simulates. The charge and g
 Geant4 on that export (the g4ref products whose producer has an `export`) and report Geant4 on the original GDML beside it; on
 MicroBooNE Geant4 on the export sees 0.784 of the light Geant4 on the original sees, on SBND 0.9994 ± 0.0007.
 
-## Validation summary (0.2.0)
+## Validation summary (0.2.2)
 
-From the records in [validation-report.md](validation-report.md) (`python -m lumen.compare charge|gradients`, lumen
-3b241f1 with tallymap cba41b6 and jax 0.6.2, RTX 2080 Ti, 2026-11-20). Total charge, lumen over Geant4 10.7.4 (g4ref) on
-the overlap-free export, which gates (|z| ≤ 3), with Geant4 on the original GDML reported beside it:
+From the records in [validation-report.md](validation-report.md) (`python -m lumen.compare charge|geometry|gradients`;
+charge at lumen 4ed3a98, the rest at 31c349d or later trees with the same simulation code; tallymap 0.9.0, jax 0.6.2,
+NVIDIA A100, 2026-11-29/30). Total charge, lumen over Geant4 10.7.4 (g4ref) on the overlap-free export, which gates
+(|z| ≤ 3), with Geant4 on the original GDML reported beside it where the export rewrote overlaps:
 
 | detector | lumen / Geant4 (export) | lumen / Geant4 (original) | Geant4 export / original |
 |---|---|---|---|
 | MicroBooNE | 0.9997 ± 0.0009 | 0.7840 ± 0.0007 | 0.7842 ± 0.0008 |
 | SBND | 1.0002 ± 0.0006 | 0.9996 ± 0.0006 | 0.9994 ± 0.0007 |
+| DUNE FD1 | 1.0005 ± 0.0009 | | (export written as it is) |
+| DUNE FD1 1x2x6 | 0.9998 ± 0.0009 | | (export written as it is) |
+| DUNE FD2 | 0.9994 ± 0.0009 | | (export written as it is) |
+| DUNE ND-LAr | 1.0002 ± 0.0009 | | (export written as it is) |
 
-Every gated charge row passes (40 of 40, per-sensor agreement included). MicroBooNE's 0.784 is the overlap effect
+DUNE's GDMLs hold no optics (LArSoft gives them at run time): the Geant4 references run on the exports, which carry the
+detector files' LArSoft optics. LArSoft's own full optical simulation of SBND at the same sources is an optional
+cross-check you run with your own LArSoft install (`refs/README.md`, "The LArSoft cross-check (optional)"); nothing of
+it ships.
+The arrival times gate per source and band, as the ratio: the mean time over every arrival and the times' distribution
+(Kolmogorov-Smirnov); every one passes, SBND's visible band (TPB's re-emitted light) included. The geometry check passes
+on every detector but ICARUS; the gradient check on SBND, MicroBooNE and the four DUNE configurations (7, 7, 7 and 3
+gated rows); the MC gate (the working tree against a lumen release, bit for bit on the same photons) covers every
+detector but ICARUS, whose inputs are given by path.
+
+Every gated charge row passes (172 of 172, per-sensor agreement and the arrival times included). MicroBooNE's 0.784
+is the overlap effect
 (above): its wire planes overlap `volTPCActive`, and Geant4 on the original GDML navigates them its own way, so the
-original-GDML rows are reported, never gated. Gradient gates (16 seeds of 32,768 photons; the production comparison on
-64 seeds): MicroBooNE 6 of 6, SBND 14 of 14 gated parameter families pass; SBND reports 2 more. SBND's reverse-mode row
-(jax.grad of a fixed weighting of the arrivals against fixed-reference finite differences, lumen 96f0633 with tallymap
-a7d93d4): largest ratio 0.038, 11 of 11 tested families agree; MicroBooNE has no reverse-mode row.
+original-GDML rows are reported, never gated. Gradient gates (64 seeds of 32,768 photons; the production comparison
+on 64 seeds): MicroBooNE 6 of 6, SBND 14 of 14 gated parameter families pass; SBND reports 2 more. SBND's
+reverse-mode row (jax.grad of a fixed weighting of the arrivals against fixed-reference finite differences): largest
+ratio 0.043, 12 of 12 tested families agree; MicroBooNE has no reverse-mode row. The geometry check (points located as
+Geant4 locates them on the overlap-free export) passes on both.
 
 ## Comparisons
 
 `python -m lumen.compare charge|geometry|gradients NAME --package lumen_tpc --detector-file NAME.lumen` runs lumen's
 checks (`lumen.compare`) with this package's reference manifest (`src/lumen_tpc/references.json`); the records make
-`docs/validation-report.md` (`python -m lumen.compare report`); the reference products are fetched on first use
-(`refs/README.md` says how each was made). These, and the gradient gates on 64 seeds, need a GPU and run before a
+`docs/validation-report.md` (`python -m lumen.compare report`); the references are built from the manifest's recipes
+in lumen's lumen-sim image (`python -m lumen.compare reference build`; `refs/README.md` says what each recipe runs). These, and the gradient gates on 64 seeds, need a GPU and run before a
 release, not in CI.

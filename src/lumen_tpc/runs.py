@@ -65,6 +65,14 @@ DUNE_LARSOFT = {
     "(dunefd_properties.ScintPreScale: 0.05) and :15 (EnableCerenkovLight: false); dunefdvd_properties = "
     "dunefd_properties",
 }
+MICROBOONE_LARSOFT = {
+    "lights": ["scintillation"],
+    "scale": {"materials/LAr/SCINTILLATIONYIELD": 0.0093},
+    "source": "uboone/ubevt@14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/"
+    "services_microboone_simulation.fcl:86 (microboone_g4_services ScintPreScale: 0.0093) and :105 "
+    "(EnableCerenkovLight: false); uboone/uboonecode@6145f306bc231aa1a947059473b1cb6d1654c64d "
+    "fcl/g4/standard_g4_uboone.fcl:16 (@table::microboone_g4_services)",
+}
 # SBND's GDML as written, which Geant4 reads in the g4ref references. Its LAr scintillation differs from the detector
 # file's (sbndcode's LArSoft, larsoft.sbnd_scintillation) in two values: SCINTILLATIONYIELD 720 /MeV, lardataalg's
 # ScintYield x ScintPreScale (24000 x 0.03; sbndcode's own fcl later sets ScintPreScale 0.0392), and YIELDRATIO 0.27
@@ -84,6 +92,7 @@ REFERENCE_RUNS: dict = {
     "dune_fd1": {"larsoft": DUNE_LARSOFT},
     "dune_fd1_1x2x6": {"larsoft": DUNE_LARSOFT},
     "dune_fd2": {"larsoft": DUNE_LARSOFT},
+    "microboone": {"larsoft": MICROBOONE_LARSOFT},
 }
 RUNS_INPUT = {"icarus": "optics"}  # name: the input whose "runs" record holds its reference runs (given by path)
 

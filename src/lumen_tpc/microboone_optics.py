@@ -2,7 +2,7 @@
 (the product ``gdml``) with LArSoft's public standard optics added, as LArSoft's MaterialPropertyLoader gives them to
 Geant4 at run time, from this package's tables (``src/lumen_tpc/data/larsoft_optics_public.json``).
 
-    python refs/microboone_optics.py MICROBOONE_GDML OUT.gdml [TABLES_JSON]
+    python -m lumen_tpc.microboone_optics MICROBOONE_GDML OUT.gdml [TABLES_JSON]
 
 - material LAr: RINDEX, RAYLEIGH (cm), ABSLENGTH (cm) of ``lar.larsoft_standard``. No other material gets RINDEX, so
   Geant4 kills (NoRINDEX) any photon entering one.
@@ -26,7 +26,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 STEEL = "STEEL_STAINLESS_Fe7Cr2Ni"
-TABLES = Path(__file__).resolve().parents[1] / "src" / "lumen_tpc" / "data" / "larsoft_optics_public.json"
+TABLES = Path(__file__).resolve().parent / "data" / "larsoft_optics_public.json"
 
 
 def g(x):
@@ -83,10 +83,15 @@ def enrich(text: str, tables: dict) -> str:
     return text.replace("</structure>", skins + "</structure>")
 
 
+def write(src, out, tables=TABLES) -> None:
+    """Write the optics GDML of MicroBooNE's GDML ``src`` at ``out`` (the recipe step of the reference
+    microboone-g4ref-original, ``lumen.compare.recipes``)."""  # noqa: D205, D209
+    Path(out).write_text(enrich(Path(src).read_text(), json.loads(Path(tables).read_text())))
+
+
 def main():
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
-    tables = json.loads(Path(sys.argv[3] if len(sys.argv) > 3 else TABLES).read_text())
-    Path(out).write_text(enrich(src.read_text(), tables))
+    write(src, out, *(sys.argv[3:4]))
     for p in (src, out):
         print(hashlib.sha256(p.read_bytes()).hexdigest(), p)
 

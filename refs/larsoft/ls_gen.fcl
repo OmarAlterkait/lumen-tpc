@@ -1,0 +1,13 @@
+#include "prodsingle_electron_1-50MeV.fcl"
+# larsim LightSource, file mode: one event per steering-file line (cycling), each a point source of N optical
+# photons (PDG 0), isotropic, monochromatic (P eV, SigmaP 0), t = 0 (SigmaT 0); the steering file is written per task
+physics.producers.generator: {
+  module_type:  "LightSource"
+  SourceMode:   0
+  SteeringFile: "steering.txt"
+  FillTree:     false
+  PosDist:      0
+  PDist:        0
+  TDist:        0
+  PointSource:  true
+}

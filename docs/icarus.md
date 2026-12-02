@@ -1,11 +1,14 @@
 # ICARUS
 
-ICARUS's inputs are not in this repository. lumen-tpc converts ICARUS when they are given, by path, at conversion:
-a directory holding the three files `lumen_tpc.icarus.INPUTS` names (the GDML, the optics transcription and the PMT
-value set), each with the sha256 the recipe expects and where it comes from. Without them, or with another file, the
-recipe refuses and names what is missing:
+ICARUS's inputs are public: `tools/icarus_inputs.py` downloads ICARUS's GDML and transcribes its optics and PMT
+efficiency from SBNSoftware/icarusalg and icaruscode v10_31_00_02 and LArSoft/larsim at pinned commits, every number
+with its file and line. The files are not in this repository; lumen-tpc converts ICARUS when they are given, by path,
+at conversion: a directory holding the three files `lumen_tpc.icarus.INPUTS` names (the GDML, the optics transcription
+and the PMT value set), each with the sha256 the recipe expects and where it comes from. Without them, or with another
+file, the recipe refuses and names what is missing:
 
 ```python
+# python tools/icarus_inputs.py icarus_inputs_dir     (from lumen-tpc's repository)
 import lumen
 det = lumen.load(lumen.convert("lumen_tpc:icarus", out="icarus.lumen", data=icarus_inputs_dir))
 ```
@@ -39,13 +42,13 @@ repository: keep the inputs, the converted detector and your results outside it.
 
 ### 1. The three inputs
 
-Put the three files in one directory, under the names `lumen_tpc.icarus.INPUTS` gives:
+`python tools/icarus_inputs.py DIR` writes the three files into DIR, under the names `lumen_tpc.icarus.INPUTS` gives:
 
 | Input | File | What it is |
 |---|---|---|
 | `gdml` | `INPUTS["gdml"]["file"]` | ICARUS's GDML, from SBNSoftware's icarusalg geometry, as published (not repaired) |
 | `optics` | `INPUTS["optics"]["file"]` | the transcription of ICARUS's optical fcl (the JSON form below) |
-| `pmt` | `INPUTS["pmt"]["file"]` | the PMT value set (`lumen-sensor-values/1`, lumen's [value sets](https://github.com/OmarAlterkait/lumen/blob/v0.2.0/docs/reference/value-sets.md)) |
+| `pmt` | `INPUTS["pmt"]["file"]` | the PMT value set (`lumen-sensor-values/1`, lumen's [value sets](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/reference/value-sets.md)) |
 
 `INPUTS[name]["source"]` says where each file comes from. Check them before converting; the recipe checks them too:
 
@@ -93,7 +96,7 @@ sensors, in the order every result uses, are `det.sensor_table()`.
 
 ### 3. Simulate light
 
-Any of lumen's [sources](https://github.com/OmarAlterkait/lumen/blob/v0.2.0/docs/howto/sources.md) runs on ICARUS. Use
+Any of lumen's [sources](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/sources.md) runs on ICARUS. Use
 positions in m in the GDML's frame, inside the argon:
 
 ```python
@@ -117,9 +120,11 @@ run = runs.config("icarus", "larsoft", inputs={"optics": icarus_inputs_dir / ica
 res = event.compare(det, ev, run.params(det.params()), lights=run.lights, samples=2**18, seed=0)
 ```
 
-`event.compare` needs the event's Geant4 hits as well as its steps (notebook 02). This package ships no ICARUS
-reference run, so there is no ICARUS charge check (`lumen.compare.charge`) or MC gate here: a comparison with
-ICARUS's output is yours to make and keep.
+`event.compare` needs the event's Geant4 hits as well as its steps (notebook 02). This package's reference manifest
+validates ICARUS as it does the other detectors, against Geant4 on its overlap-free export (`icarus-g4ref-export`, 128
+nm point sources in `sources/icarus.cfg`): the charge check (`python -m lumen.compare charge icarus --package
+lumen_tpc`), with its timing, the geometry, gradient and MC-gate checks, all with `LUMEN_DATA` holding the three
+inputs. A comparison with ICARUS's own LArSoft output is yours to make and keep.
 
 ### 5. Derivatives and calibration
 
@@ -130,7 +135,7 @@ calibration of LAr's optics by gradient steps and by Fisher scoring. On ICARUS, 
 the same, but SBND's reflector `surfaces/Surface_vm2000/REFLECTIVITY` is ICARUS's `surfaces/reflector:<material>/
 REFLECTIVITY`, one per material of the optics input (`[k for k in det.params() if k.startswith("surfaces/")]`) and
 their events are SBND's, so give your own sources. The family's gradient check (`python -m lumen.compare
-gradients`) runs the entries of this package's reference manifest, which has no ICARUS entry.
+gradients`) runs the entries of this package's reference manifest, ICARUS's among them.
 
 ### 6. Another version of the inputs
 

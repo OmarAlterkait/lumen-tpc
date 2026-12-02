@@ -301,10 +301,71 @@
    "note": "dunefd_properties' scintillation constants over standard_properties'"
   },
   "microboone": {
-   "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/larproperties_microboone.fcl",
-   "table": "microboone_properties",
-   "overrides": {},
-   "note": "microboone_properties' scintillation constants over standard_properties' (none)"
+   "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl",
+   "table": "microboone_g4_services.LArPropertiesService",
+   "overrides": {
+    "scint_yield": {
+     "value": 40000.0,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:85 (ScintYield)"
+    },
+    "yield_ratio": {
+     "value": 0.23,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:89 (ScintYieldRatio)"
+    },
+    "per_particle.Muon.yield_per_MeV": {
+     "value": 40000.0,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:91 (MuonScintYield)"
+    },
+    "per_particle.Muon.fast_fraction": {
+     "value": 0.23,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:92 (MuonScintYieldRatio)"
+    },
+    "by_particle_type": {
+     "value": true,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:93 (ScintByParticleType)"
+    },
+    "per_particle.Pion.yield_per_MeV": {
+     "value": 40000.0,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:94 (PionScintYield)"
+    },
+    "per_particle.Pion.fast_fraction": {
+     "value": 0.23,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:95 (PionScintYieldRatio)"
+    },
+    "per_particle.Electron.yield_per_MeV": {
+     "value": 33333.0,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:96 (ElectronScintYield)"
+    },
+    "per_particle.Electron.fast_fraction": {
+     "value": 0.27,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:97 (ElectronScintYieldRatio)"
+    },
+    "per_particle.Kaon.yield_per_MeV": {
+     "value": 40000.0,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:98 (KaonScintYield)"
+    },
+    "per_particle.Kaon.fast_fraction": {
+     "value": 0.23,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:99 (KaonScintYieldRatio)"
+    },
+    "per_particle.Proton.yield_per_MeV": {
+     "value": 32000.0,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:100 (ProtonScintYield)"
+    },
+    "per_particle.Proton.fast_fraction": {
+     "value": 0.29,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:101 (ProtonScintYieldRatio)"
+    },
+    "per_particle.Alpha.yield_per_MeV": {
+     "value": 28000.0,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:102 (AlphaScintYield)"
+    },
+    "per_particle.Alpha.fast_fraction": {
+     "value": 0.56,
+     "source": "uboone/ubevt 14ad3eb1397a6ced617eba36dc5d035a64bd196e ubevt/Utilities/services_microboone_simulation.fcl:103 (AlphaScintYieldRatio)"
+    }
+   },
+   "note": "microboone_g4_services.LArPropertiesService' scintillation constants over standard_properties'"
   },
   "sbnd": {
    "source": "SBNSoftware/sbndcode v10_26_00 (commit b21d990d4e60e30118d462f1bd303a94bfdf0a37) sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl",

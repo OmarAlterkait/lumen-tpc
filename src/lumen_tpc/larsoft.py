@@ -3,13 +3,18 @@
 SBND (sbnd_v02_00_full_simulation.gdml, sbndcode 4e41b3d8): the GDML holds every optical property SBND's full
 optical simulation gives Geant4. The recipe's decisions, each checked against the GDML first:
 
-- The TPB film (volCPATPB, 23 nm on one face of each CPA foil volCPAFoil, vm2000 50.8 um) is thinner than the band
-  lumen's navigator resolves, and lumen lowers no film onto a surface: the recipe splits the foil into a front half of
-  TPB (25.4 um, on the film's side, bulk WLS with TPB's own tables) and a back half of vm2000 that keeps the foil's
-  Surface_vm2000 skin; the 23 nm box is dropped (``sbnd_cpa_tpb``). It is G4OpWLS's law on the film: TPB absorbs the
-  VUV within ~1e-14 m, is index-matched to LAr and nearly transparent to its own light (d/L ~2.5e-7), and re-emits at
-  once (WLSTIMECONSTANT 0); the differences from the 23 nm volume are <= 0.2 ps of flight, ~50 um x tan(theta)
-  laterally and ~1e-4 of side-face entries.
+- The TPB film (volCPATPB, 23 nm on one face of each CPA foil volCPAFoil, vm2000 50.8 um) is thinner than the float32
+  band lumen's navigator resolves (~3 um at the CPA; ``lumen.build.import_rules.thin_wls`` refuses it), and lumen
+  lowers no film onto a surface: the recipe splits the foil into a front half of TPB (25.4 um, on the film's side, bulk
+  WLS) and a back half of vm2000 that keeps the foil's Surface_vm2000 skin; the 23 nm box is dropped
+  (``sbnd_cpa_tpb``). TPB's WLSABSLENGTH is multiplied by the thickness ratio (25.4 um / 23 nm), so the half keeps the
+  film's optical depth d / (L cos(theta)) at every energy and angle (exact: the factor commutes with Geant4's linear
+  interpolation): G4OpWLS's law on the film. The GDML's table (WLA) is not short everywhere: 1e-14 m from 7.75 eV up
+  (the VUV, absorbed either way), but 1e-6 m at 7.42 eV, falling linearly to 1e-14 m at 7.75 eV, so the film passes
+  most of the 160-167 nm light (2.3 % to 53 % absorbed at normal incidence) and a 25.4 um half with the film's table
+  would absorb all of it. TPB is index-matched to LAr (RINDEX ArINDEX), nearly transparent to its own light (d/L
+  2.3e-10, kept) and re-emits at once (WLSTIMECONSTANT 0); the differences from the 23 nm volume are <= 0.2 ps of
+  flight, ~50 um x tan(theta) laterally and ~1e-4 of side-face entries.
 - The outside: the detector volume (volCryostat) fills the hole of volCryoMembrane (steel); the general outside rule
   (``lumen.rules.binding.outside_volume``) gives the outside the membrane's skin, as Geant4 does.
 - The sensors are the volumes with the SensDet aux value PhotonDetector: 120 PMTs (volOpDetSensitive) and 192
@@ -17,16 +22,22 @@ optical simulation gives Geant4. The recipe's decisions, each checked against th
   typed by sbndcode's sbnd_pds_mapping.json (input ``pds_mapping``). One sensor group per type (the id map's column
   ``type``), each read by ``lumen:sensor`` with that type's sbndcode values: pmt_coated (96), pmt_uncoated (24),
   xarapuca_vuv (96), xarapuca_vis (96).
-- LAr's scintillation is what sbndcode's LArSoft gives Geant4 (LArSoft's MaterialPropertyLoader replaces the GDML's):
-  lardataalg's standard_properties under sbndcode's opticalproperties_sbnd.fcl (ScintSlowTimeConst 1300 ns,
-  ScintByParticleType true: the muon's fast share, 0.23), at the physical ScintYield (``larsoft_scintillation``). The
-  GDML's SCINTILLATIONYIELD is ScintYield x ScintPreScale (the prescale stands in for the detection efficiency in
-  LArSoft, which the sensor models here apply instead) and its YIELDRATIO 0.27 is not what LArSoft uses.
+- LAr's scintillation is sbndcode's LArProperties: lardataalg's standard_properties under sbndcode's
+  opticalproperties_sbnd.fcl (ScintSlowTimeConst 1300 ns, ScintByParticleType true: the muon's fast share, 0.23), at
+  the physical ScintYield (``larsoft_scintillation``), in place of the GDML's. The GDML's SCINTILLATIONYIELD is
+  ScintYield x ScintPreScale (the prescale stands in for the detection efficiency in LArSoft, which the sensor models
+  here apply instead) and its YIELDRATIO 0.27 is not sbndcode's. Which one Geant4 reads in SBND's full optical
+  simulation is not settled here: a code search (GitHub, larg4 v10_20_07 larg4/Core and larg4/Services, larsim
+  v10_22_01) finds no MaterialPropertyLoader (the legacy LArG4's), so larg4 reads the GDML's optical tables as written
+  (LAr's included) and the fcl's (LoadExtraMatProperties, the Tpb* arrays) reach no Geant4 material; not checked in a
+  run. LArProperties' values are those of SBND's standard (PDFastSim) light simulation.
 
 MicroBooNE (microboone.gdml, which holds no optical property): only LAr carries optical properties in LArSoft's
-MicroBooNE simulation (LArSoft's tables, ``lumen_tpc.larsoft_optics``, and its scintillation as standard_properties
-gives it: the physical ScintYield, the fast share ScintYieldRatio, ``lumen_tpc.larsoft_scintillation``; uboone/ubevt
-larproperties_microboone.fcl: microboone_properties is standard_properties); every other material has no RINDEX in the
+MicroBooNE simulation (LArSoft's tables, ``lumen_tpc.larsoft_optics``, and its scintillation as MicroBooNE's Geant4
+jobs give it: uboone/ubevt services_microboone_simulation.fcl's microboone_g4_services over standard_properties,
+ScintYield 40000 /MeV and ScintByParticleType true, at the physical yield with the muon's fast share,
+MuonScintYieldRatio 0.23, ``lumen_tpc.larsoft_scintillation``; its ScintPreScale 0.0093 and Cherenkov switch are run
+settings, ``lumen_tpc.runs`` run "larsoft"); every other material has no RINDEX in the
 GDML, so it kills a photon at its boundary, except the stainless steel, which carries LArSoft's reflector in its Geant4
 form (a dielectric_metal, unified, ground surface of sigma_alpha 0, its spike 1 - LArSoft's diffuse fraction:
 ``larsoft_optics.reflector_tables``). Photons are counted on entering the volOpDetSensitive discs. The tables keep their
@@ -128,7 +139,8 @@ def _box_placement(df, lv):
 
 def sbnd_cpa_tpb(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
     """Split the CPA foil (vm2000) into a front half of TPB on the film's side and a back half of vm2000 keeping the
-    foil's skin; drop the 23 nm TPB box (the module docstring)."""  # noqa: D205, D209
+    foil's skin; drop the 23 nm TPB box; scale TPB's WLSABSLENGTH by the half's thickness over the film's, so the
+    half absorbs as the film does (the module docstring). TPB must be the film's material only."""  # noqa: D205, D209
     import numpy as np
 
     (i_f, foil), (i_t, film) = _box_placement(df, CPA_FOIL), _box_placement(df, CPA_TPB)
@@ -154,13 +166,26 @@ def sbnd_cpa_tpb(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
     volumes[CPA_FOIL] = dataclasses.replace(df.volumes[CPA_FOIL], solid=name)
     volumes[CPA_FRONT] = schema.Volume(CPA_FRONT, name, TPB)
     film_solid = df.volumes[CPA_TPB].solid
-    d_film = df.solids[film_solid].params["xyz"[k]]
+    d_film = float(df.solids[film_solid].params["xyz"[k]])
     used = {v.solid for v in volumes.values()}
     solids = {n: s for n, s in df.solids.items() if n != film_solid or n in used} | {name: hbox}
+    others = sorted(n for n, v in df.volumes.items() if v.material == TPB and n != CPA_TPB)
+    if df.volumes[CPA_TPB].material != TPB or others:
+        raise ValueError(f"sbnd: {TPB!r} is not {CPA_TPB!r}'s material alone (also {others}): its WLSABSLENGTH "
+                         "cannot be scaled for the CPA")  # fmt: skip
+    factor = float(half) / d_film
+    tpb = df.materials[TPB]
+    p = tpb.properties["WLSABSLENGTH"]
+    wla = dataclasses.replace(p, value=np.asarray(p.value, np.float64) * factor, origin="recipe",
+                              note=f"the GDML's WLSABSLENGTH x {factor:.6g} ({half * 1e6:.1f} um / "
+                              f"{d_film * 1e9:.0f} nm): the {CPA_TPB} film's absorption over {CPA_FRONT}")  # fmt: skip
+    materials = {**df.materials, TPB: dataclasses.replace(tpb, properties={**tpb.properties, "WLSABSLENGTH": wla})}
     rep = list(df.report) + [f"recipe: {CPA_FOIL} ({df.volumes[CPA_FOIL].material}, {dims[k] * 1e6:.1f} um) split "
                              f"into {CPA_FRONT} ({TPB}, {half * 1e6:.1f} um, on {CPA_TPB}'s side: bulk WLS) and its "
-                             f"back half keeping its skin; {CPA_TPB} ({d_film * 1e9:.0f} nm) dropped"]  # fmt: skip
-    return dataclasses.replace(df, solids=solids, volumes=volumes, placements=tuple(placements), report=tuple(rep))
+                             f"back half keeping its skin; {CPA_TPB} ({d_film * 1e9:.0f} nm) dropped; {TPB}'s "
+                             f"WLSABSLENGTH x {factor:.6g} (the film's optical depth)"]  # fmt: skip
+    return dataclasses.replace(df, solids=solids, volumes=volumes, placements=tuple(placements), materials=materials,
+                               report=tuple(rep))  # fmt: skip
 
 
 # SBND's readout gate, ns after emission: five of LAr's slow scintillation time constants, read from the record SBND's
@@ -220,8 +245,8 @@ def standard_optics(df: schema.DetectorFile, experiment: str) -> schema.Detector
 
 
 def microboone_optics(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
-    """MicroBooNE's optics: LArSoft's standard ones under its fcl (microboone_properties is standard_properties,
-    ScintByParticleType false: the fast share ScintYieldRatio)."""  # noqa: D205, D209
+    """MicroBooNE's optics: LArSoft's standard ones under its Geant4 jobs' fcl (microboone_g4_services:
+    ScintByParticleType true, the muon's yield and fast share)."""  # noqa: D205, D209
     return standard_optics(df, "microboone")
 
 

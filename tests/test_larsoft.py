@@ -96,18 +96,17 @@ def _split_edge():
 
 
 def test_the_g4ref_runs_split_at_the_manifest_s_energy():
-    """SBND's and MicroBooNE's g4ref runs (the manifest's producers' run blocks), on the original GDML and on the
-    export, split the light at the manifest's split_ev (larsim's PhotonHitConverter energy), the energy the value
-    sets' band edge and the charge check read."""
-    import json
+    """SBND's and MicroBooNE's g4ref recipes, on the original GDML and on the export, split the light at the manifest's
+    split_ev (larsim's PhotonHitConverter energy), the energy the value sets' band edge and the charge check read.
+    (The detectors without WLS, DUNE's, have no split to check.)"""
+    from lumen.compare import recipes
 
     split = references.spec("charge", "sbnd", (REFERENCES,))["split_ev"]
-    products = json.loads(Path(REFERENCES).read_text())["products"]
-    runs = {k: e["producer"] for k, e in products.items() if "run" in (e.get("producer") or {})}
-    flags = {k: p["run"].get("flags", p.get("flags", [])) for k, p in runs.items()}
-    assert set(flags) == {"sbnd-g4ref-original", "microboone-g4ref-original", "sbnd-g4ref-export",
-                          "microboone-g4ref-export"}, flags  # fmt: skip
-    assert all(float(f[f.index("--split-ev") + 1]) == split for f in flags.values()), flags
+    runs = {k: r for k, r in recipes.recipes((REFERENCES,)).items()
+            if k.startswith(("sbnd-", "microboone-")) and "sources" in r}  # the photon references  # fmt: skip
+    assert set(runs) == {"sbnd-g4ref-original", "microboone-g4ref-original", "sbnd-g4ref-export",
+                         "microboone-g4ref-export"}, sorted(runs)  # fmt: skip
+    assert all(float(r["flags"][r["flags"].index("--split-ev") + 1]) == split for r in runs.values())
 
 
 def _band_edges(m):
@@ -214,9 +213,9 @@ def test_sbnd_recipe_reads_each_sensor_type_and_the_physical_yield(tmp_path):
     assert "RINDEX" in p and "YIELDRATIO" not in p  # the GDML's tables kept, its Geant4 10 keys replaced
 
 
-def test_microboone_lar_scintillates_as_standard_properties(tmp_path):
-    """MicroBooNE: LAr carries LArSoft's tables and standard_properties' scintillation (ScintByParticleType false: the
-    fast share ScintYieldRatio), in Geant4 11 keys."""
+def test_microboone_lar_scintillates_as_its_geant4_jobs(tmp_path):
+    """MicroBooNE: LAr carries LArSoft's tables and the scintillation of its Geant4 jobs (microboone_g4_services:
+    ScintByParticleType true, the muon's 40000 /MeV and fast share 0.23), in Geant4 11 keys."""
     import dataclasses
 
     from lumen.gdml import importer
@@ -225,10 +224,11 @@ def test_microboone_lar_scintillates_as_standard_properties(tmp_path):
     lar_ = dataclasses.replace(df.materials["Water"], name="LAr")
     out = larsoft.microboone_optics(dataclasses.replace(df, materials={**df.materials, "LAr": lar_}), {})
     p = out.materials["LAr"].properties
-    assert float(p["SCINTILLATIONYIELD"].value) == 24000.0 and float(p["SCINTILLATIONYIELD1"].value) == 0.3
+    assert float(p["SCINTILLATIONYIELD"].value) == 40000.0 and float(p["SCINTILLATIONYIELD1"].value) == 0.23
     assert {"RINDEX", "SCINTILLATIONCOMPONENT1", "SCINTILLATIONCOMPONENT2", "SCINTILLATIONTIMECONSTANT1",
             "SCINTILLATIONTIMECONSTANT2", "SCINTILLATIONYIELD2"} <= set(p)  # fmt: skip
-    assert "larproperties.fcl:32 (ScintYieldRatio)" in p["SCINTILLATIONYIELD1"].note
+    assert "services_microboone_simulation.fcl:91 (MuonScintYield)" in p["SCINTILLATIONYIELD"].note
+    assert "services_microboone_simulation.fcl:92 (MuonScintYieldRatio)" in p["SCINTILLATIONYIELD1"].note
 
 
 def test_every_shipped_timed_group_has_a_readout_gate():
@@ -258,27 +258,62 @@ def test_the_g4ref_references_gate():
         assert references.original(references.spec("charge", n, m)["reference"], m) == f"{n}-g4ref-original"
 
 
-def test_every_detector_s_mc_gate_inputs_are_in_the_manifest():
-    """Each detector's MC gate photon file and reference record are files of a manifest product (sha256 pinned): SBND
-    and MicroBooNE (the other detectors have no MC gate record)."""
+def test_sbnd_s_events_checks_gate_on_the_export_and_report_the_original():
+    """SBND's events checks (scintillation, Cherenkov) read Geant4 events of one table run on the export, which gate,
+    and the Cherenkov one on the original GDML (its CPA film), reported; the table holds 100 mu- of 800 MeV and 100 e-
+    of 30 MeV, each row a gun event."""
+    import json
+
+    from lumen.compare import event, recipes
+
+    m = (REFERENCES,)
+    entries = {e["name"]: e for e in json.loads(Path(REFERENCES).read_text())["checks"]["events"]}
+    assert set(entries) == {"sbnd_scint", "sbnd_cherenkov", "sbnd_cherenkov_original"}
+    gate = {n: references.gated("events", references.spec("events", n, m), m) for n in entries}
+    assert gate == {"sbnd_scint": True, "sbnd_cherenkov": True, "sbnd_cherenkov_original": False}
+    for n, e in entries.items():
+        assert e["detector"] == "sbnd" and set(e["lights"]) <= set(event.LIGHTS) and e["samples"] > 0, n
+        r = recipes.recipe(e["reference"], m)
+        assert r["tool"] == "g4ref" and r["detector"] == "sbnd" and "sources" not in r
+        assert all(f"--{x}" in r["flags"] for x in e["lights"]), n  # g4ref makes the light the check compares
+    assert recipes.recipe("sbnd-g4ref-events-export", m)["geometry"] == "export"
+    assert recipes.recipe("sbnd-g4ref-events-original", m)["geometry"] == "original"
+    rows = json.loads((Path(REFERENCES).parent / recipes.recipe("sbnd-g4ref-events-export", m)["events"]).read_text())
+    rows = rows["rows"]
+    kinds = {(r["particle"], r["mev"]): 0 for r in rows}
+    for r in rows:
+        kinds[(r["particle"], r["mev"])] += 1
+        assert set(r) == {"name", "particle", "mev", "vertex_m", "direction", "seed"}
+        assert abs(np.linalg.norm(r["direction"]) - 1) < 1e-6
+    assert kinds == {("mu-", 800.0): 100, ("e-", 30.0): 100} and len({r["name"] for r in rows}) == 200
+
+
+def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():
+    """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector (one whose inputs
+    are given by path converts from them under LUMEN_DATA on both sides): each entry names the parameter keys it
+    differentiates, and its photons come from the gradients entry of the same name."""
     import json
 
     m = json.loads(Path(REFERENCES).read_text())
     mc = {e["name"]: e for e in m["checks"]["mc"]}
-    assert set(mc) == {"sbnd", "microboone"} and set(mc) <= set(DETECTORS)
-    for e in mc.values():
-        files = m["products"][e["reference"]]["files"]
-        assert e["photons"] in files and e["record"] in files
+    grads = {e["name"] for e in m["checks"]["gradients"]}
+    assert set(mc) == set(DETECTORS)
+    for name, e in mc.items():
+        assert set(e) == {"name", "detector", "keys"} and e["keys"] and name in grads, e
+    assert not any(p.startswith("mc-gate-") for p in m["products"])  # nothing stored
 
 
 CPA_GDML = """<?xml version="1.0" encoding="UTF-8"?>
 <gdml>
-<define/>
+<define>
+  <matrix name="WLA" coldim="2" values="0.05*eV 100000.0*mm 5.0675*eV 100000.0*mm 7.42*eV 0.001*mm 7.75*eV 1e-11*mm
+    50.39*eV 1e-11*mm"/>
+</define>
 <materials>
   <element name="Ar" formula="Ar" Z="18"><atom value="39.95"/></element>
   <material name="LAr"><D value="1.39"/><fraction n="1" ref="Ar"/></material>
   <material name="vm2000"><D value="1.2"/><fraction n="1" ref="Ar"/></material>
-  <material name="TPB"><D value="1.4"/><fraction n="1" ref="Ar"/></material>
+  <material name="TPB"><D value="1.4"/><fraction n="1" ref="Ar"/><property name="WLSABSLENGTH" ref="WLA"/></material>
 </materials>
 <solids>
   <box name="W" x="4000" y="4000" z="4000" lunit="mm"/>
@@ -308,10 +343,25 @@ CPA_GDML = """<?xml version="1.0" encoding="UTF-8"?>
 
 def test_sbnd_s_cpa_foil_is_split_into_a_tpb_half_and_a_vm2000_half(tmp_path):
     """The 23 nm TPB box is dropped; the foil (50.8 um vm2000) becomes a 25.4 um TPB half on the film's side and a
-    25.4 um vm2000 half keeping its skin, flush, inside the foil's old slab, as SBND's GDML places them."""
+    25.4 um vm2000 half keeping its skin, flush, inside the foil's old slab, as SBND's GDML places them. TPB's
+    WLSABSLENGTH is the GDML's x 25.4 um / 23 nm, so the half absorbs as the film: the same d / L at every energy."""
+    import dataclasses
+
     from lumen.gdml import importer
 
-    df = larsoft.sbnd_cpa_tpb(importer.read_gdml(write(tmp_path, CPA_GDML)), {})
+    src = importer.read_gdml(write(tmp_path, CPA_GDML))
+    df = larsoft.sbnd_cpa_tpb(src, {})
+    old, new = src.materials["TPB"].properties["WLSABSLENGTH"], df.materials["TPB"].properties["WLSABSLENGTH"]
+    k = 25.4e-6 / 23e-9
+    assert np.array_equal(new.energy, old.energy) and np.allclose(new.value, old.value * k, rtol=1e-12, atol=0)
+    assert new.origin == "recipe" and "1104.35" in new.note
+    e = np.array([7.42, 7.5, 7.6, 7.7, 7.74, 9.69])  # eV: the film's optical depth, kept by the half
+    assert np.allclose(25.4e-6 / np.interp(e, new.energy, new.value), 23e-9 / np.interp(e, old.energy, old.value),
+                       rtol=1e-9)  # fmt: skip
+    assert any("WLSABSLENGTH x 1104.35" in r for r in df.report)
+    with pytest.raises(ValueError, match="not 'volCPATPB'"):  # TPB elsewhere: its table cannot be scaled for the CPA
+        other = dataclasses.replace(src.volumes["volCPAFoil"], name="volOther", material="TPB")
+        larsoft.sbnd_cpa_tpb(dataclasses.replace(src, volumes={**src.volumes, "volOther": other}), {})
     assert "volCPATPB" not in df.volumes and "boxCPATPB" not in df.solids
     front, back = df.volumes["volCPAFoilTPB"], df.volumes["volCPAFoil"]
     assert (front.material, back.material) == ("TPB", "vm2000") and front.solid == back.solid

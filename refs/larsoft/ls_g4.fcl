@@ -1,0 +1,12 @@
+#include "sbnd_fullopt_g4.fcl"
+# optical photons only: per-photon dumps of photonhitconverter's SimPhotons (direct > 6.19 eV, and "Reflected")
+physics.analyzers.dumpdir: { module_type: DumpSimPhotons OutputCategory: "DumpSimPhotons" InputPhotons: "photonhitconverter" }
+physics.analyzers.dumpref: { module_type: DumpSimPhotons OutputCategory: "DumpSimPhotons" InputPhotons: "photonhitconverter:Reflected" }
+physics.dumpers: [ dumpdir, dumpref ]
+physics.end_paths: [ dumpers ]
+services.message.destinations.DumpSimPhotons: {
+  type: "file" filename: "DumpSimPhotons.log" append: false threshold: "INFO"
+  categories: { DumpSimPhotons: { limit: -1 } default: { limit: 0 } }
+}
+outputs: @erase
+physics.stream1: @erase
