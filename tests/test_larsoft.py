@@ -95,18 +95,16 @@ def _split_edge():
     return (wavelength_of(references.spec("charge", "sbnd", (REFERENCES,))["split_ev"]),)
 
 
-def test_the_g4ref_runs_split_at_the_manifest_s_energy():
-    """SBND's and MicroBooNE's g4ref recipes, on the original GDML and on the export, split the light at the manifest's
-    split_ev (larsim's PhotonHitConverter energy), the energy the value sets' band edge and the charge check read.
-    (The detectors without WLS, DUNE's, have no split to check.)"""
-    from lumen.compare import recipes
+def test_every_source_config_emits_at_hc_over_128_nm():
+    """Every g4ref source config runs LAr's scintillation line, 128 nm, at h c / 128 nm to the configs' three decimals:
+    9.686 eV, LArSoft's table knot (9.68626 eV); 9.69 eV lies 0.0037 eV past it."""
+    from lumen.units import HC
 
-    split = references.spec("charge", "sbnd", (REFERENCES,))["split_ev"]
-    runs = {k: r for k, r in recipes.recipes((REFERENCES,)).items()
-            if k.startswith(("sbnd-", "microboone-")) and "sources" in r}  # the photon references  # fmt: skip
-    assert set(runs) == {"sbnd-g4ref-original", "microboone-g4ref-original", "sbnd-g4ref-export",
-                         "microboone-g4ref-export"}, sorted(runs)  # fmt: skip
-    assert all(float(r["flags"][r["flags"].index("--split-ev") + 1]) == split for r in runs.values())
+    e = round(HC / 128.0, 3)
+    cfgs = sorted((Path(REFERENCES).parent / "sources").glob("*.cfg"))
+    assert len(cfgs) == 7, cfgs
+    for cfg in cfgs:
+        assert set(np.loadtxt(cfg, comments="#", ndmin=2)[:, 4]) == {e}, cfg.name
 
 
 def _band_edges(m):

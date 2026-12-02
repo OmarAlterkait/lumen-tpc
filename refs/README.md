@@ -15,8 +15,9 @@ python -m lumen.compare reference build sbnd-g4ref-export sbnd-g4ref-original --
 | `dune-fd1-`, `dune-fd1-1x2x6-`, `dune-fd2-`, `dune-ndlar-g4ref-export` | the export, which writes the optics DUNE's GDMLs lack (written as it is: no run on the original) | `sources/<det>.cfg` |
 
 Every recipe runs g4ref (lumen's `src/lumen/compare/g4ref.cc`, Geant4 10.7.4) with photons as primaries at 128 nm;
-SBND's and MicroBooNE's split the light at 6.19 eV (`--split-ev`, larsim's PhotonHitConverter energy) and count on
-`^volOpDetSensitive`; DUNE's count on each detector's own sensitive volumes (the recipe's `sensors`).
+each recipe names the volumes it counts on (its `sensors`: `^volOpDetSensitive` for SBND and MicroBooNE, each DUNE
+detector's own sensitive volumes). SBND's charge check splits the light at 6.19 eV (the check's `split_ev`, larsim's
+PhotonHitConverter energy).
 
 Fixed inputs, not rebuilt (each file's sha256 in the manifest):
 
