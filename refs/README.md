@@ -10,7 +10,7 @@ python -m lumen.compare reference build sbnd-g4ref-export sbnd-g4ref-original --
 
 | Recipes | Geometry | Sources |
 |---|---|---|
-| `sbnd-g4ref-export`, `sbnd-g4ref-original` | the overlap-free export of `lumen_tpc:sbnd` (it cut an overlap); SBND's public GDML (the product `gdml`), its run reported beside the export's | `src/lumen_tpc/sources/sbnd.cfg` |
+| `sbnd-g4ref-export`, `sbnd-g4ref-original` | the overlap-free export of `lumen_tpc:sbnd` (it cut an overlap); SBND's public GDML (shipped in `src/lumen_tpc/gdml/`), its run reported beside the export's | `src/lumen_tpc/sources/sbnd.cfg` |
 | `microboone-g4ref-export`, `microboone-g4ref-original` | the export (it cut overlaps); MicroBooNE's public GDML with LArSoft's public optics added (`lumen_tpc.microboone_optics`, the recipe's `prepare` step: Geant4 has no other source of them) | `sources/microboone.cfg` |
 | `dune-fd1-`, `dune-fd1-1x2x6-`, `dune-fd2-`, `dune-ndlar-g4ref-export` | the export, which writes the optics DUNE's GDMLs lack (written as it is: no run on the original) | `sources/<det>.cfg` |
 
@@ -20,8 +20,6 @@ SBND's and MicroBooNE's split the light at 6.19 eV (`--split-ev`, larsim's Photo
 
 Fixed inputs, not rebuilt (each file's sha256 in the manifest):
 
-- `gdml`: the public GDMLs SBND's and MicroBooNE's detector files are converted from and SBND's PDS mapping,
-  unmodified, from the sbndcode and ubcore commits its producer names (each URL and commit there).
 - `g4ref-events-tpc-933e631d` (two Geant4 events of SBND, a muon of 800 MeV and an electron of 30 MeV, the notebooks'
   examples).
 - The MC gate stores nothing: `python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or `--base REF`) and the working tree

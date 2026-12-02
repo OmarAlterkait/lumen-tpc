@@ -1,15 +1,11 @@
-"""docs/detectors.md's code runs as written (it converts MicroBooNE, its GDML read from LUMEN_DATA)."""
+"""docs/detectors.md's code runs as written (it converts MicroBooNE, whose GDML ships here: no reference data read)."""
 
-import os
 import re
 from pathlib import Path
-
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.skipif(not os.environ.get("LUMEN_DATA"), reason="needs LUMEN_DATA (the GDML, or where to fetch it)")
 def test_the_detectors_page_runs(tmp_path, monkeypatch):
     monkeypatch.setenv("LUMEN_EXAMPLES_OUT", str(tmp_path))
     ns: dict = {}
