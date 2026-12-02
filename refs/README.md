@@ -50,6 +50,9 @@ Then, with `refs/larsoft/`:
    --nph NPH --k K`. It writes the product's four files and compares
    them with g4ref's run of the same sources.
 
+A product made before 0.2.3 ran `sbnd.cfg`'s sources at 9.69 eV; 0.2.3 runs them at 9.686 eV (h c / 128 nm), so
+`sbnd-g4ref-original` has a new key and the product must be made again from a new LArSoft run.
+
 `python -m lumen.compare charge sbnd_larsoft --package lumen_tpc` then runs the cross-check. Its rows are reported,
 never gated (sbnd gates on g4ref on its export). LArSoft times a hit at the end of the photon's first step inside the
 OpDet volume, g4ref and lumen at its entry, so its times are not compared at that resolution.
@@ -65,8 +68,13 @@ Geant4 10.7 behaviours, both on by default:
 - the photon's speed after a boundary step (`--no-fix-velocity` turns it off): Geant4 10.7 keeps the speed c a photon
   takes on a zero-length step into a volume without RINDEX (and the old medium's speed after a reflection); g4ref sets
   the GROUPVEL of the medium the photon continues in, also after a reflection at which Geant4 relocated the photon
-  into an overlapping sibling that contains the point. It moves arrival times, not counts;
+  into an overlapping sibling that contains the point, or when a ground (glisur) dielectric_dielectric facet loop
+  that refracted, swapped the media and then reflected left it beyond the surface (from 0.2.3). It moves arrival
+  times, not counts;
 - a NoRINDEX kill on a step shorter than 1 um out of a volume without RINDEX into one with RINDEX (`--no-revive`):
   g4ref keeps the photon alive in the medium it re-enters (Geant4 10.7 leaves a photon reflected off a
   dielectric_metal surface inside the volume behind it, and its step back is StepTooSmall only within 1e-9 mm). It
   moves counts.
+
+Its other defaults (the Cherenkov photon count, the scintillation split, a hit's reflection count) and the flags that
+restore Geant4's own are listed in lumen's docs/howto/references.md.
