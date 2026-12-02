@@ -1,8 +1,7 @@
-"""DUNE and ICARUS: the shipped DUNE GDMLs are DUNE's (sha256), their value sets load with provenance, FD2 converts
-and loads; the ICARUS recipe refuses without its inputs, and the repository holds nothing of ICARUS but its inputs'
-provenance and sha256; the run settings (physical, a reference's) apply to a run only."""
+"""The shipped inputs are their sources' (sha256, rebuild); DUNE's value sets load with provenance, FD2 converts and
+loads; ICARUS's recipe refuses other inputs, which come from pinned public sources; the run settings (physical, a
+reference's) apply to a run only."""
 
-import ast
 import json
 import lzma
 import re
@@ -23,17 +22,28 @@ DUNE = ("dune_fd1", "dune_fd1_1x2x6", "dune_fd2", "dune_ndlar")
 DUNE_SETS = ("dune_fd1_xarapuca", "dune_fd2_xarapuca", "dune_ndlar_arclight")
 
 
-@pytest.mark.parametrize("name", DUNE)
-def test_dune_gdml_is_dunes(name):
-    gdml = DETECTORS[name].gdml
-    src = inputs.shipped()[gdml.name[: -len(".xz")]]
-    with lzma.open(gdml) as f:
-        data = f.read()
-    assert len(data) == src["bytes"]
+@pytest.mark.parametrize("name", sorted(inputs.shipped()))
+def test_every_shipped_input_is_its_source_s_with_a_rebuild(name):
+    """Each input in gdml/ (DUNE's, SBND's, MicroBooNE's, ICARUS's) is the published file (a GDML xz-compressed) at
+    its sha256 and size, with its source and the command that writes it again."""
     import hashlib
 
-    assert hashlib.sha256(data).hexdigest() == src["sha256"]
-    assert src["url"].startswith("https://raw.githubusercontent.com/DUNE/") and src["commit"] in src["url"]
+    src = inputs.shipped()[name]
+    path = inputs.GDML_DIR / (name + ".xz" if name.endswith(".gdml") else name)
+    data = lzma.decompress(path.read_bytes()) if path.suffix == ".xz" else path.read_bytes()
+    assert len(data) == src["bytes"] and hashlib.sha256(data).hexdigest() == src["sha256"]
+    assert src["rebuild"] and src["why"]
+    if "commit" in src:  # a file as published: its repository, commit and path
+        assert src["url"] == f"https://raw.githubusercontent.com/{src['repo'].removeprefix('https://github.com/')}/" \
+                             f"{src['commit']}/{src['path']}"  # fmt: skip
+    else:  # lumen's transcription (ICARUS's optics and PMTs): tools/icarus_inputs.py from pinned public sources
+        assert "tools/icarus_inputs.py" in src["rebuild"]
+
+
+def test_every_detector_reads_only_shipped_inputs():
+    for name, entry in DETECTORS.items():
+        for p in (entry.gdml, *entry.inputs.values()):
+            assert p.parent == inputs.GDML_DIR and p.exists(), (name, p)
 
 
 @pytest.mark.parametrize("name", DUNE_SETS)
@@ -109,62 +119,29 @@ def test_dune_fd2_converts_and_loads(tmp_path):
 
 
 # ------------------------------------------------------------------------------------------------------------ ICARUS
-def test_icarus_refuses_without_its_inputs(tmp_path):
-    with pytest.raises(inputs.InputError) as e:
-        lumen.convert("lumen_tpc:icarus", out=tmp_path / "icarus.lumen", data=tmp_path)
-    msg = str(e.value)
+def test_icarus_inputs_are_the_ones_its_recipe_expects():
+    """The shipped ICARUS inputs are the files icarus.INPUTS names (sha256), which the recipe checks again."""
+    shipped = inputs.shipped()
     for name, i in icarus.INPUTS.items():
-        assert f"{name}: {tmp_path / i['file']} is missing" in msg and i["sha256"] in msg
-    assert not (tmp_path / "icarus.lumen").exists()
+        assert shipped[i["file"]]["sha256"] == i["sha256"], name
 
 
-def test_icarus_refuses_another_file(tmp_path):
+def test_icarus_recipe_refuses_another_file(tmp_path):
     for i in icarus.INPUTS.values():
         (tmp_path / i["file"]).write_text("not ICARUS's\n")
     with pytest.raises(inputs.InputError, match=r"gdml: .* has sha256 [0-9a-f]{64}, not the expected"):
-        lumen.convert("lumen_tpc:icarus", out=tmp_path / "icarus.lumen", data=tmp_path)
+        icarus.recipe(tmp_path / icarus.INPUTS["gdml"]["file"], {})
 
 
-def _files():
-    skip = {".git", "__pycache__", ".venv", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
-    return [p for p in ROOT.rglob("*") if p.is_file() and not skip & set(p.relative_to(ROOT).parts)]
-
-
-def test_nothing_of_icarus_but_provenance_and_sha256():
-    """ICARUS's inputs are never in the repository: only icarus.py names its inputs (file, sha256, provenance), and
-    tools/icarus_inputs.py writes them from public sources at pinned commits (every source a public GitHub repository
-    at a full commit hash, nothing read from anywhere else); the reference manifest names its checks and its source
-    points (positions in the public GDML's frame); elsewhere ICARUS is named, never described (no data file, no number
-    of it)."""
-    allowed = {"src/lumen_tpc/icarus.py", "src/lumen_tpc/__init__.py", "src/lumen_tpc/runs.py",
-               "tests/test_dune_icarus.py", "README.md", "pyproject.toml", "docs/icarus.md",
-               "docs/detectors.md", "tools/icarus_inputs.py", "src/lumen_tpc/references.json",
-               "src/lumen_tpc/sources/icarus.cfg", "docs/validation-report.md", "refs/README.md"}  # fmt: skip
+def test_icarus_inputs_come_from_pinned_public_sources():
+    """tools/icarus_inputs.py writes ICARUS's inputs from public GitHub repositories at full commit hashes, nothing
+    read from anywhere else; the run module names ICARUS only to say which input holds its runs."""
     tool = (ROOT / "tools" / "icarus_inputs.py").read_text()
     repos = re.findall(r'^\w+ = \("([\w-]+/[\w-]+)", (?:"[\w.]+"|None), "([0-9a-f]+)"\)$', tool, re.M)
     assert {r for r, _ in repos} == {"SBNSoftware/icarusalg", "SBNSoftware/icaruscode", "LArSoft/larsim"}
     assert all(len(c) == 40 for _, c in repos)
     urls = re.findall(r'https?://[^\s"\'{}]+', tool)
     assert all(u.startswith(("https://raw.githubusercontent.com/", "https://github.com/")) for u in urls), urls
-    seen = set()
-    for p in _files():
-        rel = p.relative_to(ROOT).as_posix()
-        assert "icarus" not in p.name.lower() or rel in allowed, rel
-        try:
-            text = p.read_text()
-        except UnicodeDecodeError:
-            continue
-        if re.search("icarus", text, re.I):
-            seen.add(rel)
-    assert seen <= allowed, sorted(seen - allowed)
-    # the recipe holds no number: its only literals are names, file names, sha256 and provenance text
-    tree = ast.parse((PKG / "icarus.py").read_text())
-    numbers = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, (int, float))
-               and not isinstance(n.value, bool)]  # fmt: skip
-    assert numbers == []
-    shas = [i["sha256"] for i in icarus.INPUTS.values()]
-    assert all(re.fullmatch("[0-9a-f]{64}", s) for s in shas)
-    # the run module names ICARUS only to say which input holds its runs
     lines = [ln for ln in (PKG / "runs.py").read_text().splitlines() if "icarus" in ln.lower()]
     assert len(lines) == 1 and lines[0].startswith('RUNS_INPUT = {"icarus": "optics"}')
 

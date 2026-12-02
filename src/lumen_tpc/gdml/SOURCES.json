@@ -1,33 +1,105 @@
 {
- "note": "DUNE's public GDML, as published, stored xz-compressed (<name>.gdml.xz); sha256 and bytes are of the decompressed file, checked when it is converted (lumen_tpc.inputs)",
+ "note": "The public inputs this package converts, shipped here: each GDML as published, stored xz-compressed (<name>.gdml.xz), any other input as it is. sha256 and bytes are of the file as published (a GDML decompressed), checked when it is converted (lumen.inputs). Each entry: repo, commit and path of its source; rebuild, the command that writes the shipped file again; why, which public file this is and why lumen-tpc uses it (when it is not the experiment's default).",
  "files": {
   "dune10kt_v6_refactored_nowires.gdml": {
    "url": "https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dune10kt_v6_refactored_nowires.gdml",
    "repo": "https://github.com/DUNE/dunecore",
    "commit": "1861034bf807a2f556a476615c0a0f212dc43a0e",
    "bytes": 3493648,
-   "sha256": "a6705f74cd70ba32f358a3ef582ec78131f8682566b1a0ca3d03c17bb05cfc0f"
+   "sha256": "a6705f74cd70ba32f358a3ef582ec78131f8682566b1a0ca3d03c17bb05cfc0f",
+   "path": "dunecore/Geometry/gdml/dune10kt_v6_refactored_nowires.gdml",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dune10kt_v6_refactored_nowires.gdml | xz -9e > dune10kt_v6_refactored_nowires.gdml.xz",
+   "why": "Not DUNE's default for dune10kt_v6: dunecore's geometry_dune.fcl loads dune10kt_v6_refactored.gdml (6.9 MB), the same geometry with the wire planes. This file, beside it in dunecore, has no wires; no file holds an optical property, and the wires' shadowing of the light is not modelled here (unmeasured)."
   },
   "dune10kt_v6_refactored_1x2x6.gdml": {
    "url": "https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dune10kt_v6_refactored_1x2x6.gdml",
    "repo": "https://github.com/DUNE/dunecore",
    "commit": "1861034bf807a2f556a476615c0a0f212dc43a0e",
    "bytes": 3725542,
-   "sha256": "c34f78bfdee716adf1177c0f4893de89c5bfb42b2b80f479744f5d9820e8059a"
+   "sha256": "c34f78bfdee716adf1177c0f4893de89c5bfb42b2b80f479744f5d9820e8059a",
+   "path": "dunecore/Geometry/gdml/dune10kt_v6_refactored_1x2x6.gdml",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dune10kt_v6_refactored_1x2x6.gdml | xz -9e > dune10kt_v6_refactored_1x2x6.gdml.xz",
+   "why": "DUNE's 1x2x6 workspace geometry: geometry_dune.fcl loads it as dune10kt_1x2x6_v6_refactored_geo."
   },
   "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml": {
    "url": "https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dunevd10kt_3view_30deg_v6_refactored_nowires.gdml",
    "repo": "https://github.com/DUNE/dunecore",
    "commit": "1861034bf807a2f556a476615c0a0f212dc43a0e",
    "bytes": 394864,
-   "sha256": "27e1a7fcd741c2f5f98d471d2c17a7b4e2aba34a93c9ddc64d8bdf6b6a634140"
+   "sha256": "27e1a7fcd741c2f5f98d471d2c17a7b4e2aba34a93c9ddc64d8bdf6b6a634140",
+   "path": "dunecore/Geometry/gdml/dunevd10kt_3view_30deg_v6_refactored_nowires.gdml",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/DUNE/dunecore/1861034bf807a2f556a476615c0a0f212dc43a0e/dunecore/Geometry/gdml/dunevd10kt_3view_30deg_v6_refactored_nowires.gdml | xz -9e > dunevd10kt_3view_30deg_v6_refactored_nowires.gdml.xz",
+   "why": "Not DUNE's default for dunevd10kt_v6: geometry_dune.fcl loads dunevd10kt_3view_30deg_v6_refactored.gdml (0.7 MB), the same geometry with the readout strips. This file, beside it in dunecore, has none; their shadowing of the light is not modelled here (unmeasured)."
   },
   "nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml": {
    "url": "https://raw.githubusercontent.com/DUNE/2x2_sim/7c621864155483fa30d741a69481fafd8fbcb5a8/geometry/nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml",
    "repo": "https://github.com/DUNE/2x2_sim",
    "commit": "7c621864155483fa30d741a69481fafd8fbcb5a8",
    "bytes": 66991312,
-   "sha256": "566f1318d4a48f67e786b880db0c0eca49d7794ace9f87cf3603f77b3751a612"
+   "sha256": "566f1318d4a48f67e786b880db0c0eca49d7794ace9f87cf3603f77b3751a612",
+   "path": "geometry/nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/DUNE/2x2_sim/7c621864155483fa30d741a69481fafd8fbcb5a8/geometry/nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml | xz -9e > nd_hall_with_lar_tms_sand_TDR_Production_geometry_v_1.0.3.gdml.xz",
+   "why": "The ND hall with ND-LAr, TMS and SAND, TDR production geometry v1.0.3, as committed in DUNE's 2x2_sim (byte-identical in DUNE/ND_Production geometry/). No README in either repository points to it."
+  },
+  "sbnd_v02_00_full_simulation.gdml": {
+   "url": "https://raw.githubusercontent.com/SBNSoftware/sbndcode/22e38df93d45ba61c69d1b069dc129568227734c/sbndcode/Geometry/gdml/sbnd_v02_00_full_simulation.gdml",
+   "repo": "https://github.com/SBNSoftware/sbndcode",
+   "commit": "22e38df93d45ba61c69d1b069dc129568227734c",
+   "path": "sbndcode/Geometry/gdml/sbnd_v02_00_full_simulation.gdml",
+   "note": "the commit that added it; the same bytes at sbndcode v10_26_00 and on develop",
+   "bytes": 3484211,
+   "sha256": "c60ee8dc491b3c9bda78ee193cece862ce80602a06434c29ae4a1646c476bf34",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/SBNSoftware/sbndcode/22e38df93d45ba61c69d1b069dc129568227734c/sbndcode/Geometry/gdml/sbnd_v02_00_full_simulation.gdml | xz -9e > sbnd_v02_00_full_simulation.gdml.xz",
+   "why": "The GDML of SBND's full optical simulation: sbndcode v10_26_00's JobConfigurations/standard/g4/g4_full_simulation_sbnd.fcl:15 loads it (it holds every optical property that simulation reads). SBND's general geometry default is sbnd_v02_06.gdml."
+  },
+  "sbnd_pds_mapping.json": {
+   "url": "https://raw.githubusercontent.com/SBNSoftware/sbndcode/010083a937570e07abb3c6f6a04a4b36c6e4c7db/sbndcode/OpDetSim/sbnd_pds_mapping.json",
+   "repo": "https://github.com/SBNSoftware/sbndcode",
+   "commit": "010083a937570e07abb3c6f6a04a4b36c6e4c7db",
+   "path": "sbndcode/OpDetSim/sbnd_pds_mapping.json",
+   "note": "the commit that wrote these bytes",
+   "bytes": 54915,
+   "sha256": "e95c4ed3dd56e5b2f271a07e3f631bd51c27960ca04022788b51def881108d7a",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/SBNSoftware/sbndcode/010083a937570e07abb3c6f6a04a4b36c6e4c7db/sbndcode/OpDetSim/sbnd_pds_mapping.json > sbnd_pds_mapping.json",
+   "why": "SBND's photon-detector channel map, read by sbndcode's OpDetSim; the same bytes at v10_26_00 and on develop."
+  },
+  "microboone.gdml": {
+   "url": "https://raw.githubusercontent.com/uboone/ubcore/4039e3fd42f69b61d9fb7b73d0c5e5cb69925ac7/ubcore/Geometry/gdml/microboone.gdml",
+   "repo": "https://github.com/uboone/ubcore",
+   "commit": "4039e3fd42f69b61d9fb7b73d0c5e5cb69925ac7",
+   "path": "ubcore/Geometry/gdml/microboone.gdml",
+   "note": "generated by ubcore's Geometry/gdml/microboone/GenerateMicroBooNEGDML.sh and committed; the same bytes first in uboone/uboonecode 38a44ee2f6d7036f873f7ec8cc98e74ad79f0cf8 and at ubcore v11_00_00",
+   "bytes": 1341527,
+   "sha256": "f18c8e60aefb445b335598727ebd879b9c740cc608a3c85736eae3c4f849e970",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/uboone/ubcore/4039e3fd42f69b61d9fb7b73d0c5e5cb69925ac7/ubcore/Geometry/gdml/microboone.gdml | xz -9e > microboone.gdml.xz",
+   "why": "Not MicroBooNE's default: ubcore's Geometry/gdml/README describes it as the old MCC5 geometry, and geometry_microboone.fcl (v11_00_00 and develop) loads microboonev12.gdml. lumen-tpc's MicroBooNE recipe, sources and references were made on this file and have not been moved to v12."
+  },
+  "icarus_complete_20220518_overburden.gdml": {
+   "url": "https://raw.githubusercontent.com/SBNSoftware/icarusalg/692ba35c2cbaad8a7023fc6b58350a261b3a0808/icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml",
+   "repo": "https://github.com/SBNSoftware/icarusalg",
+   "commit": "692ba35c2cbaad8a7023fc6b58350a261b3a0808",
+   "path": "icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml",
+   "note": "icarusalg v10_31_00_02 (develop's head on 2026-12-02)",
+   "bytes": 4843871,
+   "sha256": "6618ab11ed161a6e1ee4434a276fba6a8a467a7a992974f960762821cbb0da9e",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/SBNSoftware/icarusalg/692ba35c2cbaad8a7023fc6b58350a261b3a0808/icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml | xz -9e > icarus_complete_20220518_overburden.gdml.xz",
+   "why": "Not ICARUS's geometry-service default: geometry_icarus.fcl loads icarus_refactored_nounderscore_20230918.gdml. This one (with the overburden) is the file ICARUS's detector-simulation fcls and SBNSoftware's icaruscode_wiki Detector_geometry page name; lumen-tpc's ICARUS recipe was made on it and has not been moved to the 2023 file."
+  },
+  "icarus_optics.json": {
+   "url": "lumen-tpc tools/icarus_inputs.py",
+   "source": "ICARUS's LAr scintillation record, reflective-surface tables and LArSoft run settings, transcribed (each value's file and line in it) from SBNSoftware/icarusalg@692ba35c2cbaad8a7023fc6b58350a261b3a0808:fcl/services/opticalproperties_icarus.fcl and fcl/services/detectorproperties_icarus.fcl, with LArSoft/larsim@0c42311b0925a0d1e1f4e734bcc53fe092d22689:larsim/LegacyLArG4/MaterialPropertyLoader.cxx's skins",
+   "bytes": 5388,
+   "sha256": "37b7a1ffc8657bafb2e3b9428ed67a482d96cda134282c76498efc4bdc4b8e58",
+   "rebuild": "python tools/icarus_inputs.py DIR (writes it, with the GDML, from the pinned public sources)",
+   "why": "lumen's transcription: ICARUS publishes these values in fcl and C++, not in a file lumen reads."
+  },
+  "icarus_pmt.json": {
+   "url": "lumen-tpc tools/icarus_inputs.py",
+   "source": "ICARUS's PMT value set (lumen-sensor-values/1), transcribed from SBNSoftware/icaruscode@d740fc7bf9e3508229c72b5f3c49ad5f1c89694e (v10_31_00_02):icaruscode/PMT/Algorithms/pmtsimulation_icarus.fcl and PMTsimulationAlg.cxx",
+   "bytes": 2151,
+   "sha256": "43108f2b6ee73481c2e9527117df05e6c7bab202845c5f3ecca99b3101ef86d1",
+   "rebuild": "python tools/icarus_inputs.py DIR (writes it, with the GDML, from the pinned public sources)",
+   "why": "lumen's transcription: ICARUS publishes these values in fcl and C++, not in a file lumen reads."
   }
  }
 }
