@@ -62,40 +62,10 @@ terms, so a Geant4 reference runs the geometry lumen simulates. The charge and g
 Geant4 on that export (the g4ref products whose producer has an `export`) and report Geant4 on the original GDML beside it; on
 MicroBooNE Geant4 on the export sees 0.784 of the light Geant4 on the original sees, on SBND 0.9994 ± 0.0007.
 
-## Validation summary (0.2.2)
+## Validation summary (0.2.3)
 
-From the records in [validation-report.md](validation-report.md) (`python -m lumen.compare charge|geometry|gradients`;
-charge at lumen 4ed3a98, the rest at 31c349d or later trees with the same simulation code; tallymap 0.9.0, jax 0.6.2,
-NVIDIA A100, 2026-11-29/30). Total charge, lumen over Geant4 10.7.4 (g4ref) on the overlap-free export, which gates
-(|z| ≤ 3), with Geant4 on the original GDML reported beside it where the export rewrote overlaps:
-
-| detector | lumen / Geant4 (export) | lumen / Geant4 (original) | Geant4 export / original |
-|---|---|---|---|
-| MicroBooNE | 0.9997 ± 0.0009 | 0.7840 ± 0.0007 | 0.7842 ± 0.0008 |
-| SBND | 1.0002 ± 0.0006 | 0.9996 ± 0.0006 | 0.9994 ± 0.0007 |
-| DUNE FD1 | 1.0005 ± 0.0009 | | (export written as it is) |
-| DUNE FD1 1x2x6 | 0.9998 ± 0.0009 | | (export written as it is) |
-| DUNE FD2 | 0.9994 ± 0.0009 | | (export written as it is) |
-| DUNE ND-LAr | 1.0002 ± 0.0009 | | (export written as it is) |
-
-DUNE's GDMLs hold no optics (LArSoft gives them at run time): the Geant4 references run on the exports, which carry the
-detector files' LArSoft optics. LArSoft's own full optical simulation of SBND at the same sources is an optional
-cross-check you run with your own LArSoft install (`refs/README.md`, "The LArSoft cross-check (optional)"); nothing of
-it ships.
-The arrival times gate per source and band, as the ratio: the mean time over every arrival and the times' distribution
-(Kolmogorov-Smirnov); every one passes, SBND's visible band (TPB's re-emitted light) included. The geometry check passes
-on every detector but ICARUS; the gradient check on SBND, MicroBooNE and the four DUNE configurations (7, 7, 7 and 3
-gated rows); the MC gate (the working tree against a lumen release, bit for bit on the same photons) covers every
-detector but ICARUS, whose inputs are given by path.
-
-Every gated charge row passes (172 of 172, per-sensor agreement and the arrival times included). MicroBooNE's 0.784
-is the overlap effect
-(above): its wire planes overlap `volTPCActive`, and Geant4 on the original GDML navigates them its own way, so the
-original-GDML rows are reported, never gated. Gradient gates (64 seeds of 32,768 photons; the production comparison
-on 64 seeds): MicroBooNE 6 of 6, SBND 14 of 14 gated parameter families pass; SBND reports 2 more. SBND's
-reverse-mode row (jax.grad of a fixed weighting of the arrivals against fixed-reference finite differences): largest
-ratio 0.043, 12 of 12 tested families agree; MicroBooNE has no reverse-mode row. The geometry check (points located as
-Geant4 locates them on the overlap-free export) passes on both.
+Every gated row of the 0.2.3 checks (charge, Geant4 events, geometry and gradients; lumen 0.2.3, lumen-sim 0.2.3)
+passes, 260 of 260: the numbers are in [validation-report.md](validation-report.md).
 
 ## Comparisons
 
