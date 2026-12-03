@@ -45,7 +45,7 @@ The package ships the three files in `lumen_tpc.GDML_DIR` (the GDML xz-compresse
 |---|---|---|
 | `gdml` | `INPUTS["gdml"]["file"]` | ICARUS's GDML, from SBNSoftware's icarusalg geometry, as published (not repaired) |
 | `optics` | `INPUTS["optics"]["file"]` | the transcription of ICARUS's optical fcl (the JSON form below) |
-| `pmt` | `INPUTS["pmt"]["file"]` | the PMT value set (`lumen-sensor-values/1`, lumen's [value sets](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/reference/value-sets.md)) |
+| `pmt` | `INPUTS["pmt"]["file"]` | the PMT value set (`lumen-sensor-values/1`, lumen's [value sets](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/reference/value-sets.md)) |
 
 `INPUTS[name]["source"]` says where each file comes from, and the recipe checks each one's sha256.
 
@@ -81,7 +81,7 @@ sensors, in the order every result uses, are `det.sensor_table()`.
 
 ### 3. Simulate light
 
-Any of lumen's [sources](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/sources.md) runs on ICARUS. Use
+Any of lumen's [sources](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/sources.md) runs on ICARUS. Use
 positions in m in the GDML's frame, inside the argon:
 
 ```python

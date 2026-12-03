@@ -8,20 +8,20 @@ Owns: LArSoft recipes, LArSoft public optics tables, sensor data and PDS mapping
 
 ```bash
 # without a GPU
-pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.2"
+pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.3"
 # with an NVIDIA GPU (CUDA 12 driver): lumen's cuda extra too, in the same call
-pip install "lumen[cuda] @ git+https://github.com/OmarAlterkait/lumen.git@v0.2.2" \
-    "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.2"
+pip install "lumen[cuda] @ git+https://github.com/OmarAlterkait/lumen.git@v0.2.3" \
+    "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.3"
 # the notebooks, the tests and refs/ are in the repository, not the package: clone the same release
-git clone --branch v0.2.2 https://github.com/OmarAlterkait/lumen-tpc.git
+git clone --branch v0.2.3 https://github.com/OmarAlterkait/lumen-tpc.git
 ```
 
-This installs lumen 0.2.2 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
-package). [Installing lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/install.md) covers the GPU
+This installs lumen 0.2.3 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
+package). [Installing lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/install.md) covers the GPU
 and the caches. The detectors' inputs ship in this package, each with its source, sha256 and the command that rebuilds
 it (`src/lumen_tpc/gdml/SOURCES.json`). The Geant4 references the checks compare against are built by you, from this
 package's recipes, in lumen's lumen-sim image (`python -m lumen.compare reference build NAME --package lumen_tpc`;
-lumen's [references how-to](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/references.md)), into
+lumen's [references how-to](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/references.md)), into
 `LUMEN_DATA`, or `data` under lumen's cache root (`LUMEN_CACHE`) when it is unset. Fetched on first use from this
 repository's release assets and checked by sha256: the notebooks' two Geant4 events (0.7 MB); `LUMEN_ASSETS` names a
 mirror of them (a base URL, `file://` too).
