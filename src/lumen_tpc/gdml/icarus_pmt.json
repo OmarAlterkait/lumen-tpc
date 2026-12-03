@@ -1,0 +1,45 @@
+{
+ "schema": "lumen-sensor-values/1",
+ "model": "lumen:sensor",
+ "name": "icarus_pmt",
+ "readout": "pe",
+ "provenance": {
+  "source": "SBNSoftware/icaruscode v10_31_00_02 (commit d740fc7bf9e3508229c72b5f3c49ad5f1c89694e) (https://github.com/SBNSoftware/icaruscode/tree/d740fc7bf9e3508229c72b5f3c49ad5f1c89694e): icaruscode/PMT/Algorithms/pmtsimulation_icarus.fcl, icaruscode/PMT/Algorithms/PMTsimulationAlg.cxx; SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c2cbaad8a7023fc6b58350a261b3a0808) (https://github.com/SBNSoftware/icarusalg/tree/692ba35c2cbaad8a7023fc6b58350a261b3a0808): fcl/services/opticalproperties_icarus.fcl",
+  "status": "transcribed",
+  "fields": {
+   "qe": "icaruscode/PMT/Algorithms/pmtsimulation_icarus.fcl:392, 588: QE = icarus_opticalproperties.ScintPreScale (fcl/services/opticalproperties_icarus.fcl:76), one value on every PMT; per real photon: PMTsimulationAlg divides it by ScintPreScale before applying it to the tracked photons (icaruscode/PMT/Algorithms/PMTsimulationAlg.cxx:95)"
+  },
+  "choices": {
+   "efficiency": "1: no per-sensor scale beyond the detection efficiency in qe",
+   "t_offset_ns": "0: readout pe has no time",
+   "gain": "1: readout pe counts photoelectrons",
+   "dark_rate_hz": "0: readout pe counts photoelectrons from light only",
+   "frontend/sampling_ns": "1: unused by readout pe",
+   "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit)",
+   "frontend/charge_step_pe": "0.25: the charge histogram's step, a quarter of a photoelectron",
+   "frontend/charge_max_pe": "4: the charge histogram's top",
+   "readout tunes": "not applied: the run-2 DistanceSurvival and TailSuppression of icaruscode/PMT/Algorithms/pmtsimulation_icarus.fcl (data tunes of the readout, by emission distance and pulse tail), not the PMT's"
+  }
+ },
+ "qe": {
+  "band_edges_nm": [],
+  "values": [
+   0.073
+  ]
+ },
+ "ce": null,
+ "efficiency": 1.0,
+ "t_offset_ns": 0.0,
+ "tts": null,
+ "charge": null,
+ "gain": 1.0,
+ "threshold": null,
+ "dark_rate_hz": 0.0,
+ "frontend": {
+  "sampling_ns": 1.0,
+  "unit": "pe",
+  "window_ns": 0.0,
+  "charge_step_pe": 0.25,
+  "charge_max_pe": 4.0
+ }
+}

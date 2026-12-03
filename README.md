@@ -1,32 +1,39 @@
 # lumen-tpc
 
-lumen for liquid-argon TPC detectors (LArSoft: SBND, MicroBooNE, ICARUS).
+lumen for liquid-argon TPC detectors (LArSoft: SBND, MicroBooNE, ICARUS; DUNE: FD1, FD2, ND-LAr).
 
 Owns: LArSoft recipes, LArSoft public optics tables, sensor data and PDS mappings with provenance, reference numbers and the comparisons with LArSoft and Geant4, built on lumen.compare.
 
 ## Install
 
 ```bash
-pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.2"
+# without a GPU
+pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.3"
+# with an NVIDIA GPU (CUDA 12 driver): lumen's cuda extra too, in the same call
+pip install "lumen[cuda] @ git+https://github.com/OmarAlterkait/lumen.git@v0.2.3" \
+    "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.3"
+# the notebooks, the tests and refs/ are in the repository, not the package: clone the same release
+git clone --branch v0.2.3 https://github.com/OmarAlterkait/lumen-tpc.git
 ```
 
-This installs lumen 0.2.2 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
-package). For a GPU, install lumen's `cuda` extra too and follow [Installing
-lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/install.md) (the CUDA 12 driver, the caches).
-The Geant4 and WCSim references the checks compare against are built by you, from this package's recipes, in
-lumen's lumen-sim image (`python -m lumen.compare reference build NAME --package lumen_tpc`; lumen's
-[references how-to](https://github.com/OmarAlterkait/lumen/blob/v0.2.2/docs/howto/references.md)), into `LUMEN_DATA`,
-or `data` under lumen's cache root (`LUMEN_CACHE`) when it is unset. The few fixed inputs (the GDMLs this package
-does not ship, the references no recipe can rebuild: `refs/README.md`) are fetched on first use from this
-repository's release assets and checked by sha256; `LUMEN_ASSETS` names a mirror of them (a base URL, `file://` too).
+This installs lumen 0.2.3 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
+package). [Installing lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/install.md) covers the GPU
+and the caches. The detectors' inputs ship in this package, each with its source, sha256 and the command that rebuilds
+it (`src/lumen_tpc/gdml/SOURCES.json`). The Geant4 references the checks compare against are built by you, from this
+package's recipes, in lumen's lumen-sim image (`python -m lumen.compare reference build NAME --package lumen_tpc`;
+lumen's [references how-to](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/references.md)), into
+`LUMEN_DATA`, or `data` under lumen's cache root (`LUMEN_CACHE`) when it is unset. Fetched on first use from this
+repository's release assets and checked by sha256: the notebooks' two Geant4 events (0.7 MB); `LUMEN_ASSETS` names a
+mirror of them (a base URL, `file://` too).
 
 ## Start here
 
-Five notebooks in `notebooks/`, with SBND as the running example. They need a GPU (5 to 12 minutes each on an
-RTX 2080 Ti) and the `notebooks` extra (above). They fetch the reference data they read on first use: SBND's GDML
-and channel map (0.3 MB download) and two Geant4 events (1 MB); notebook 02 also SBND's Geant4 references (46 MB).
-All of this repository's reference products together are 65 MB. `LUMEN_NOTEBOOKS` names where the notebooks put the
-converted detector (default `./lumen-notebooks`).
+Five notebooks in `notebooks/` of the clone, with SBND as the running example. They need a GPU and the `notebooks`
+extra (above). On an A100-40GB with empty caches the five take about 32 minutes, most of it 03 (7
+minutes) and 04 (22 minutes). Section 2 of notebook 02 compares against SBND's two Geant4 references (the overlap-free
+export and SBND's own GDML), which you build in the lumen-sim image, on CPUs; until they are built its cell prints the
+command (`sbnd-g4ref-export sbnd-g4ref-original --chunks 0-59`, a tenth of each: 3.5 minutes on 28 cores, then notebook 02 takes 2 minutes). `LUMEN_NOTEBOOKS` names where the notebooks put the converted detector (default
+`./lumen-notebooks`).
 
 | Notebook | What it shows |
 |---|---|
@@ -40,12 +47,13 @@ converted detector (default `./lumen-notebooks`).
 
 | Path | What |
 |---|---|
-| `src/lumen_tpc/larsoft.py` | the recipes (SBND, MicroBooNE); `lumen_tpc.DETECTORS` names each one's GDML and inputs, `lumen.convert("lumen_tpc:NAME", out=..., data=...)` converts it |
-| `src/lumen_tpc/dune.py`, `gdml/`, `icarus.py`, `runs.py` | DUNE's recipes and its public GDML (`docs/dune.md`); ICARUS's recipe, its inputs given by path (`docs/icarus.md`), both checked by sha256 at conversion (`lumen_tpc.prepare`); the run modes (physical, a reference's) |
+| `src/lumen_tpc/larsoft.py` | the recipes (SBND, MicroBooNE); `lumen_tpc.DETECTORS` names each one's GDML and inputs, `lumen.convert("lumen_tpc:NAME", out=...)` converts it |
+| `src/lumen_tpc/dune.py`, `icarus.py`, `runs.py` | DUNE's recipes (`docs/dune.md`); ICARUS's recipe, made from its inputs (`docs/icarus.md`); the run modes (physical, a reference's) |
+| `src/lumen_tpc/gdml/` | every detector's inputs as published (SBND's, MicroBooNE's, ICARUS's and DUNE's GDML, xz; SBND's channel map; ICARUS's transcribed optics and PMTs), each with its source, sha256, rebuild command and why this file (`SOURCES.json`), checked at conversion (`lumen_tpc.prepare`) |
 | `src/lumen_tpc/larsoft_optics.py`, `data/` | LArSoft's public LAr and reflector tables (written by `tools/transcribe.py`) |
-| `src/lumen_tpc/sensor_values/` | the PMT and X-ARAPUCA value sets, `lumen_tpc:<set>` (written by `tools/transcribe.py`) |
+| `src/lumen_tpc/sensor_values/` | the PMT, X-ARAPUCA and ArCLight value sets, `lumen_tpc:<set>` (written by `tools/transcribe.py`; DUNE's by `tools/dune_values.py`) |
 | `src/lumen_tpc/references.json` | the reference manifest of the comparisons (`python -m lumen.compare charge|geometry|gradients NAME --package lumen_tpc`) |
-| `docs/detectors.md`, `docs/validation-report.md` | the detectors; the comparisons' report |
+| `docs/detectors.md`, `docs/dune.md`, `docs/icarus.md`, `docs/validation-report.md` | the detectors; DUNE; ICARUS; the comparisons' report |
 | `refs/` | how every reference is made (`README.md`: the recipes, built with `python -m lumen.compare reference build` in lumen-sim) and the LArSoft cross-check's tools (`larsoft/`) |
 | `notebooks/` | the user notebooks (Start here, above) |
 | `tests/` | the recipes', value sets' and references' tests (`pytest`) |

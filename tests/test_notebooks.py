@@ -42,6 +42,27 @@ def test_notebooks_are_committed_without_outputs():
     testing.check_notebooks_clean(NOTEBOOKS)
 
 
+def test_a_calibration_is_saved_outside_the_detector_file_and_a_rerun_replaces_it():
+    """lumen saves a calibration never inside a detector file (Detector.save_calibration): notebook 01 replaces that
+    file (overwrite), which deleted the calibration notebook 04 had saved in it, and a rerun of 04 refused its own
+    name (FileExistsError). Every save_calibration in the notebooks writes to a directory outside the detector file
+    and first removes that notebook's previous calibration of the name."""
+    import json
+    import re
+
+    saves = 0
+    for path in NOTEBOOKS:
+        for cell in json.loads(path.read_text())["cells"]:
+            code = "".join(cell["source"])
+            for name, where in re.findall(r'save_calibration\([^,]+, "(\w+)", directory=([\w.]+)', code):
+                saves += 1
+                assert where != "path" and not where.startswith("path /"), (path.name, where)
+                assert f'shutil.rmtree({where} / "{name}"' in code, (path.name, name)
+                assert f'({where} / "{name}.params.json").unlink(missing_ok=True)' in code, (path.name, name)
+            assert "save_calibration(" not in code or saves, path.name  # every call is one the pattern reads
+    assert saves
+
+
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.stem)
 @needs_gpu
 def test_notebook_runs(path, work, monkeypatch):

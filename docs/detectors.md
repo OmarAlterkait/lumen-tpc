@@ -8,11 +8,9 @@ import os
 from pathlib import Path
 
 import lumen
-from lumen.compare import references
 
-data = references.store()             # the reference data directory: LUMEN_DATA, else lumen's cache (below)
 out = Path(os.environ.get("LUMEN_EXAMPLES_OUT", "lumen-examples"))
-path = lumen.convert("lumen_tpc:microboone", out=out / "microboone.lumen", data=data, overwrite=True)   # once
+path = lumen.convert("lumen_tpc:microboone", out=out / "microboone.lumen", overwrite=True)   # once
 det = lumen.load(path)
 print(det)
 print(len(det.params()), "parameters;", len(det.sensor_table().name), "sensors")
@@ -40,11 +38,12 @@ standard_properties): 40000 photons/MeV, the muon's fast share 0.23 (ScintByPart
 
 ## Where the GDML comes from
 
-The GDML files are not in the repository: `lumen_tpc.DETECTORS` names each one's path in the reference data
-directory (`references.store()`: `LUMEN_DATA`, else `data` under lumen's cache root):
-`gdml/sbnd_v02_00_full_simulation.gdml` with SBND's channel map `gdml/sbnd_pds_mapping.json` (sbndcode), and
-`gdml/microboone.gdml` (LArSoft). Both are converted as published. A conversion that finds them missing fetches the
-product `gdml` (this repository's release asset) and checks its sha256.
+Every detector's inputs ship in the package (`src/lumen_tpc/gdml/`, the GDML xz-compressed), so a conversion reads
+nothing else: SBND's `sbnd_v02_00_full_simulation.gdml` with its channel map `sbnd_pds_mapping.json` (sbndcode), and
+MicroBooNE's `microboone.gdml` (ubcore), both as published. `gdml/SOURCES.json` gives each file's source repository,
+commit and path, its sha256 (checked when it is converted), its rebuild, and why this file: MicroBooNE's is not its default: the
+older MCC5 geometry, on which the recipe, sources and references were made, where MicroBooNE's own configuration loads
+`microboonev12.gdml` (ICARUS, DUNE and ND-LAr: their pages).
 
 What each recipe decides, and why, is in the module docstring of `lumen_tpc.larsoft`. The value sets are written by
 `tools/transcribe.py` from sbndcode v10_26_00, sbnd_data v01_42_00, larsim v10_22_01 (the PhotonHitConverter energy
