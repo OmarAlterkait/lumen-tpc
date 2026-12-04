@@ -81,7 +81,8 @@ With the `test` extra, `pytest tests/test_notebooks.py` runs them all end to end
 
 What runs where: `pytest` here needs no GPU except the notebooks. The MC gate (`python -m lumen.compare gate --package
 lumen_tpc [NAME ...] [--base REF]`: lumen's latest release tag, or REF, installed with its own pinned dependencies in an
-isolated environment, and the working tree, each converting the detectors with the recipes and running the same photons
-and seeds on the same GPU, compared bit for bit; a change meant to alter outputs fails it by design and is validated by
-the charge and gradient checks), the gradient gates on 64 seeds and the comparisons with LArSoft and Geant4 need a GPU;
-they run on a GPU host before a release, not on GitHub.
+isolated environment, and the working tree of the lumen git clone it runs from (`pip install -e`, or `PYTHONPATH` at its
+`src`), each converting the detectors with the recipes and running the same photons and seeds on the same GPU, compared
+bit for bit; a change meant to alter outputs fails it by design and is validated by the charge and gradient checks), the
+gradient gates on 64 seeds and the comparisons with LArSoft and Geant4 need a GPU; they run on a GPU host before a
+release, not on GitHub.
