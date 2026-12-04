@@ -100,11 +100,15 @@ a name says less than the value:
   `surfaces/Surface_vm2000/REFLECTIVITY` is the steel table. With sbndcode's 0.93 in its place, a 128 nm flash 1 m
   from a wire plane gives 27 % more photoelectrons on the visible X-ARAPUCAs and the uncoated PMTs (4 seeds of 2^20
   photons).
-- **Every particle scintillates as a muon.** With ScintByParticleType true, LArSoft's yield and fast share are per
-  particle (lardataalg's larproperties.fcl: muon 24000 /MeV and 0.23, electron 20000 and 0.27, proton 19200 and
-  0.29, alpha 16800 and 0.56). A material holds one yield, so the detector file takes the muon's for every step: an
-  electron's scintillation is 24000 / 20000 = 1.2 times LArSoft's, a proton's 1.25, an alpha's 1.43, each with the
-  muon's fast share. MicroBooNE and ICARUS take the muon's the same way.
+- **One yield and one fast share for every particle.** A material holds one of each: 24000 photons/MeV and the muon's
+  fast share, 0.23. SBND's and ICARUS's LArSoft make their light with ISCalcCorrelated (`ionandscint_sbnd.fcl:9`,
+  `ionandscint_icarus.fcl:9`), which never reads LArSoft's per-particle ScintYield table (larsim 72d698f8
+  `ISCalcCorrelated.cxx:152-160`): a step's photons come from its energy less the electrons that escape
+  recombination at its field and dE/dx, and ScintByParticleType only picks the fast share per particle
+  (`ISCalc.cxx:41-63`). On SBND's own event files (the notebooks' mu800 and e30) at 0.5 kV/cm that model gives
+  muons 23,378 photons/MeV and electrons 23,482 to 24,026, so the single 24000 is within 3 % of it. What differs per
+  particle is not modelled here: the fast share (electron 0.27, proton 0.29, alpha 0.56, where every step here takes
+  0.23), and the quenching of protons and alphas and their dE/dx-dependent recombination.
 - **The X-ARAPUCA efficiencies are sbndcode's digitiser's**, which carry the factors its comments give
   (`digi_arapuca_sbnd.fcl:25-27`): 0.8 for the APA mesh ("not simulated in G4"), and on visible light 0.79 for the
   "CPA TPB area". The GDML already places the cathode's TPB as 16 foils on each cathode face, 84 % of its area, so

@@ -31,8 +31,9 @@ optical simulation gives Geant4. The recipe's decisions, each checked against th
   full optical simulation reads the GDML's instead: larg4 builds its materials from the GDML (larsim v10_22_01 has no
   MaterialPropertyLoader, the legacy LArG4's), with ScintillationByParticleType and Cherenkov light off
   (larg4_services_sbnd.fcl, which g4_full_simulation_sbnd.fcl does not override for either): the g4ref run's
-  scintillation (``lumen_tpc.runs``). Every particle scintillates with the muon's yield and fast share (a material
-  holds one): an electron's light is 24000 / 20000 = 1.2 times LArSoft's (docs/detectors.md).
+  scintillation (``lumen_tpc.runs``). Every particle scintillates with one yield and the muon's fast share (a
+  material holds one): SBND's LArSoft (ISCalcCorrelated) gives muons and electrons within 3 % of that yield, but
+  each particle its own fast share and protons and alphas less light (docs/detectors.md).
 
 MicroBooNE (microboone.gdml, which holds no optical property): only LAr carries optical properties in LArSoft's
 MicroBooNE simulation (LArSoft's tables, ``lumen_tpc.larsoft_optics``, and its scintillation as MicroBooNE's Geant4

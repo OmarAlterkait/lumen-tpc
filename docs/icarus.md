@@ -41,7 +41,7 @@ ICARUS's public sources give less than SBND's, and the detector file says only w
   skin only to the materials it names (steel and aluminium). The aluminium skin has no effect: its derivative is
   exactly 0 at every PMT (section 5).
 - **Absorption** is LArSoft's table, 8000 cm up to 8 eV and 2000 cm from 9 eV (SBND's GDML gives 2000 cm at every
-  energy). Every particle scintillates with LArSoft's muon yield and fast share, as on SBND
+  energy). Every particle scintillates with one yield and the muon's fast share, as on SBND
   ([detectors.md](detectors.md)).
 
 ## The two run modes
