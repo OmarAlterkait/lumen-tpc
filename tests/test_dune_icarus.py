@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 import lumen
-from lumen import sensors
-from lumen_tpc import DETECTORS, icarus, inputs, runs
+from lumen import inputs, sensors, testing
+from lumen_tpc import DETECTORS, GDML_DIR, icarus, runs
 from lumen_tpc.larsoft_scintillation import lar_scintillation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,14 +21,14 @@ DUNE = ("dune_fd1", "dune_fd1_1x2x6", "dune_fd2", "dune_ndlar")
 DUNE_SETS = ("dune_fd1_xarapuca", "dune_fd2_xarapuca", "dune_ndlar_arclight")
 
 
-@pytest.mark.parametrize("name", sorted(inputs.shipped()))
+@pytest.mark.parametrize("name", sorted(inputs.shipped(GDML_DIR)))
 def test_every_shipped_input_is_its_source_s_with_a_rebuild(name):
     """Each input in gdml/ (DUNE's, SBND's, MicroBooNE's, ICARUS's) is the published file (a GDML xz-compressed) at
     its sha256 and size, with its source and the command that writes it again."""
     import hashlib
 
-    src = inputs.shipped()[name]
-    path = inputs.GDML_DIR / (name + ".xz" if name.endswith(".gdml") else name)
+    src = inputs.shipped(GDML_DIR)[name]
+    path = GDML_DIR / (name + ".xz" if name.endswith(".gdml") else name)
     data = lzma.decompress(path.read_bytes()) if path.suffix == ".xz" else path.read_bytes()
     assert len(data) == src["bytes"] and hashlib.sha256(data).hexdigest() == src["sha256"]
     assert src["rebuild"] and src["why"]
@@ -42,15 +42,15 @@ def test_every_shipped_input_is_its_source_s_with_a_rebuild(name):
 def test_every_detector_reads_only_shipped_inputs():
     for name, entry in DETECTORS.items():
         for p in (entry.gdml, *entry.inputs.values()):
-            assert p.parent == inputs.GDML_DIR and p.exists(), (name, p)
+            assert p.parent == GDML_DIR and p.exists(), (name, p)
 
 
 @pytest.mark.parametrize("name", DUNE_SETS)
-def test_dune_value_sets_load_with_provenance(name):
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        d = sensors.read_values(f"lumen_tpc:{name}")
-        sensors.model_from_dict(d)
+def test_dune_value_sets_load_each_number_sourced(name):
+    """Each DUNE set loads with its provenance, and each of its numbers is transcribed or a stated choice
+    (lumen.testing.check_value_set)."""
+    testing.check_value_set(f"lumen_tpc:{name}")
+    d = sensors.read_values(f"lumen_tpc:{name}")
     p = d["provenance"]
     assert p["source"] and "not published" in p["warning"]
     if "xarapuca" in name:  # DUNE's simulation's efficiency, flat, transcribed from duneopdet with its lines
@@ -120,7 +120,7 @@ def test_dune_fd2_converts_and_loads(tmp_path):
 # ------------------------------------------------------------------------------------------------------------ ICARUS
 def test_icarus_inputs_are_the_ones_its_recipe_expects():
     """The shipped ICARUS inputs are the files icarus.INPUTS names (sha256), which the recipe checks again."""
-    shipped = inputs.shipped()
+    shipped = inputs.shipped(GDML_DIR)
     for name, i in icarus.INPUTS.items():
         assert shipped[i["file"]]["sha256"] == i["sha256"], name
 
@@ -129,7 +129,7 @@ def test_icarus_recipe_refuses_another_file(tmp_path):
     for i in icarus.INPUTS.values():
         (tmp_path / i["file"]).write_text("not ICARUS's\n")
     with pytest.raises(inputs.InputError, match=r"gdml: .* has sha256 [0-9a-f]{64}, not the expected"):
-        icarus.recipe(tmp_path / icarus.INPUTS["gdml"]["file"], {})
+        icarus.ICARUS(tmp_path / icarus.INPUTS["gdml"]["file"], {})
 
 
 def test_icarus_inputs_come_from_pinned_public_sources():
