@@ -163,6 +163,21 @@ def test_sbnd_pmt_qe_is_sbndcode_s_two_numbers():
     assert all(float(m.values["charge/crosstalk"]) == 0.0 for m in (coated, bare))  # sbndcode: no PMT cross-talk
 
 
+def test_sbnd_sets_state_where_sbndcode_s_digitisation_differs():
+    """Each SBND set's warning: sbndcode's sub-ns re-emission and box times (the sets keep the physical tables), and on
+    the PMTs the non-linearity lumen does not model."""
+    for name, table in (
+        ("sbnd_pmt", "timeTPB"),
+        ("sbnd_pmt_uncoated", "timeTPB"),
+        ("sbnd_xarapuca_vuv", "TimeXArapucaVUV"),
+        ("sbnd_xarapuca_vis", "timeTPB"),
+    ):
+        w = _load(name).provenance["warning"]
+        assert f"({table}) with CLHEP::RandGeneral, whose fire() is in [0, 1)" in w, name
+        assert ("mean 3.45 ns, to 20 ns" if table == "TimeXArapucaVUV" else "mean 30.24 ns, to 1000 ns") in w, name
+        assert ("PMT non-linearity" in w) == name.startswith("sbnd_pmt"), name
+
+
 def test_sbnd_xarapuca_sets_are_sbndcode_s():
     """The X-ARAPUCA sets: sbndcode's efficiencies per real photon split at that energy (a visible one reads no VUV),
     the VUV box's time table, and the visible bar's 8.5 ns decay followed by the TPB time; their time grids hold."""

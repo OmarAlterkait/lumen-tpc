@@ -53,6 +53,29 @@ no source gives (fit ranges, the charge histogram's grid, an efficiency or gain 
 reason (`provenance.choices`), and the tests check that every field is one or the other. The validation report is
 regenerated after a change to the value sets or the recipes.
 
+### SBND's value sets against sbndcode's digitisation
+
+Each set's `provenance.warning` states these, with their sbndcode v10_26_00 lines, as `tools/transcribe.py` writes them:
+
+- **Re-emission and box times.** sbndcode draws the TPB re-emission time (`timeTPB`) and the VUV X-ARAPUCA box time
+  (`TimeXArapucaVUV`) with `CLHEP::RandGeneral`, whose `fire()` returns a value in [0, 1). It adds that value as ns
+  (`DigiPMTSBNDAlg.cc:58, 248`; `DigiArapucaSBNDAlg.cc:45, 50, 118, 138, 210`), so in sbndcode both times are under
+  1 ns.
+  - lumen's sets keep the physical tables, read in their 1 ns bins.
+  - Their photons are later than sbndcode's: by the TPB time on PMTs and visible X-ARAPUCAs (mean 30.2 ns, a tail to
+    1 µs), and by the box time on VUV X-ARAPUCAs (mean 3.5 ns, to 20 ns).
+  - This matters for timing compared with sbndcode's digitised output. It does not matter against Geant4 or LArSoft's
+    SimPhotons, which have neither time.
+- **SiPM cross-talk** (X-ARAPUCA). A photoelectron (or dark count) counts as two with the probability
+  `digi_arapuca_sbnd.fcl` sets, as one extra photoelectron's charge and never more (`DigiArapucaSBNDAlg.cc:120, 440`).
+  It is the SPE's `crosstalk` field; the PMTs have none.
+- **PMT non-linearity**, not modelled. From 100 photoelectrons within 5 ns on one tube, sbndcode scales each 1 ns
+  bin's photoelectrons by 1 / sqrt(1 + (x / PEsat)^alpha), with PEsat and alpha per channel from its calibration
+  database (`digi_pmt_sbnd.fcl:52`, `PMTAlg/pmtnonlinearity_config.fcl`). That is a 9 % loss at 100 photoelectrons on
+  average (2–23 % by channel), rising above.
+- **Hits.** sbndcode's digitisers write waveforms; hits come from a hit finder downstream, which is not transcribed. A
+  hits set's zero window and zero charge noise are therefore stated choices.
+
 ## Overlapping siblings
 
 SBND's and MicroBooNE's GDML place overlapping siblings (MicroBooNE's wire planes overlap volTPCActive). lumen gives

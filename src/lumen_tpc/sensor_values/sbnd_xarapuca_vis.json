@@ -4,13 +4,15 @@
  "name": "sbnd_xarapuca_vis",
  "readout": "hits",
  "provenance": {
-  "source": "SBNSoftware/sbndcode v10_26_00 (commit b21d990d4e60e30118d462f1bd303a94bfdf0a37) (https://github.com/SBNSoftware/sbndcode/tree/b21d990d4e60e30118d462f1bd303a94bfdf0a37): sbndcode/OpDetSim/{digi_pmt_sbnd.fcl, digi_arapuca_sbnd.fcl, DigiPMTSBNDAlg.cc, DigiPMTSBNDAlg.hh, DigiArapucaSBNDAlg.cc, opDetDigitizerWorker.cc}, sbndcode/Utilities/detectorclocks_sbnd.fcl, sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl, sbndcode/Calibration/configurations/calibration_database_PDS_TagSets_sbnd.fcl; SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) (https://github.com/SBNSoftware/sbnd_data/tree/8f3deb61ebe4ea61fa09e8b5721394be64ed1c63): OpDetSim/digi_pmt_sbnd_v2int0.root, OpDetSim/digi_arapuca_sbnd.root, CalibrationDatabase/pds_calibration.db; LArSoft/larsim v10_22_01 (commit 72d698f8dece3570bd70b20ddfc63eb5544aaae6) (https://github.com/LArSoft/larsim/tree/72d698f8dece3570bd70b20ddfc63eb5544aaae6): larsim/PhotonHitConverter/PhotonHitConverter_module.cc",
+  "source": "SBNSoftware/sbndcode v10_26_00 (commit b21d990d4e60e30118d462f1bd303a94bfdf0a37) (https://github.com/SBNSoftware/sbndcode/tree/b21d990d4e60e30118d462f1bd303a94bfdf0a37): sbndcode/OpDetSim/{digi_pmt_sbnd.fcl, digi_arapuca_sbnd.fcl, DigiPMTSBNDAlg.cc, DigiPMTSBNDAlg.hh, DigiArapucaSBNDAlg.cc, opDetDigitizerWorker.cc, PMTAlg/pmtgainfluctuations_config.fcl, PMTAlg/pmtnonlinearity_config.fcl, PMTAlg/PMTNonLinearityTF1ChannelByChannel_tool.cc}, sbndcode/Utilities/detectorclocks_sbnd.fcl, sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl, sbndcode/Calibration/configurations/calibration_database_PDS_TagSets_sbnd.fcl; SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) (https://github.com/SBNSoftware/sbnd_data/tree/8f3deb61ebe4ea61fa09e8b5721394be64ed1c63): OpDetSim/digi_pmt_sbnd_v2int0.root, OpDetSim/digi_arapuca_sbnd.root, CalibrationDatabase/pds_calibration.db; LArSoft/larsim v10_22_01 (commit 72d698f8dece3570bd70b20ddfc63eb5544aaae6) (https://github.com/LArSoft/larsim/tree/72d698f8dece3570bd70b20ddfc63eb5544aaae6): larsim/PhotonHitConverter/PhotonHitConverter_module.cc",
   "status": "transcribed",
   "fields": {
    "qe": "digi_arapuca_sbnd.fcl:27: sbndcode's detection efficiencies, per real photon: sbndcode divides each by ScintPreScale (DigiArapucaSBNDAlg.cc:13, 14, 15) and applies it to the photons Geant4 tracked; it reads reflected (visible) light only: 0 below the edge (opDetDigitizerWorker.cc:212, 233, 362, 371); the bands meet at 6.19 eV (200.3 nm), where larsim's PhotonHitConverter files a photon as VUV (above the energy) or visible (LArSoft/larsim v10_22_01 (commit 72d698f8dece3570bd70b20ddfc63eb5544aaae6) larsim/PhotonHitConverter/PhotonHitConverter_module.cc:114, 132)",
    "tts": "digi_arapuca_sbnd.fcl:28: the WLS bar's exponential decay (8.5 ns) in 1 ns bins over 10 decay times, then SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) OpDetSim/digi_arapuca_sbnd.root timeTPB (the TPB emission time, read in 1 ns bins) as the delay (DigiArapucaSBNDAlg.cc:210, 314, 399)",
    "delay": "digi_arapuca_sbnd.fcl:28: the WLS bar's exponential decay (8.5 ns) in 1 ns bins over 10 decay times, then SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) OpDetSim/digi_arapuca_sbnd.root timeTPB (the TPB emission time, read in 1 ns bins) as the delay (DigiArapucaSBNDAlg.cc:210, 314, 399)",
    "charge": "digi_arapuca_sbnd.fcl:33: N(1, 0.099^2) per photoelectron",
+   "charge/fraction": "0: the amplitude is one Gaussian draw (DigiArapucaSBNDAlg.cc:440): no exponential part",
+   "t_offset_ns": "0: no transit or cable delay in DigiArapucaSBNDAlg.cc, no transit or cable delay in digi_arapuca_sbnd.fcl",
    "charge/crosstalk": "digi_arapuca_sbnd.fcl:16: the share of photoelectrons (and dark counts) whose pulse is two photoelectrons' (DigiArapucaSBNDAlg.cc:120, 140, 194, 212, 294, 319, 366, 402, 487): amplitude N(2, 2 x 0.099^2), the sum of two (DigiArapucaSBNDAlg.cc:440); one extra, never more",
    "gain": "digi_arapuca_sbnd.fcl:20: ADC at the single photoelectron's peak",
    "dark_rate_hz": "digi_arapuca_sbnd.fcl:15",
@@ -21,16 +23,14 @@
   "choices": {
    "efficiency": "1: no per-sensor scale beyond the detection efficiency in qe",
    "frontend/charge_scale": "1: the charge in units of the single photoelectron",
-   "frontend/charge_noise_pe": "0: no charge noise beyond the single photoelectron's spread (charge)",
-   "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit)",
-   "frontend/charge_step_pe": "0.25: the charge histogram's step, a quarter of a photoelectron",
-   "t_offset_ns": "0: sbndcode adds no transit or cable delay to an X-ARAPUCA photon",
-   "charge/fraction": "0: sbndcode's amplitude fluctuation is Gaussian only (no exponential part)",
+   "frontend/charge_noise_pe": "0: no charge noise beyond the single photoelectron's spread (charge): the digitiser's baseline noise (frontend/noise, per sample) reaches a hit's charge only through a hit finder's integration, which is downstream of the simulation and not transcribed",
+   "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit): the digitiser writes waveforms and has no window; hits are formed downstream by a hit finder, not transcribed",
+   "frontend/charge_step_pe": "0.25: the charge lattice's step, a quarter of a photoelectron (lumen's numerics; the simulation has no charge grid)",
    "charge/tau_pe": "1: unused at fraction 0",
    "frontend/charge_max_pe": "64: the charge histogram's top",
    "ranges": "the bounds of each timing value a fit may reach: lumen:sensor builds its static time grid for them (a value outside is refused); not experiment data. A time spread's width has none here: its range is lumen's derived one (lumen.rules.choices.TIME_SPREAD_REACH)"
   },
-  "warning": "sbndcode v10_26_00 draws the time tables with CLHEP::RandGeneral, in [0, 1) ns; this set reads them in 1 ns bins, as sbnd_pmt does timeTPB. Not modelled: the DAPHNE waveform (readout hits)"
+  "warning": "sbndcode draws the TPB re-emission time (timeTPB) with CLHEP::RandGeneral, whose fire() is in [0, 1), and adds it as ns (DigiArapucaSBNDAlg.cc:45, 138, 210, 315, 400): its time is within 1 ns; this set reads the table in its 1 ns bins, the physical time (mean 30.24 ns, to 1000 ns), so its photons are later than sbndcode's by that. Not modelled: the DAPHNE waveform (readout hits)"
  },
  "qe": {
   "band_edges_nm": [
