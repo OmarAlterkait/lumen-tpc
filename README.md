@@ -49,9 +49,9 @@ apptainer exec --nv lumen_0.2.3.sif env PYTHONPATH=$PWD/lumen/src:$PWD/lumen-tpc
 
 Five notebooks in `notebooks/` of the clone, with SBND as the running example. They need the `notebooks` extra (above).
 00 to 03 also run on a CPU: on 48 cores (AMD EPYC 7713) with empty caches, 00 took 2.5 minutes, 01 half a minute, 02 2
-minutes and 03 17 minutes; 04, a fit with 20 toys, is for a GPU (22 minutes on an A100; not timed on a CPU). On an A100-40GB
-with empty caches the five take about 32 minutes, most of it 03 (7
-minutes) and 04 (22 minutes). Section 2 of notebook 02 compares against SBND's two Geant4 references (the overlap-free
+minutes and 03 17 minutes; 04, a fit with 20 toys, is for a GPU (24 minutes on an A100; not timed on a CPU). On an A100-40GB
+with empty caches the five take about 34 minutes, most of it 03 (7
+minutes) and 04 (24 minutes). Section 2 of notebook 02 compares against SBND's two Geant4 references (the overlap-free
 export and SBND's own GDML), which you build in the lumen-sim image, on CPUs; until they are built its cell prints the
 command (`sbnd-g4ref-export sbnd-g4ref-original --chunks 0-59`, a tenth of each: 3.5 minutes on 28 cores, then notebook 02 takes 2 minutes). `LUMEN_NOTEBOOKS` names where the notebooks put the converted detector (default
 `./lumen-notebooks`).
