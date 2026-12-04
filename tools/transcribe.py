@@ -362,7 +362,7 @@ def sbnd_sets(s):
         d.update(qe=dict(band_edges_nm=list(s.edges), values=[float(x) for x in eff]), ce=None, efficiency=1.0,
                  t_offset_ns=v["CableTime"], tts=dict(form="gaussian", sigma_ns=round(v["TTS"] / fwhm, 8)),
                  delay=dict(form="table", edges_ns=list(range(len(tpb) + 1)), pdf=[float(x) for x in tpb]),
-                 charge=dict(form="gauss_exp", sigma_pe=round(rel, 6), fraction=0.0, tau_pe=1.0, crosstalk=0.0),
+                 charge=dict(form="gauss_exp", sigma_pe=round(rel, 6), fraction=0.0, tau_pe=1.0),
                  gain=round(v["PMTChargeToADC"] * v["PMTMeanAmplitude"], 6), threshold=None,
                  pulse=dict(form="bigauss", t_peak_ns=v["TransitTime"],
                             sigma_rise_ns=round(v["PMTRiseTime"] / width, 6),
@@ -389,8 +389,8 @@ def sbnd_sets(s):
             f"TPB emission time in 1 ns bins, drawn for every PMT photon ({cites['tpb']})",
             "charge": f"{rel_cite}: PMTGaussianGainFluctuation, N(1, (spe_amp_std / spe_amp)^2) per photoelectron",
             "charge/fraction": f"0: {gauss}: a Gaussian gain fluctuation only (no exponential part)",
-            "charge/crosstalk": f"0: {no_xt}: the photoelectrons of a 1 ns bin are one gain fluctuation of their "
-            f"count ({cites['anode']})",
+            "charge/crosstalk": f"omitted, so 0 and fixed: {no_xt}: the photoelectrons of a 1 ns bin are one gain "
+            f"fluctuation of their count ({cites['anode']})",
             "gain": f"{ln['PMTChargeToADC']} x {ln['PMTMeanAmplitude']}: ADC at the single photoelectron's peak",
             "pulse": f"{ln['TransitTime']}, {ln['PMTRiseTime']}, {ln['PMTFallTime']}: the ideal single "
             "photoelectron, two half-Gaussians about the transit time, each sigma its 10-90 % time / "

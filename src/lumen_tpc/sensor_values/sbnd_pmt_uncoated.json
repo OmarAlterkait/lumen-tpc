@@ -13,7 +13,7 @@
    "delay": "SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) OpDetSim/digi_pmt_sbnd_v2int0.root timeTPB (digi_pmt_sbnd.fcl PMTDataFile): the TPB emission time in 1 ns bins, drawn for every PMT photon (DigiPMTSBNDAlg.cc:248, 308, 325, 385, 446, 467)",
    "charge": "SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) CalibrationDatabase/pds_calibration.db, table pds_calibration_data at tag v3r1 (iov 4; calibration_database_PDS_TagSets_sbnd.fcl:13, 14): the mean of spe_amp_std / spe_amp over its 103 calibrated channels (reconstruct_channel): PMTGaussianGainFluctuation, N(1, (spe_amp_std / spe_amp)^2) per photoelectron",
    "charge/fraction": "0: digi_pmt_sbnd.fcl:48: GaussianGainFluctuations, tool PMTGaussianGainFluctuation (pmtgainfluctuations_config.fcl:22): a Gaussian gain fluctuation only (no exponential part)",
-   "charge/crosstalk": "0: no cross-talk in digi_pmt_sbnd.fcl, no cross-talk in DigiPMTSBNDAlg.cc: the photoelectrons of a 1 ns bin are one gain fluctuation of their count (DigiPMTSBNDAlg.cc:544)",
+   "charge/crosstalk": "omitted, so 0 and fixed: no cross-talk in digi_pmt_sbnd.fcl, no cross-talk in DigiPMTSBNDAlg.cc: the photoelectrons of a 1 ns bin are one gain fluctuation of their count (DigiPMTSBNDAlg.cc:544)",
    "gain": "digi_pmt_sbnd.fcl:15 x digi_pmt_sbnd.fcl:13: ADC at the single photoelectron's peak",
    "pulse": "digi_pmt_sbnd.fcl:14, digi_pmt_sbnd.fcl:11, digi_pmt_sbnd.fcl:12: the ideal single photoelectron, two half-Gaussians about the transit time, each sigma its 10-90 % time / sqrt(2.0) (sqrt(-ln 0.1) - sqrt(-ln 0.9)) (DigiPMTSBNDAlg.cc:85, 86)",
    "dark_rate_hz": "digi_pmt_sbnd.fcl:35",
@@ -2061,8 +2061,7 @@
   "form": "gauss_exp",
   "sigma_pe": 0.418114,
   "fraction": 0.0,
-  "tau_pe": 1.0,
-  "crosstalk": 0.0
+  "tau_pe": 1.0
  },
  "gain": -23.373,
  "threshold": null,

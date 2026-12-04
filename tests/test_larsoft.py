@@ -175,7 +175,9 @@ def test_sbnd_pmt_qe_is_sbndcode_s_two_numbers():
     assert "digi_pmt_sbnd.fcl:40" in bare.provenance["fields"]["qe"]
     assert all("PhotonHitConverter_module.cc" in m.provenance["fields"]["qe"] for m in (coated, bare))
     assert all("ScintPreScale" in m.provenance["fields"]["qe"] for m in (coated, bare))
-    assert all(float(m.values["charge/crosstalk"]) == 0.0 for m in (coated, bare))  # sbndcode: no PMT cross-talk
+    # sbndcode has no PMT cross-talk: the sets omit the field, so it is 0 and fixed (a set giving it frees it in [0, 1])
+    assert all(float(m.values["charge/crosstalk"]) == 0.0 for m in (coated, bare))
+    assert all(m.range("charge/crosstalk") == (0.0, 0.0) for m in (coated, bare))
 
 
 def test_sbnd_sets_state_where_sbndcode_s_digitisation_differs():

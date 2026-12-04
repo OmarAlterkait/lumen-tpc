@@ -74,7 +74,7 @@ Each set's `provenance.warning` states these, with their sbndcode v10_26_00 line
     (`DigiArapucaSBNDAlg.cc:138`).
 - **SiPM cross-talk** (X-ARAPUCA). A photoelectron (or dark count) counts as two with the probability
   `digi_arapuca_sbnd.fcl` sets, as one extra photoelectron's charge and never more (`DigiArapucaSBNDAlg.cc:120, 440`).
-  It is the SPE's `crosstalk` field; the PMTs have none.
+  It is the SPE's `crosstalk` field. The PMT sets omit it (sbndcode has none), so there it is 0 and fixed.
 - **PMT non-linearity**, not modelled. From 100 photoelectrons within 5 ns on one tube, sbndcode scales each 1 ns
   bin's photoelectrons by 1 / sqrt(1 + (x / PEsat)^alpha), with PEsat and alpha per channel from its calibration
   database (`digi_pmt_sbnd.fcl:52`, `PMTAlg/pmtnonlinearity_config.fcl`). That is a 9 % loss at 100 photoelectrons on
