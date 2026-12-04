@@ -176,3 +176,52 @@ def test_reference_runs_are_named_and_refused_otherwise():
     assert run.lights == ("scintillation",) and "opticalproperties_icarus.fcl" in run.source
     with pytest.raises(ValueError, match="lights"):
         runs.Run("x", ("muons",))
+
+
+ICARUS_TOY = """<?xml version="1.0" encoding="UTF-8" ?>
+<gdml>
+<materials>
+  <element name="Ar" formula="Ar" Z="18"> <atom value="39.95"/> </element>
+  <material name="LAr" state="liquid"> <D value="1.39"/> <fraction n="1.0" ref="Ar"/> </material>
+  <material name="Air" state="gas"> <D value="0.0012"/> <fraction n="1.0" ref="Ar"/> </material>
+  <material name="STEEL_STAINLESS_Fe7Cr2Ni" state="solid"> <D value="7.9"/> <fraction n="1.0" ref="Ar"/> </material>
+  <material name="ALUMINUM_Al" state="solid"> <D value="2.7"/> <fraction n="1.0" ref="Ar"/> </material>
+</materials>
+<solids>
+  <box name="World" x="10" y="10" z="10" lunit="m"/>
+  <box name="Cryo" x="2" y="2" z="2" lunit="m"/>
+  <box name="Plate" x="0.1" y="1" z="1" lunit="m"/>
+</solids>
+<structure>
+  <volume name="volCathode"> <materialref ref="STEEL_STAINLESS_Fe7Cr2Ni"/> <solidref ref="Plate"/> </volume>
+  <volume name="volWarmSteel"> <materialref ref="STEEL_STAINLESS_Fe7Cr2Ni"/> <solidref ref="Plate"/> </volume>
+  <volume name="volShield"> <materialref ref="ALUMINUM_Al"/> <solidref ref="Plate"/> </volume>
+  <volume name="volCryostat"> <materialref ref="LAr"/> <solidref ref="Cryo"/>
+    <physvol name="cathode"> <volumeref ref="volCathode"/> </physvol>
+  </volume>
+  <volume name="volDetEnclosure"> <materialref ref="Air"/> <solidref ref="World"/>
+    <physvol name="cryo"> <volumeref ref="volCryostat"/> </physvol>
+    <physvol name="warm"> <volumeref ref="volWarmSteel"/> <position name="pw" unit="m" x="3" y="0" z="0"/> </physvol>
+    <physvol name="shield"> <volumeref ref="volShield"/> <position name="ps" unit="m" x="-3" y="0" z="0"/> </physvol>
+  </volume>
+</structure>
+<setup name="Default" version="1.0"> <world ref="volDetEnclosure"/> </setup>
+</gdml>
+"""
+
+
+def test_icarus_reflector_skins_only_volumes_a_photon_reaches(tmp_path):
+    """Only LAr carries light (RINDEX), so a reflector skin acts only on a volume whose mother or a daughter is LAr:
+    the steel cathode in the LAr gets one; steel and aluminium in the Air outside get none, and a material with no
+    reachable volume (ICARUS's aluminium: its shield and CRT modules) gives no surface and no parameter."""
+    from lumen.gdml import importer
+
+    path = tmp_path / "icarus_toy.gdml"
+    path.write_text(ICARUS_TOY)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        df = importer.read_gdml(path)
+    out = icarus.icarus_optics(df, {"optics": DETECTORS["icarus"].inputs["optics"]})
+    assert sorted(s.volume for s in out.skins) == ["volCathode"]
+    assert "reflector:STEEL_STAINLESS_Fe7Cr2Ni" in out.surfaces and "reflector:ALUMINUM_Al" not in out.surfaces
+    assert "no photon reaches" in out.report[-1]
