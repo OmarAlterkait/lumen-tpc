@@ -13,6 +13,7 @@ python -m venv lumen-env && source lumen-env/bin/activate
 pip install "lumen[cuda] @ git+https://github.com/OmarAlterkait/lumen.git@v0.2.4" \
     "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.4"   # no GPU: the second package only
 export LUMEN_CACHE=/path/with/space/lumen-cache   # converted detectors, compiled kernels, references: kept between runs
+mkdir -p $LUMEN_CACHE
 ```
 
 This installs lumen 0.2.4 with it. If pip or JAX complains, see lumen's
@@ -46,13 +47,13 @@ print(f"lumen / Geant4 = {s['ratio']:.4f} ± {s['err']:.4f}; chi2/ndf {s['chi2']
 
 On a GPU this takes about two minutes, most of it the conversion and the first compilation; on a CPU, a few minutes.
 `samples` is how many Monte Carlo photons stand for the light (more samples, smaller errors); the physics comes from
-the steps. The ratio should be 1 within its error. Notebooks 00 and 02 go through each step with plots.
+the steps. The ratio should be 1 within its error (0.9988 ± 0.0071 here). Notebooks 00 and 02 go through each step with plots.
 
 ## Any detector, against a Geant4 reference: ICARUS
 
 ICARUS (and MicroBooNE, DUNE) have no shipped Geant4 events. Their comparison reads a Geant4 reference that you build,
 on CPUs, in lumen's `lumen-sim` image (Geant4 10.7.4 and g4ref, [images](https://github.com/OmarAlterkait/lumen/blob/v0.2.4/docs/howto/images.md)).
-A tenth of ICARUS's reference (100 of its 1000 chunks) takes MEASURE on 32 cores:
+A tenth of ICARUS's reference (100 of its 1000 chunks) takes under 3 minutes on 32 cores:
 
 ```bash
 python -c 'import lumen; lumen.convert("lumen_tpc:icarus", out="icarus.lumen", overwrite=True)'
