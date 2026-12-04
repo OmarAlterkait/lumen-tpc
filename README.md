@@ -45,7 +45,7 @@ s = res["summary"]
 print(f"lumen / Geant4 = {s['ratio']:.4f} ± {s['err']:.4f}; chi2/ndf {s['chi2'] / s['ndf']:.2f} over {s['ndf']} sensors")
 ```
 
-On a GPU this takes about two minutes, most of it the conversion and the first compilation; on a CPU, a few minutes.
+This takes about a minute on a GPU or a CPU, most of it the conversion and the first compilation.
 `samples` is how many Monte Carlo photons stand for the light (more samples, smaller errors); the physics comes from
 the steps. The ratio should be 1 within its error (0.9988 ± 0.0071 here). Notebooks 00 and 02 go through each step with plots.
 
