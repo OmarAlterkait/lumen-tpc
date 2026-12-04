@@ -19,6 +19,8 @@ from lumen.inputs import package
 from lumen_tpc import dune, icarus, larsoft
 from lumen_tpc.inputs import GDML_DIR
 
+# the release (pyproject.toml reads it): known without the installed metadata, as with a checkout on PYTHONPATH
+__version__ = "0.2.3"
 REFERENCES = Path(__file__).parent / "references.json"
 # name: lumen.DetectorEntry (the recipe, its GDML, the recipe's inputs). Every input ships here, each GDML as published
 # (xz) and every other file as it is, with its source, sha256 and rebuild command in gdml/SOURCES.json; ``data`` is not

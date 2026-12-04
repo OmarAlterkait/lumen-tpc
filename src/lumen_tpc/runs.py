@@ -13,7 +13,7 @@ emit; or a value a reference simulation gave a parameter in place of the detecto
 settings, never a second detector file or an edit of the detector's physics.
 
 A detector's reference runs are ``REFERENCE_RUNS[name]`` (public settings, with their sources), or, for a detector
-whose inputs are given by path, the ``"runs"`` record of its input named in ``RUNS_INPUT`` (``config(..., inputs=)``).
+made from its inputs, the ``"runs"`` record of its input named in ``RUNS_INPUT`` (the shipped file, ``DETECTORS``).
 """
 
 from __future__ import annotations
@@ -94,23 +94,19 @@ REFERENCE_RUNS: dict = {
     "dune_fd2": {"larsoft": DUNE_LARSOFT},
     "microboone": {"larsoft": MICROBOONE_LARSOFT},
 }
-RUNS_INPUT = {"icarus": "optics"}  # name: the input whose "runs" record holds its reference runs (given by path)
+RUNS_INPUT = {"icarus": "optics"}  # name: the input whose "runs" record holds its reference runs (shipped)
 
 
-def config(name: str, run: str = PHYSICAL, *, inputs: dict | None = None) -> Run:
-    """Return detector ``name``'s run ``run`` (``PHYSICAL``, or a reference run its records name).
-
-    ``inputs``: the detector's input paths, for a detector whose reference runs are in one of them (its
-    ``RUNS_INPUT``).
-    """
+def config(name: str, run: str = PHYSICAL) -> Run:
+    """Return detector ``name``'s run ``run`` (``PHYSICAL``, or a reference run its records name)."""
     if run == PHYSICAL:
         return Run()
     records = dict(REFERENCE_RUNS.get(name, {}))
     key = RUNS_INPUT.get(name)
-    if key is not None:
-        if not inputs or key not in inputs:
-            raise ValueError(f"{name!r}: its reference runs are in its input {key!r}: pass inputs={{{key!r}: path}}")
-        records.update(json.loads(Path(inputs[key]).read_text()).get("runs", {}))
+    if key is not None:  # its reference runs are in one of its shipped inputs
+        from lumen_tpc import DETECTORS
+
+        records.update(json.loads(Path(DETECTORS[name].inputs[key]).read_text()).get("runs", {}))
     if run not in records:
         raise ValueError(f"{name!r}: no run {run!r}; it has {[PHYSICAL, *records]}")
     return Run.of(run, records[run])
