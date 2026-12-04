@@ -25,12 +25,14 @@ optical simulation gives Geant4. The recipe's decisions, each checked against th
 - LAr's scintillation is sbndcode's LArProperties: lardataalg's standard_properties under sbndcode's
   opticalproperties_sbnd.fcl (ScintSlowTimeConst 1300 ns, ScintByParticleType true: the muon's fast share, 0.23), at
   the physical ScintYield (``larsoft_scintillation``), in place of the GDML's. The GDML's SCINTILLATIONYIELD is
-  ScintYield x ScintPreScale (the prescale stands in for the detection efficiency in LArSoft, which the sensor models
-  here apply instead) and its YIELDRATIO 0.27 is not sbndcode's. Which one Geant4 reads in SBND's full optical
-  simulation is not settled here: a code search (GitHub, larg4 v10_20_07 larg4/Core and larg4/Services, larsim
-  v10_22_01) finds no MaterialPropertyLoader (the legacy LArG4's), so larg4 reads the GDML's optical tables as written
-  (LAr's included) and the fcl's (LoadExtraMatProperties, the Tpb* arrays) reach no Geant4 material; not checked in a
-  run. LArProperties' values are those of SBND's standard (PDFastSim) light simulation.
+  lardataalg's ScintYield x its default ScintPreScale, 0.03 (the prescale stands in for the detection efficiency in
+  LArSoft, which the sensor models here apply instead; sbndcode's is 0.0392), and its YIELDRATIO 0.27 is not
+  sbndcode's LArProperties'. LArProperties' values are those of SBND's standard (PDFastSim) light simulation. SBND's
+  full optical simulation reads the GDML's instead: larg4 builds its materials from the GDML (larsim v10_22_01 has no
+  MaterialPropertyLoader, the legacy LArG4's), with ScintillationByParticleType and Cherenkov light off
+  (larg4_services_sbnd.fcl, which g4_full_simulation_sbnd.fcl does not override for either): the g4ref run's
+  scintillation (``lumen_tpc.runs``). Every particle scintillates with the muon's yield and fast share (a material
+  holds one): an electron's light is 24000 / 20000 = 1.2 times LArSoft's (docs/detectors.md).
 
 MicroBooNE (microboone.gdml, which holds no optical property): only LAr carries optical properties in LArSoft's
 MicroBooNE simulation (LArSoft's tables, ``lumen_tpc.larsoft_optics``, and its scintillation as MicroBooNE's Geant4
@@ -188,9 +190,10 @@ def sbnd_cpa_tpb(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
                                report=tuple(rep))  # fmt: skip
 
 
-# SBND's readout gate, ns after emission: five of LAr's slow scintillation time constants, read from the record SBND's
-# scintillation is (sbndcode's opticalproperties_sbnd.fcl ScintSlowTimeConst, 1300 ns: 6500 ns), all but e^-5 = 0.7 %
-# of the slow light, which also holds the TPB re-emission delay and the crossing of the detector (tens of ns)
+# SBND's readout gate, ns after emission: the time histogram's extent (lumen keeps the light after it in the overflow
+# cell, so no light is lost), five of LAr's slow scintillation time constants, read from the record SBND's
+# scintillation is (sbndcode's opticalproperties_sbnd.fcl ScintSlowTimeConst, 1300 ns: 6500 ns), so the grid resolves
+# all but e^-5 = 0.7 % of the slow light, with the TPB re-emission delay and the crossing of the detector (tens of ns)
 GATE_SLOW_TIME_CONSTANTS = 5
 SBND_GATE = (0.0, GATE_SLOW_TIME_CONSTANTS * float(experiment("sbnd")["slow_time_constant"]["value"]))
 

@@ -1,7 +1,7 @@
 # The LArSoft detectors
 
 lumen-tpc holds the recipes (`lumen_tpc.larsoft`), LArSoft's public optics tables (`lumen_tpc.larsoft_optics`)
-and the PMT value sets of SBND and MicroBooNE. Convert one once from its GDML and load its file:
+and the sensor value sets of SBND and MicroBooNE. Convert one once from its GDML and load its file:
 
 ```python
 import os
@@ -26,8 +26,9 @@ print(len(det.params()), "parameters;", len(det.sensor_table().name), "sensors")
 SBND has four modelled groups: read each with `light.group("pmt_coated")` and so on. SBND's LAr scintillates as
 sbndcode's LArProperties give it: LArSoft's standard_properties under sbndcode's opticalproperties_sbnd.fcl, at the
 physical yield, 24000 photons/MeV, with the muon's fast share 0.23 (ScintByParticleType true) and time constants 6 ns
-and 1300 ns. These replace the GDML's keys: its yield, 720, carries LArSoft's ScintPreScale, which stands in for the
-detection efficiency that the value sets apply here, and its YIELDRATIO 0.27 is not what LArSoft uses. SBND's readout gate is 0 to 6500 ns after emission (five of
+and 1300 ns. These replace the GDML's keys: its yield, 720, is lardataalg's 24000 times LArSoft's default
+ScintPreScale 0.03 (a prescale stands in for the detection efficiency that the value sets apply here; SBND's own fcl
+sets 0.0392), and its YIELDRATIO 0.27 is not what LArSoft uses. SBND's readout gate is 0 to 6500 ns after emission (five of
 LAr's 1.3 µs slow scintillation time constants); `lumen.simulate(..., gate=(start, end))` overrides it for a run.
 SBND's GDML gives its scintillation in Geant4 10's keys (FASTCOMPONENT, YIELDRATIO, ...); the recipe replaces them
 with the keys above. MicroBooNE's GDML has none: its LAr scintillates as MicroBooNE's Geant4 jobs give it
@@ -81,8 +82,51 @@ Each set's `provenance.warning` states these, with their sbndcode v10_26_00 line
   average (2–23 % by channel), rising above.
 - **Hits.** sbndcode's digitisers write waveforms; hits come from a hit finder downstream, which is not transcribed. A
   hits set's zero window and zero charge noise are therefore stated choices.
-- **Not modelled either:** the DAPHNE waveform; the SPE shapes and gains are sbndcode's defaults, not the per-channel
-  calibrations of production.
+- **Not modelled either:** the DAPHNE waveform. The PMT pulse and gain are sbndcode's "ideal" single photoelectron
+  (`PMTSinglePEmodel: "ideal"`: a two-sided Gaussian from `PMTRiseTime` / `PMTFallTime`, gain `PMTChargeToADC` x
+  `PMTMeanAmplitude`). sbndcode's configured default is `"data"` (`digi_pmt_sbnd.fcl:18`): each channel's measured
+  response, read from its PDS calibration database, which a per-channel table pulse would need and the sets do not
+  transcribe.
+
+### SBND's detector file against SBND's own simulation
+
+Each value follows the source it names; these are where that source is not what SBND's own simulation does, or where
+a name says less than the value:
+
+- **The cathode foil's reflectivity is stainless steel's.** The GDML gives the foil's surface `Surface_vm2000`
+  (`unified`, `groundfrontpainted`) the table `REFLECTIVITY_STEEL_STAINLESS_Fe7Cr2Ni`: 0.60 and 0.59 at 2.82 and
+  2.95 eV, TPB's light. sbndcode's LArSoft tables give vm2000 0.93 there (`opticalproperties_sbnd.fcl`,
+  `ReflectiveSurfaceReflectances`' 4th row). The detector file keeps the GDML's, so the key
+  `surfaces/Surface_vm2000/REFLECTIVITY` is the steel table. With sbndcode's 0.93 in its place, a 128 nm flash 1 m
+  from a wire plane gives 27 % more photoelectrons on the visible X-ARAPUCAs and the uncoated PMTs (4 seeds of 2^20
+  photons).
+- **Every particle scintillates as a muon.** With ScintByParticleType true, LArSoft's yield and fast share are per
+  particle (lardataalg's larproperties.fcl: muon 24000 /MeV and 0.23, electron 20000 and 0.27, proton 19200 and
+  0.29, alpha 16800 and 0.56). A material holds one yield, so the detector file takes the muon's for every step: an
+  electron's scintillation is 24000 / 20000 = 1.2 times LArSoft's, a proton's 1.25, an alpha's 1.43, each with the
+  muon's fast share. MicroBooNE and ICARUS take the muon's the same way.
+- **The X-ARAPUCA efficiencies are sbndcode's digitiser's**, which carry the factors its comments give
+  (`digi_arapuca_sbnd.fcl:25-27`): 0.8 for the APA mesh ("not simulated in G4"), and on visible light 0.79 for the
+  "CPA TPB area". The GDML already places the cathode's TPB as 16 foils on each cathode face, 84 % of its area, so
+  with this geometry the 0.79 counts the partial coverage a second time, as sbndcode's full simulation, which uses
+  the same digitiser, does too. Without it, the X-ARAPUCAs' visible-light photoelectrons would be 1 / 0.79 = 1.27
+  times higher.
+- **The OpDet channel is the GDML's copy number**, as in SBND's full optical simulation: art-g4tk's `PhotonSD` keeps
+  the copy number as the hit's ID and larsim's `PhotonHitConverter` uses it as the channel. LArSoft's geometry
+  numbers OpDets by sorting their centres (`GeoObjectSorterSBND::compareOpDets`: z, then y, then x). That sort of the
+  detector file's sensor positions (to 10 µm; not run in LArSoft) gives another number than the copy number for 144
+  of the 312 sensors, all on the x > 0 side; were `sbnd_pds_mapping.json` keyed by it, 96 X-ARAPUCAs would swap
+  `xarapuca_vis` and `xarapuca_vuv`. No public file says which numbering the map uses (it holds no positions); the
+  recipe takes the full simulation's. A per-channel comparison with products keyed by the geometry's OpDet number
+  (SBND's fast simulation) needs that map.
+- **The absorption length is the GDML's**, 2000 cm at every energy. ICARUS and MicroBooNE take LArSoft's table,
+  8000 cm up to 8 eV and 2000 cm from 9 eV.
+- **Run settings.** The g4ref run (`runs.config("sbnd", "g4ref")`) is the settings lumen's Geant4 references ran
+  the GDML with: its scintillation (720 /MeV, fast share 0.27) and Cherenkov light. SBND's own full optical
+  simulation reads the same scintillation with Cherenkov light off (sbndcode's `larg4_services_sbnd.fcl:18`); in the
+  g4ref run Cherenkov light is 41 % of the notebooks' muon's arrivals and 45 % of the electron's. The g4ref run's
+  photoelectrons are 1 / 0.0392 = 25.5 times below sbndcode's digitised ones, whose efficiencies are divided by
+  SBND's ScintPreScale 0.0392: it is for comparing photon hits with g4ref.
 
 ## Overlapping siblings
 
