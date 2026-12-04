@@ -186,8 +186,9 @@ def test_sbnd_xarapuca_sets_are_sbndcode_s():
     assert float(vuv.values["charge/crosstalk"]) == float(vis.values["charge/crosstalk"]) == 0.424
     assert _band_edges(vuv) == _band_edges(vis) == _split_edge()  # the one edge, between the VUV and visible bands
     assert vuv.tts.edges == tuple(float(x) for x in range(21)) and vuv.delay is None
-    mean, _ = vis.tts.moments({"pdf": jnp.asarray(vis.values["tts/pdf"])})
-    np.testing.assert_allclose(float(mean), 8.5, atol=0.02)  # an exponential of 8.5 ns, uniform within 1 ns bins
+    e, w = np.asarray(vis.tts.edges), np.asarray(vis.values["tts/pdf"])
+    mean = np.sum(w * 0.5 * (e[1:] + e[:-1])) / np.sum(w)
+    np.testing.assert_allclose(mean, 8.5, atol=0.02)  # an exponential of 8.5 ns, uniform within 1 ns bins
     assert vis.delay is not None and len(vis.delay.edges) == 1001
     for m in (vuv, vis):
         g = m.grid((-100.0, 1500.0))
