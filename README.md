@@ -6,6 +6,9 @@ Owns: LArSoft recipes, LArSoft public optics tables, sensor data and PDS mapping
 
 ## Install
 
+lumen-tpc needs Linux and Python 3.10 to 3.13 (`python3 --version`; where the system's is older, `uv python install
+3.12` or a conda environment gives one). In a fresh virtual environment:
+
 ```bash
 # without a GPU
 pip install "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.3"
@@ -14,11 +17,14 @@ pip install "lumen[cuda] @ git+https://github.com/OmarAlterkait/lumen.git@v0.2.3
     "lumen-tpc[notebooks] @ git+https://github.com/OmarAlterkait/lumen-tpc.git@v0.2.3"
 # the notebooks, the tests and refs/ are in the repository, not the package: clone the same release
 git clone --branch v0.2.3 https://github.com/OmarAlterkait/lumen-tpc.git
+export LUMEN_CACHE=/path/with/space/lumen-cache   # converted detectors, compiled kernels, references: kept between jobs
 ```
 
 This installs lumen 0.2.3 from its repository (lumen is not on PyPI; `pip install lumen` installs an unrelated
-package). [Installing lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/install.md) covers the GPU
-and the caches. The detectors' inputs ship in this package, each with its source, sha256 and the command that rebuilds
+package). lumen's cache defaults to the system's temporary directory, which on a cluster is often emptied after each
+job; pip's own cache goes to HOME (about 3 GB with `[cuda]`: set `PIP_CACHE_DIR`). The tests need the `test` extra
+too: `lumen-tpc[notebooks,test]`. [Installing lumen](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/install.md)
+covers the GPU and every cache. The detectors' inputs ship in this package, each with its source, sha256 and the command that rebuilds
 it (`src/lumen_tpc/gdml/SOURCES.json`). The Geant4 references the checks compare against are built by you, from this
 package's recipes, in lumen's lumen-sim image (`python -m lumen.compare reference build NAME --package lumen_tpc`;
 lumen's [references how-to](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/references.md)), into
@@ -26,10 +32,25 @@ lumen's [references how-to](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/d
 repository's release assets and checked by sha256: the notebooks' two Geant4 events (0.7 MB); `LUMEN_ASSETS` names a
 mirror of them (a base URL, `file://` too).
 
+### With the container
+
+lumen's image holds everything lumen needs (JAX, tallymap, a compiler, jupyter) but not lumen: the two clones are the
+code ([images.md](https://github.com/OmarAlterkait/lumen/blob/v0.2.3/docs/howto/images.md)).
+
+```bash
+apptainer pull docker://ghcr.io/omaralterkait/lumen:0.2.3          # writes lumen_0.2.3.sif (3.6 GB)
+git clone --branch v0.2.3 https://github.com/OmarAlterkait/lumen.git
+git clone --branch v0.2.3 https://github.com/OmarAlterkait/lumen-tpc.git
+apptainer exec --nv lumen_0.2.3.sif env PYTHONPATH=$PWD/lumen/src:$PWD/lumen-tpc/src LUMEN_CACHE=$LUMEN_CACHE \
+    jupyter nbconvert --to notebook --execute --output-dir out lumen-tpc/notebooks/00_quickstart.ipynb
+```
+
 ## Start here
 
-Five notebooks in `notebooks/` of the clone, with SBND as the running example. They need a GPU and the `notebooks`
-extra (above). On an A100-40GB with empty caches the five take about 32 minutes, most of it 03 (7
+Five notebooks in `notebooks/` of the clone, with SBND as the running example. They need the `notebooks` extra (above).
+00 to 03 also run on a CPU: on 48 cores (AMD EPYC 7713) with empty caches, 00 took 2.5 minutes, 01 half a minute, 02 2
+minutes and 03 17 minutes; 04, a fit with 20 toys, is for a GPU (22 minutes on an A100; not timed on a CPU). On an A100-40GB
+with empty caches the five take about 32 minutes, most of it 03 (7
 minutes) and 04 (22 minutes). Section 2 of notebook 02 compares against SBND's two Geant4 references (the overlap-free
 export and SBND's own GDML), which you build in the lumen-sim image, on CPUs; until they are built its cell prints the
 command (`sbnd-g4ref-export sbnd-g4ref-original --chunks 0-59`, a tenth of each: 3.5 minutes on 28 cores, then notebook 02 takes 2 minutes). `LUMEN_NOTEBOOKS` names where the notebooks put the converted detector (default
@@ -43,7 +64,7 @@ command (`sbnd-g4ref-export sbnd-g4ref-original --chunks 0-59`, a tenth of each:
 | [`03_gradients`](notebooks/03_gradients.ipynb) | what a derivative of a run is; forward mode against finite differences; the Cramér-Rao bound; a 2D loss landscape |
 | [`04_calibrate`](notebooks/04_calibrate.ipynb) | three optical parameters fitted by gradient steps and by Fisher scoring; their uncertainty, a profile scan, coverage over toys |
 
-`pytest tests/test_notebooks.py` runs them all end to end (skipped without a GPU).
+With the `test` extra, `pytest tests/test_notebooks.py` runs them all end to end (skipped without a GPU).
 
 | Path | What |
 |---|---|
