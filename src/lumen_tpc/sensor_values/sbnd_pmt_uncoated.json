@@ -27,6 +27,7 @@
    "frontend/charge_step_pe": "0.25: the charge histogram's step, a quarter of a photoelectron",
    "charge/fraction": "0: sbndcode's gain fluctuation is Gaussian only (no exponential part)",
    "charge/tau_pe": "1: unused at fraction 0",
+   "charge/crosstalk": "0: sbndcode simulates no PMT cross-talk: the photoelectrons of a 1 ns bin are one gain fluctuation of their count (DigiPMTSBNDAlg.cc:544)",
    "frontend/charge_max_pe": "64: the charge histogram's top",
    "ranges": "the bounds of each timing value a fit may reach: lumen:sensor builds its static time grid for them (a value outside is refused); not experiment data. A time spread's width has none here: its range is lumen's derived one (lumen.rules.choices.TIME_SPREAD_REACH)"
   },
@@ -2060,7 +2061,8 @@
   "form": "gauss_exp",
   "sigma_pe": 0.418114,
   "fraction": 0.0,
-  "tau_pe": 1.0
+  "tau_pe": 1.0,
+  "crosstalk": 0.0
  },
  "gain": -23.373,
  "threshold": null,

@@ -160,6 +160,7 @@ def test_sbnd_pmt_qe_is_sbndcode_s_two_numbers():
     assert "digi_pmt_sbnd.fcl:40" in bare.provenance["fields"]["qe"]
     assert all("PhotonHitConverter_module.cc" in m.provenance["fields"]["qe"] for m in (coated, bare))
     assert all("ScintPreScale" in m.provenance["fields"]["qe"] for m in (coated, bare))
+    assert all(float(m.values["charge/crosstalk"]) == 0.0 for m in (coated, bare))  # sbndcode: no PMT cross-talk
 
 
 def test_sbnd_xarapuca_sets_are_sbndcode_s():
@@ -167,6 +168,8 @@ def test_sbnd_xarapuca_sets_are_sbndcode_s():
     the VUV box's time table, and the visible bar's 8.5 ns decay followed by the TPB time; their time grids hold."""
     vuv, vis = _load("sbnd_xarapuca_vuv"), _load("sbnd_xarapuca_vis")
     assert vuv.values["qe"].tolist() == [0.01752, 0.00271] and vis.values["qe"].tolist() == [0.0, 0.01264]
+    # sbndcode's SiPM cross-talk (DigiArapucaSBNDAlg AddSPE): one extra photoelectron's charge for 0.424 of them
+    assert float(vuv.values["charge/crosstalk"]) == float(vis.values["charge/crosstalk"]) == 0.424
     assert _band_edges(vuv) == _band_edges(vis) == _split_edge()  # the one edge, between the VUV and visible bands
     assert vuv.tts.edges == tuple(float(x) for x in range(21)) and vuv.delay is None
     mean, _ = vis.tts.moments({"pdf": jnp.asarray(vis.values["tts/pdf"])})

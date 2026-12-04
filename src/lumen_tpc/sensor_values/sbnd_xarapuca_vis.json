@@ -11,6 +11,7 @@
    "tts": "digi_arapuca_sbnd.fcl:28: the WLS bar's exponential decay (8.5 ns) in 1 ns bins over 10 decay times, then SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) OpDetSim/digi_arapuca_sbnd.root timeTPB (the TPB emission time, read in 1 ns bins) as the delay (DigiArapucaSBNDAlg.cc:210, 314, 399)",
    "delay": "digi_arapuca_sbnd.fcl:28: the WLS bar's exponential decay (8.5 ns) in 1 ns bins over 10 decay times, then SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) OpDetSim/digi_arapuca_sbnd.root timeTPB (the TPB emission time, read in 1 ns bins) as the delay (DigiArapucaSBNDAlg.cc:210, 314, 399)",
    "charge": "digi_arapuca_sbnd.fcl:33: N(1, 0.099^2) per photoelectron",
+   "charge/crosstalk": "digi_arapuca_sbnd.fcl:16: the share of photoelectrons (and dark counts) whose pulse is two photoelectrons' (DigiArapucaSBNDAlg.cc:120, 140, 194, 212, 294, 319, 366, 402, 487): amplitude N(2, 2 x 0.099^2), the sum of two (DigiArapucaSBNDAlg.cc:440); one extra, never more",
    "gain": "digi_arapuca_sbnd.fcl:20: ADC at the single photoelectron's peak",
    "dark_rate_hz": "digi_arapuca_sbnd.fcl:15",
    "frontend/sampling_ns": "digi_arapuca_sbnd.fcl:31: the DAPHNE sampling (62.5 MHz)",
@@ -29,7 +30,7 @@
    "frontend/charge_max_pe": "64: the charge histogram's top",
    "ranges": "the bounds of each timing value a fit may reach: lumen:sensor builds its static time grid for them (a value outside is refused); not experiment data. A time spread's width has none here: its range is lumen's derived one (lumen.rules.choices.TIME_SPREAD_REACH)"
   },
-  "warning": "sbndcode v10_26_00 draws the time tables with CLHEP::RandGeneral, in [0, 1) ns; this set reads them in 1 ns bins, as sbnd_pmt does timeTPB. Not modelled: the SiPM cross-talk (digi_arapuca_sbnd.fcl:16: 0.424 of photoelectrons count twice) and the DAPHNE waveform (readout hits)"
+  "warning": "sbndcode v10_26_00 draws the time tables with CLHEP::RandGeneral, in [0, 1) ns; this set reads them in 1 ns bins, as sbnd_pmt does timeTPB. Not modelled: the DAPHNE waveform (readout hits)"
  },
  "qe": {
   "band_edges_nm": [
@@ -2233,7 +2234,8 @@
   "form": "gauss_exp",
   "sigma_pe": 0.099,
   "fraction": 0.0,
-  "tau_pe": 1.0
+  "tau_pe": 1.0,
+  "crosstalk": 0.424
  },
  "gain": 18.0,
  "threshold": null,

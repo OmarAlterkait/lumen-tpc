@@ -10,6 +10,7 @@
    "qe": "digi_arapuca_sbnd.fcl:25, digi_arapuca_sbnd.fcl:26: sbndcode's detection efficiencies, per real photon: sbndcode divides each by ScintPreScale (DigiArapucaSBNDAlg.cc:13, 14, 15) and applies it to the photons Geant4 tracked; it reads direct (VUV) light below the edge, reflected (visible) light above (opDetDigitizerWorker.cc:212, 233, 362, 371); the bands meet at 6.19 eV (200.3 nm), where larsim's PhotonHitConverter files a photon as VUV (above the energy) or visible (LArSoft/larsim v10_22_01 (commit 72d698f8dece3570bd70b20ddfc63eb5544aaae6) larsim/PhotonHitConverter/PhotonHitConverter_module.cc:114, 132)",
    "tts": "SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) OpDetSim/digi_arapuca_sbnd.root TimeXArapucaVUV: the photon time inside the VUV box, read in 1 ns bins, on direct light (DigiArapucaSBNDAlg.cc:118, 192, 289)",
    "charge": "digi_arapuca_sbnd.fcl:33: N(1, 0.099^2) per photoelectron",
+   "charge/crosstalk": "digi_arapuca_sbnd.fcl:16: the share of photoelectrons (and dark counts) whose pulse is two photoelectrons' (DigiArapucaSBNDAlg.cc:120, 140, 194, 212, 294, 319, 366, 402, 487): amplitude N(2, 2 x 0.099^2), the sum of two (DigiArapucaSBNDAlg.cc:440); one extra, never more",
    "gain": "digi_arapuca_sbnd.fcl:20: ADC at the single photoelectron's peak",
    "dark_rate_hz": "digi_arapuca_sbnd.fcl:15",
    "frontend/sampling_ns": "digi_arapuca_sbnd.fcl:31: the DAPHNE sampling (62.5 MHz)",
@@ -28,7 +29,7 @@
    "frontend/charge_max_pe": "64: the charge histogram's top",
    "ranges": "the bounds of each timing value a fit may reach: lumen:sensor builds its static time grid for them (a value outside is refused); not experiment data. A time spread's width has none here: its range is lumen's derived one (lumen.rules.choices.TIME_SPREAD_REACH)"
   },
-  "warning": "sbndcode v10_26_00 draws the time tables with CLHEP::RandGeneral, in [0, 1) ns; this set reads them in 1 ns bins, as sbnd_pmt does timeTPB. Not modelled: the SiPM cross-talk (digi_arapuca_sbnd.fcl:16: 0.424 of photoelectrons count twice) and the DAPHNE waveform (readout hits); the visible light a VUV X-ARAPUCA reads is timed with TimeXArapucaVUV, where sbndcode adds timeTPB (DigiArapucaSBNDAlg.cc:138)"
+  "warning": "sbndcode v10_26_00 draws the time tables with CLHEP::RandGeneral, in [0, 1) ns; this set reads them in 1 ns bins, as sbnd_pmt does timeTPB. Not modelled: the DAPHNE waveform (readout hits); the visible light a VUV X-ARAPUCA reads is timed with TimeXArapucaVUV, where sbndcode adds timeTPB (DigiArapucaSBNDAlg.cc:138)"
  },
  "qe": {
   "band_edges_nm": [
@@ -94,7 +95,8 @@
   "form": "gauss_exp",
   "sigma_pe": 0.099,
   "fraction": 0.0,
-  "tau_pe": 1.0
+  "tau_pe": 1.0,
+  "crosstalk": 0.424
  },
  "gain": 18.0,
  "threshold": null,

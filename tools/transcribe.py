@@ -260,6 +260,7 @@ def sbnd_sets(s):
         cable=alg.at(r"\+ fParams\.CableTime;"),
         tpb=alg.at(r"ttpb = fTimeTPB->fire\(\)"),
         clock=alg.at(r"params\.frequency = clockData\.OpticalClock"),
+        anode=alg.at(r"npe_anode=fPMTGainFluctuationsPtr->GainFluctuation\(ch, npe"),
     )
     per_real = (f"per real photon: sbndcode divides each by ScintPreScale ({cites['eff_div']}) and applies it to the "
                 f"photons Geant4 tracked, ScintYield x ScintPreScale per MeV; ScintPreScale is {s.prescale} "
@@ -274,7 +275,7 @@ def sbnd_sets(s):
         d.update(qe=dict(band_edges_nm=list(s.edges), values=[float(x) for x in eff]), ce=None, efficiency=1.0,
                  t_offset_ns=v["CableTime"], tts=dict(form="gaussian", sigma_ns=round(v["TTS"] / fwhm, 8)),
                  delay=dict(form="table", edges_ns=list(range(len(tpb) + 1)), pdf=[float(x) for x in tpb]),
-                 charge=dict(form="gauss_exp", sigma_pe=round(rel, 6), fraction=0.0, tau_pe=1.0),
+                 charge=dict(form="gauss_exp", sigma_pe=round(rel, 6), fraction=0.0, tau_pe=1.0, crosstalk=0.0),
                  gain=round(v["PMTChargeToADC"] * v["PMTMeanAmplitude"], 6), threshold=None,
                  pulse=dict(form="bigauss", t_peak_ns=v["TransitTime"],
                             sigma_rise_ns=round(v["PMTRiseTime"] / width, 6),
@@ -314,6 +315,8 @@ def sbnd_sets(s):
             **CHOICES,
             "charge/fraction": "0: sbndcode's gain fluctuation is Gaussian only (no exponential part)",
             "charge/tau_pe": "1: unused at fraction 0",
+            "charge/crosstalk": "0: sbndcode simulates no PMT cross-talk: the photoelectrons of a 1 ns bin are "
+            f"one gain fluctuation of their count ({cites['anode']})",
             "frontend/charge_max_pe": "64: the charge histogram's top",
             "ranges": RANGES_CHOICE,
         }
@@ -350,6 +353,8 @@ def xarapuca_sets(s):
         div=xa.at(r"/ fParams\.larProp->ScintPreScale"),
         worker=s.worker.at(r"pdtype == .xarapuca_(vuv|vis)."),
         aux=xa.at(r"auxphotons\[j\]\.Time \+ fTimeTPB->fire\(\)"),
+        ct=xa.at(r"fFlatGen\.fire\(1\.0\) < fParams\.CrossTalk\) nCT = 2"),
+        amp=xa.at(r"fGaussQGen\.fire\(nphotons, std::sqrt\(nphotons\) \* fParams\.AmpFluctuation\)"),
     )
     timing = {
         "sbnd_xarapuca_vuv": (vuv_tts, None, f"{SBND_DATA} OpDetSim/digi_arapuca_sbnd.root TimeXArapucaVUV: the "
@@ -370,7 +375,8 @@ def xarapuca_sets(s):
         d = base(name, SBND_REF, "transcribed", readout="hits")
         d.update(qe=dict(band_edges_nm=list(s.edges), values=list(eff)), ce=None, efficiency=1.0, t_offset_ns=0.0,
                  tts=tts, **({"delay": delay} if delay else {}),
-                 charge=dict(form="gauss_exp", sigma_pe=v["AmpFluctuation"], fraction=0.0, tau_pe=1.0),
+                 charge=dict(form="gauss_exp", sigma_pe=v["AmpFluctuation"], fraction=0.0, tau_pe=1.0,
+                             crosstalk=v["CrossTalk"]),
                  gain=v["ArapucaMeanAmplitude"], threshold=None, dark_rate_hz=v["ArapucaDarkNoiseRate"],
                  frontend=dict(sampling_ns=round(1e3 / v["DaphneFrequency"], 6), unit="ADC",
                                baseline=v["ArapucaBaseline"], noise=v["ArapucaBaselineRMS"], window_ns=0.0,
@@ -387,6 +393,9 @@ def xarapuca_sets(s):
             "tts": tnote,
             **({"delay": tnote} if delay else {}),
             "charge": f"{ln['AmpFluctuation']}: N(1, {v['AmpFluctuation']}^2) per photoelectron",
+            "charge/crosstalk": f"{ln['CrossTalk']}: the share of photoelectrons (and dark counts) whose pulse is "
+            f"two photoelectrons' ({cites['ct']}): amplitude N(2, 2 x {v['AmpFluctuation']}^2), the sum of two "
+            f"({cites['amp']}); one extra, never more",
             "gain": f"{ln['ArapucaMeanAmplitude']}: ADC at the single photoelectron's peak",
             "dark_rate_hz": ln["ArapucaDarkNoiseRate"],
             "frontend/sampling_ns": f"{ln['DaphneFrequency']}: the DAPHNE sampling ({v['DaphneFrequency']:g} MHz)",
@@ -403,8 +412,7 @@ def xarapuca_sets(s):
         }
         d["provenance"]["warning"] = (
             "sbndcode v10_26_00 draws the time tables with CLHEP::RandGeneral, in [0, 1) ns; this set reads them in 1 "
-            f"ns bins, as sbnd_pmt does timeTPB. Not modelled: the SiPM cross-talk ({ln['CrossTalk']}: "
-            f"{v['CrossTalk']} of photoelectrons count twice) and the DAPHNE waveform (readout hits)"
+            "ns bins, as sbnd_pmt does timeTPB. Not modelled: the DAPHNE waveform (readout hits)"
             + ("; the visible light a VUV X-ARAPUCA reads is timed with TimeXArapucaVUV, where sbndcode adds timeTPB "
                f"({cites['aux']})" if name == "sbnd_xarapuca_vuv" else "")
         )  # fmt: skip
