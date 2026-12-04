@@ -64,8 +64,9 @@ apptainer exec lumen-sim_0.2.4.sif env PYTHONPATH=lumen/src:lumen-tpc/src \
 python -m lumen.compare charge icarus --package lumen_tpc --detector-file icarus.lumen --photons-factor 0.1   # a GPU
 ```
 
-The check prints one row per quantity (the total light ratio, per-sensor agreement, timing) with pass, fail or
-reported, and writes its record to `./validation`. The reference goes into `$LUMEN_CACHE/data` (`LUMEN_DATA`), where
+The check prints how many of its rows pass (`charge icarus: 23/23 pass`) and writes the rows (the total light ratio, per-sensor
+agreement, timing, each with its pass, fail or reported) to `validation/charge_icarus.json`;
+`python -m lumen.compare report validation` makes them a Markdown table. The reference goes into `$LUMEN_CACHE/data` (`LUMEN_DATA`), where
 the check finds it. `python -m lumen.compare list --package lumen_tpc` lists every check;
 [the CLI page](https://github.com/OmarAlterkait/lumen/blob/v0.2.4/docs/reference/cli.md) every command.
 

@@ -13,7 +13,7 @@ simulates. Users start at `README.md`.
 | `src/lumen_tpc/larsoft.py`, `dune.py`, `icarus.py` | the recipes (`lumen.convert("lumen_tpc:NAME")`) |
 | `src/lumen_tpc/runs.py` | the run modes: physical, or a reference simulation's settings, for a comparison |
 | `src/lumen_tpc/larsoft_optics.py`, `larsoft_scintillation.py`, `data/` | LArSoft's public LAr and reflector tables |
-| `src/lumen_tpc/gdml/`, `inputs.py` | each detector's inputs (GDML xz, channel maps, ICARUS's optics and PMTs) with source, sha256 and rebuild (`gdml/SOURCES.json`) |
+| `src/lumen_tpc/gdml/` | each detector's inputs (GDML xz, channel maps, ICARUS's optics and PMTs) with source, sha256 and rebuild (`gdml/SOURCES.json`) |
 | `src/lumen_tpc/sensor_values/` | the value sets, `lumen_tpc:<set>`, written by `tools/transcribe.py` and `tools/dune_values.py` |
 | `src/lumen_tpc/references.json`, `sources/` | the reference manifest of the checks (`python -m lumen.compare ... --package lumen_tpc`) and their source configs |
 | `refs/` | how every reference is made; `refs/larsoft/` the optional LArSoft cross-check |
