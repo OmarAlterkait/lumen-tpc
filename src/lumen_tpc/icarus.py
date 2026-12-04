@@ -1,7 +1,7 @@
-"""The recipe for ICARUS: its inputs are given by path at conversion; this package holds their sha256 and provenance.
+"""The recipe for ICARUS, made from its inputs, which ship in this package (``gdml/``) with their sha256 and provenance.
 
-    python tools/icarus_inputs.py icarus_dir     # the three INPUTS files, from public sources at pinned commits
-    path = lumen.convert("lumen_tpc:icarus", out="icarus.lumen", data=icarus_dir)
+    path = lumen.convert("lumen_tpc:icarus", out="icarus.lumen")
+    python tools/icarus_inputs.py icarus_dir     # rebuild the three INPUTS files, from public sources at pinned commits
 
 ``recipe(gdml, inputs)`` refuses to build unless every input is there with its expected sha256 (``INPUTS``). The
 recipe is LArSoft's legacy optical loader read from the inputs, as MicroBooNE's is from LArSoft's public tables:

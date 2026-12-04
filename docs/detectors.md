@@ -21,7 +21,7 @@ print(len(det.params()), "parameters;", len(det.sensor_table().name), "sensors")
 | `sbnd` | SBND (sbndcode's full-simulation GDML) | PMTs and X-ARAPUCAs, counted on entry, in four groups by sbndcode's type: `pmt_coated` (96), `pmt_uncoated` (24), `xarapuca_vuv` (96), `xarapuca_vis` (96) | `lumen_tpc:sbnd_pmt`, `lumen_tpc:sbnd_pmt_uncoated`, `lumen_tpc:sbnd_xarapuca_vuv`, `lumen_tpc:sbnd_xarapuca_vis` (one per group) |
 | `microboone` | MicroBooNE (LArSoft's public optics and scintillation) | the optical-detector discs, counted on entry | `lumen_tpc:microboone_qe` (readout `pe`) |
 | `dune_fd1`, `dune_fd1_1x2x6`, `dune_fd2`, `dune_ndlar` | DUNE's far detectors and ND-LAr, their GDML shipped here: [dune.md](dune.md) | X-ARAPUCAs, ArCLight tiles | `lumen_tpc:dune_*` |
-| `icarus` | ICARUS, from its inputs given by path (never shipped): [icarus.md](icarus.md) | the PMTs of both cryostats | the PMT input |
+| `icarus` | ICARUS, made from its inputs (shipped here): [icarus.md](icarus.md) | the PMTs of both cryostats | the PMT input |
 
 SBND has four modelled groups: read each with `light.group("pmt_coated")` and so on. SBND's LAr scintillates as
 sbndcode's LArProperties give it: LArSoft's standard_properties under sbndcode's opticalproperties_sbnd.fcl, at the
@@ -52,6 +52,14 @@ tables (`data/larsoft_optics_public.json`) from lardataalg's larproperties.fcl. 
 no source gives (fit ranges, the charge histogram's grid, an efficiency or gain of 1) is a stated choice with its
 reason (`provenance.choices`), and the tests check that every field is one or the other. The validation report is
 regenerated after a change to the value sets or the recipes.
+
+What SBND's sets do not take from sbndcode, or leave out, is each set's note (`provenance["warning"]`, read with
+`lumen.sensors.load_model("lumen_tpc:sbnd_pmt").provenance`; a transcribed set's note is not warned at load).
+sbndcode draws the TPB and X-ARAPUCA time tables with CLHEP::RandGeneral, which returns [0, 1) ns, where these sets
+read the tables in ns (1 ns bins); a VUV X-ARAPUCA's visible light is timed with TimeXArapucaVUV, where sbndcode adds
+timeTPB (DigiArapucaSBNDAlg.cc:138). Not modelled: the SiPM cross-talk (digi_arapuca_sbnd.fcl:16: 0.424 of
+photoelectrons count twice) and the DAPHNE waveform. The SPE shapes and gains are sbndcode's defaults, not the
+per-channel calibrations of production. DUNE's sets: [dune.md](dune.md).
 
 ## Overlapping siblings
 

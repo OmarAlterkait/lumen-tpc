@@ -2,7 +2,6 @@
 loads; ICARUS's recipe refuses other inputs, which come from pinned public sources; the run settings (physical, a
 reference's) apply to a run only."""
 
-import json
 import lzma
 import re
 import warnings
@@ -166,14 +165,14 @@ def test_dune_larsoft_run_takes_its_fcl_settings():
     assert "larproperties_dune.fcl" in run.source
 
 
-def test_reference_runs_are_named_and_refused_otherwise(tmp_path):
+def test_reference_runs_are_named_and_refused_otherwise():
+    """A run a detector's records do not name is refused; ICARUS's are in its shipped optics input, read without
+    being given its path."""
     with pytest.raises(ValueError, match="no run 'larsoft'"):
         runs.config("dune_ndlar", "larsoft")
-    with pytest.raises(ValueError, match="pass inputs="):
-        runs.config("icarus", "larsoft")
-    rec = {"runs": {"larsoft": {"lights": ["scintillation"], "scale": {"k": 0.5}, "source": "s"}}}
-    (tmp_path / "o.json").write_text(json.dumps(rec))
-    run = runs.config("icarus", "larsoft", inputs={"optics": tmp_path / "o.json"})
-    assert run.params(_Params({"k": 2.0})) == {"k": 1.0} and run.lights == ("scintillation",)
+    run = runs.config("icarus", "larsoft")
+    key = "materials/LAr/SCINTILLATIONYIELD"
+    assert run.params(_Params({key: 1000.0}))[key] == pytest.approx(73.0)  # ScintPreScale 0.073
+    assert run.lights == ("scintillation",) and "opticalproperties_icarus.fcl" in run.source
     with pytest.raises(ValueError, match="lights"):
         runs.Run("x", ("muons",))

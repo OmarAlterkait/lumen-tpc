@@ -30,7 +30,7 @@ Fixed inputs, not rebuilt (each file's sha256 in the manifest):
 
 `sbnd_larsoft` compares lumen with LArSoft's own full optical simulation of SBND at `sources/sbnd.cfg`'s sources. Nothing
 of LArSoft's run ships with lumen-tpc: its product `larsoft-sbnd-v10_26_00` is user-supplied (`"user_supplied"` in the
-manifest, no release asset, no sha256), and `python -m lumen.compare charge --package lumen_tpc` reports the entry as
+manifest, no release asset, no sha256), and `python -m lumen.compare charge --all --package lumen_tpc` reports the entry as
 skipped until you make it. lumen-sim cannot run LArSoft; you need your own LArSoft install, from CVMFS:
 
 - Fermilab's `fnal-dev-sl7` image (Scientific Linux 7) with `/cvmfs` mounted;

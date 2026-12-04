@@ -18,6 +18,21 @@ from lumen_tpc import DETECTORS, REFERENCES, larsoft
 SETS = ("sbnd_pmt", "sbnd_pmt_uncoated", "microboone_qe", "sbnd_xarapuca_vuv", "sbnd_xarapuca_vis")
 
 
+def test_the_sbnd_sets_load_without_warnings_their_notes_in_their_provenance():
+    """SBND's four transcribed sets warn nothing at load (they did at every lumen.load); what each leaves out of
+    sbndcode stays in its provenance (and docs/detectors.md)."""
+    import warnings
+
+    from lumen.sensors import value_sets
+
+    for name in ("sbnd_pmt", "sbnd_pmt_uncoated", "sbnd_xarapuca_vuv", "sbnd_xarapuca_vis"):
+        d = value_sets.read_values(f"lumen_tpc:{name}")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            m = value_sets.model_from_dict(d)  # not the cached load: every load is checked
+        assert "sbndcode v10_26_00" in m.provenance["warning"]
+
+
 def _load(name):
     return testing.load_value_set(f"lumen_tpc:{name}")
 

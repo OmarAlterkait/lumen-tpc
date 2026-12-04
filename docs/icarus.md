@@ -26,8 +26,8 @@ common mother of both cryostats (360 PMTs).
   in the optics input's `runs` record (with their sources), applied to the run, never to the detector file:
 
 ```python
-from lumen_tpc import GDML_DIR, icarus, runs
-run = runs.config("icarus", "larsoft", inputs={"optics": GDML_DIR / icarus.INPUTS["optics"]["file"]})
+from lumen_tpc import runs
+run = runs.config("icarus", "larsoft")
 params = run.params(det.params())          # the run's values; emit only the lights in run.lights
 ```
 
@@ -101,7 +101,7 @@ The detector file is physical: LAr's full scintillation yield and Cherenkov ligh
 LArSoft/Geant4 output, run with its settings (the run modes above) and emit only `run.lights`:
 
 ```python
-run = runs.config("icarus", "larsoft", inputs={"optics": GDML_DIR / icarus.INPUTS["optics"]["file"]})
+run = runs.config("icarus", "larsoft")
 res = event.compare(det, ev, run.params(det.params()), lights=run.lights, samples=2**18, seed=0)
 ```
 
