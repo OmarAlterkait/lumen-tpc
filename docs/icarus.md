@@ -8,7 +8,7 @@ refuses another file, by name:
 
 ```python
 import lumen
-det = lumen.load(lumen.convert("lumen_tpc:icarus", out="icarus.lumen"))
+det = lumen.load(lumen.convert("lumen_tpc:icarus", out="icarus.lumen", overwrite=True))
 ```
 
 The recipe (`lumen_tpc.icarus`) is LArSoft's legacy optical loader read from those inputs: LAr with LArSoft's tables
@@ -17,6 +17,32 @@ standard_properties in the form `lumen_tpc.larsoft_scintillation` reads for ever
 skin on every volume of each material the optics input lists, every other material opaque, the `volOpDetSensitive`
 shells counted on entry and read by `lumen:sensor` with the PMT input. The detector volume is `volDetEnclosure`, the
 common mother of both cryostats (360 PMTs).
+
+## What ICARUS has, and what it does not
+
+ICARUS's public sources give less than SBND's, and the detector file says only what they give:
+
+- **Photoelectrons only.** ICARUS's PMT value set is one flat efficiency (readout `pe`): `lumen.readout.pe`,
+  `pe_error` and `poisson_nll` work, and `light.mean_arrival_time` gives the mean arrival time. There are no hits,
+  waveforms or time histograms: `pe_density`, `expected_hits`, `expected_waveform` and `sample` refuse, naming
+  readout `pe`.
+- **No channel numbers.** ICARUS's GDML has no copy numbers, so `det.sensor_table().columns` is empty: the sensors
+  are in lumen's placement order (their positions are `det.sensor_table().position`), not ICARUS's OpDet channels. A
+  per-PMT comparison with ICARUS's output needs a map, by position. Notebook 01's last cell reads SBND's `type`
+  column, which ICARUS does not have.
+- **The efficiency is an empirical tune.** The value set's 0.073 is ICARUS's ScintPreScale ("test value, empiric",
+  `opticalproperties_icarus.fcl:76`), which its PMT simulation applies per photon (`pmtsimulation_icarus.fcl:392`,
+  `PMTsimulationAlg.cxx:95`). It is tuned to ICARUS's own light simulation, applied at every wavelength (to Cherenkov
+  light too), and without the run-2 distance survival factors (the set's `provenance.choices`). The set is a recipe
+  input checked by its sha256, not a `lumen_tpc:` value set: load it by path,
+  `lumen.sensors.load_model(lumen_tpc.GDML_DIR / "icarus_pmt.json")`.
+- **The reflectors are SBND's old tables.** ICARUS's fcl says its reflectivities are "stolen from SBND (sbndcode
+  v09_00_00)" and ignored by its fast optical simulation; LArSoft's legacy loader, which the recipe follows, gives a
+  skin only to the materials it names (steel and aluminium). The aluminium skin has no effect: its derivative is
+  exactly 0 at every PMT (section 5).
+- **Absorption** is LArSoft's table, 8000 cm up to 8 eV and 2000 cm from 9 eV (SBND's GDML gives 2000 cm at every
+  energy). Every particle scintillates with LArSoft's muon yield and fast share, as on SBND
+  ([detectors.md](detectors.md)).
 
 ## The two run modes
 
@@ -33,8 +59,9 @@ params = run.params(det.params())          # the run's values; emit only the lig
 
 ## Using ICARUS, step by step
 
-This is for someone who wants to simulate, differentiate or calibrate ICARUS's light with lumen. Everything else in lumen-tpc works for ICARUS as it does for SBND: the notebooks (`notebooks/`, SBND as
-the running example) are the tutorial, and each step below says what differs.
+This is for someone who wants to simulate, differentiate or calibrate ICARUS's light with lumen. The notebooks
+(`notebooks/`, SBND as the running example) are the tutorial; each step below says what differs, and the section
+above what ICARUS does not have.
 
 ### 1. The three inputs
 
@@ -67,7 +94,7 @@ The optics input is one JSON object, which the recipe and `lumen_tpc.runs` read:
 ```python
 import lumen
 
-path = lumen.convert("lumen_tpc:icarus", out="/path/to/work/icarus.lumen")
+path = lumen.convert("lumen_tpc:icarus", out="/path/to/work/icarus.lumen", overwrite=True)
 det = lumen.load(path)
 print(det)
 for line in det.file.report:   # every decision, and the placement check's verdict
@@ -77,7 +104,7 @@ for line in det.file.report:   # every decision, and the placement check's verdi
 As for SBND (notebook 01), the conversion applies lumen's import rules and the recipe's decisions, checks the
 structure and runs the placement check; where the GDML's volumes overlap, the report names the owner lumen gives each
 shared region. ICARUS is large (two cryostats), so its conversion and its first compile take longer than SBND's. The
-sensors, in the order every result uses, are `det.sensor_table()`.
+sensors, in the order every result uses, are `det.sensor_table()` (positions only: no channel column).
 
 ### 3. Simulate light
 
@@ -108,18 +135,41 @@ res = event.compare(det, ev, run.params(det.params()), lights=run.lights, sample
 `event.compare` needs the event's Geant4 hits as well as its steps (notebook 02). This package's reference manifest
 validates ICARUS as it does the other detectors, against Geant4 on its overlap-free export (`icarus-g4ref-export`, 128
 nm point sources in `sources/icarus.cfg`): the charge check (`python -m lumen.compare charge icarus --package
-lumen_tpc`), with its timing, the geometry, gradient and MC-gate checks, A comparison with ICARUS's own LArSoft output is yours to make and keep.
+lumen_tpc`), with its timing, and the geometry, gradient and MC-gate checks. A comparison with ICARUS's own LArSoft
+output is yours to make and keep.
 
 ### 5. Derivatives and calibration
 
 Every optical number of the detector file is a parameter (`det.params()`; `p.explain(key)` says where its value came
 from). Notebooks 03 and 04 show derivatives of a run by each parameter, checked against finite differences, and a
-calibration of LAr's optics by gradient steps and by Fisher scoring. On ICARUS, load `icarus.lumen` in their place of
-`sbnd.lumen` and take the keys from ICARUS's detector: `materials/LAr/ABSLENGTH` and `materials/LAr/RAYLEIGH` are
-the same, but SBND's reflector `surfaces/Surface_vm2000/REFLECTIVITY` is ICARUS's `surfaces/reflector:<material>/
-REFLECTIVITY`, one per material of the optics input (`[k for k in det.params() if k.startswith("surfaces/")]`) and
-their events are SBND's, so give your own sources. The family's gradient check (`python -m lumen.compare
-gradients`) runs the entries of this package's reference manifest, ICARUS's among them.
+calibration of LAr's optics by gradient steps and by Fisher scoring. On ICARUS, load `icarus.lumen` in place of
+`sbnd.lumen`, put the flash in ICARUS's argon (the first source of `sources/icarus.cfg` below) and fit parameters that
+one flash can tell apart. ICARUS's reflector keys are `surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY` and
+`surfaces/reflector:ALUMINUM_Al/REFLECTIVITY` (SBND's `surfaces/Surface_vm2000/REFLECTIVITY` has no ICARUS
+counterpart). Measured with lumen 0.2.4 at that flash (1e8 photons at 128 nm, 2^20 samples; the Cramér-Rao bound
+per factor, notebook 03):
+
+| Parameters | Bound per factor | Correlation |
+|---|---|---|
+| RAYLEIGH, ABSLENGTH, steel reflector | 0.94 %, 14.8 %, 42 % | ABSLENGTH with the steel reflector -0.996 |
+| the same, from the five sources of `icarus.cfg` | 0.43 %, 3.0 %, 7.2 % | -0.973 |
+| RAYLEIGH, ABSLENGTH | 0.87 %, 1.27 % | -0.15 |
+| RAYLEIGH, steel reflector | 0.88 %, 3.6 % | -0.18 |
+
+Absorption and the steel reflector both take light away on its way to the PMTs, in nearly the same proportions at
+every PMT, so one flash, or five, cannot tell them apart: fit RAYLEIGH with one of them and keep the other fixed. The
+aluminium reflector has no effect: its derivative is exactly 0 at every PMT (no photon that reaches a PMT has met
+it), so leave it out. A closure fit of RAYLEIGH and ABSLENGTH as notebook 04 makes it (`tools.fit`, data from
+truth (0.9, 1.1), started at 1) gave 0.907 ± 0.012 and 1.093 ± 0.022 in 10 Fisher steps:
+
+```python
+RAY, ABS = "materials/LAr/RAYLEIGH", "materials/LAr/ABSLENGTH"
+flash = lumen.sources.Point((-2.844, -0.234, -4.475), n_photons=1e8, lam=128.0)   # sources/icarus.cfg, the first
+space = tools.Space(p0, factors=[RAY, ABS])
+```
+
+Notebook 00 and section 1 of notebook 02 use SBND's Geant4 events: give ICARUS your own. The family's gradient check
+(`python -m lumen.compare gradients`) runs the entries of this package's reference manifest, ICARUS's among them.
 
 ### 6. Another version of the inputs
 
