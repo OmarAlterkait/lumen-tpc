@@ -30,7 +30,8 @@ def test_the_sbnd_sets_load_without_warnings_their_notes_in_their_provenance():
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             m = value_sets.model_from_dict(d)  # not the cached load: every load is checked
-        assert "sbndcode v10_26_00" in m.provenance["warning"]
+        # the note says where the set departs from sbndcode; the version it departs from is the set's source
+        assert "sbndcode" in m.provenance["warning"] and "sbndcode v10_26_00" in m.provenance["source"]
 
 
 def _load(name):
