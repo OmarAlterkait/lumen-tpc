@@ -59,7 +59,7 @@ python -c 'import lumen; lumen.convert("lumen_tpc:icarus", out="icarus.lumen", o
 apptainer pull docker://ghcr.io/omaralterkait/lumen-sim:0.2.4      # 4.9 GB, once
 git clone --branch v0.2.4 https://github.com/OmarAlterkait/lumen.git
 git clone --branch v0.2.4 https://github.com/OmarAlterkait/lumen-tpc.git
-apptainer exec lumen-sim_0.2.4.sif env PYTHONPATH=lumen/src:lumen-tpc/src \
+apptainer exec -B $LUMEN_CACHE lumen-sim_0.2.4.sif env PYTHONPATH=lumen/src:lumen-tpc/src \
     python -m lumen.compare reference build icarus-g4ref-export --package lumen_tpc --chunks 0-99 --jobs $(nproc)
 python -m lumen.compare charge icarus --package lumen_tpc --detector-file icarus.lumen --photons-factor 0.1   # a GPU
 ```
