@@ -4,7 +4,7 @@
  "name": "sbnd_pmt",
  "readout": "waveform",
  "provenance": {
-  "source": "SBNSoftware/sbndcode v10_26_00 (commit b21d990d4e60e30118d462f1bd303a94bfdf0a37) (https://github.com/SBNSoftware/sbndcode/tree/b21d990d4e60e30118d462f1bd303a94bfdf0a37): sbndcode/OpDetSim/{digi_pmt_sbnd.fcl, digi_arapuca_sbnd.fcl, DigiPMTSBNDAlg.cc, DigiPMTSBNDAlg.hh, DigiArapucaSBNDAlg.cc, opDetDigitizerWorker.cc}, sbndcode/Utilities/detectorclocks_sbnd.fcl, sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl, sbndcode/Calibration/configurations/calibration_database_PDS_TagSets_sbnd.fcl; SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) (https://github.com/SBNSoftware/sbnd_data/tree/8f3deb61ebe4ea61fa09e8b5721394be64ed1c63): OpDetSim/digi_pmt_sbnd_v2int0.root, OpDetSim/digi_arapuca_sbnd.root, CalibrationDatabase/pds_calibration.db; LArSoft/larsim v10_22_01 (commit 72d698f8dece3570bd70b20ddfc63eb5544aaae6) (https://github.com/LArSoft/larsim/tree/72d698f8dece3570bd70b20ddfc63eb5544aaae6): larsim/PhotonHitConverter/PhotonHitConverter_module.cc",
+  "source": "SBNSoftware/sbndcode v10_26_00 (commit b21d990d4e60e30118d462f1bd303a94bfdf0a37) (https://github.com/SBNSoftware/sbndcode/tree/b21d990d4e60e30118d462f1bd303a94bfdf0a37): sbndcode/OpDetSim/{digi_pmt_sbnd.fcl, digi_arapuca_sbnd.fcl, DigiPMTSBNDAlg.cc, DigiPMTSBNDAlg.hh, DigiArapucaSBNDAlg.cc, opDetDigitizerWorker.cc, PMTAlg/pmtgainfluctuations_config.fcl, PMTAlg/pmtnonlinearity_config.fcl, PMTAlg/PMTNonLinearityTF1ChannelByChannel_tool.cc}, sbndcode/Utilities/detectorclocks_sbnd.fcl, sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl, sbndcode/Calibration/configurations/calibration_database_PDS_TagSets_sbnd.fcl; SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) (https://github.com/SBNSoftware/sbnd_data/tree/8f3deb61ebe4ea61fa09e8b5721394be64ed1c63): OpDetSim/digi_pmt_sbnd_v2int0.root, OpDetSim/digi_arapuca_sbnd.root, CalibrationDatabase/pds_calibration.db; LArSoft/larsim v10_22_01 (commit 72d698f8dece3570bd70b20ddfc63eb5544aaae6) (https://github.com/LArSoft/larsim/tree/72d698f8dece3570bd70b20ddfc63eb5544aaae6): larsim/PhotonHitConverter/PhotonHitConverter_module.cc",
   "status": "transcribed",
   "fields": {
    "qe": "digi_pmt_sbnd.fcl:38, digi_pmt_sbnd.fcl:39: sbndcode's detection efficiencies, per real photon: sbndcode divides each by ScintPreScale (DigiPMTSBNDAlg.cc:13, 14, 15) and applies it to the photons Geant4 tracked, ScintYield x ScintPreScale per MeV; ScintPreScale is 0.0392 (opticalproperties_sbnd.fcl:33), set equal to the largest efficiency (the coated tube's VUV one), so that efficiency becomes 1 per tracked photon; a coated tube: PMTCoatedVUVEff on direct (VUV) light below the edge, PMTCoatedVISEff on reflected (visible) light above (DigiPMTSBNDAlg.cc:302, 306, 319, 323, 437, 458); the bands meet at 6.19 eV (200.3 nm), where larsim's PhotonHitConverter files a photon as VUV (above the energy) or visible (LArSoft/larsim v10_22_01 (commit 72d698f8dece3570bd70b20ddfc63eb5544aaae6) larsim/PhotonHitConverter/PhotonHitConverter_module.cc:114, 132)",
@@ -12,6 +12,8 @@
    "tts": "digi_pmt_sbnd.fcl:22: TTS, a FWHM; Gaussian sigma = FWHM / 2.0 sqrt(2.0 ln 2.0) (DigiPMTSBNDAlg.hh:158)",
    "delay": "SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) OpDetSim/digi_pmt_sbnd_v2int0.root timeTPB (digi_pmt_sbnd.fcl PMTDataFile): the TPB emission time in 1 ns bins, drawn for every PMT photon (DigiPMTSBNDAlg.cc:248, 308, 325, 385, 446, 467)",
    "charge": "SBNSoftware/sbnd_data v01_42_00 (commit 8f3deb61ebe4ea61fa09e8b5721394be64ed1c63) CalibrationDatabase/pds_calibration.db, table pds_calibration_data at tag v3r1 (iov 4; calibration_database_PDS_TagSets_sbnd.fcl:13, 14): the mean of spe_amp_std / spe_amp over its 103 calibrated channels (reconstruct_channel): PMTGaussianGainFluctuation, N(1, (spe_amp_std / spe_amp)^2) per photoelectron",
+   "charge/fraction": "0: digi_pmt_sbnd.fcl:48: GaussianGainFluctuations, tool PMTGaussianGainFluctuation (pmtgainfluctuations_config.fcl:22): a Gaussian gain fluctuation only (no exponential part)",
+   "charge/crosstalk": "0: no cross-talk in digi_pmt_sbnd.fcl, no cross-talk in DigiPMTSBNDAlg.cc: the photoelectrons of a 1 ns bin are one gain fluctuation of their count (DigiPMTSBNDAlg.cc:544)",
    "gain": "digi_pmt_sbnd.fcl:15 x digi_pmt_sbnd.fcl:13: ADC at the single photoelectron's peak",
    "pulse": "digi_pmt_sbnd.fcl:14, digi_pmt_sbnd.fcl:11, digi_pmt_sbnd.fcl:12: the ideal single photoelectron, two half-Gaussians about the transit time, each sigma its 10-90 % time / sqrt(2.0) (sqrt(-ln 0.1) - sqrt(-ln 0.9)) (DigiPMTSBNDAlg.cc:85, 86)",
    "dark_rate_hz": "digi_pmt_sbnd.fcl:35",
@@ -22,15 +24,14 @@
   "choices": {
    "efficiency": "1: no per-sensor scale beyond the detection efficiency in qe",
    "frontend/charge_scale": "1: the charge in units of the single photoelectron",
-   "frontend/charge_noise_pe": "0: no charge noise beyond the single photoelectron's spread (charge)",
-   "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit)",
-   "frontend/charge_step_pe": "0.25: the charge histogram's step, a quarter of a photoelectron",
-   "charge/fraction": "0: sbndcode's gain fluctuation is Gaussian only (no exponential part)",
+   "frontend/charge_noise_pe": "0: no charge noise beyond the single photoelectron's spread (charge): the digitiser's baseline noise (frontend/noise, per sample) reaches a hit's charge only through a hit finder's integration, which is downstream of the simulation and not transcribed",
+   "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit): the digitiser writes waveforms and has no window; hits are formed downstream by a hit finder, not transcribed",
+   "frontend/charge_step_pe": "0.25: the charge lattice's step, a quarter of a photoelectron (lumen's numerics; the simulation has no charge grid)",
    "charge/tau_pe": "1: unused at fraction 0",
    "frontend/charge_max_pe": "64: the charge histogram's top",
    "ranges": "the bounds of each timing value a fit may reach: lumen:sensor builds its static time grid for them (a value outside is refused); not experiment data. A time spread's width has none here: its range is lumen's derived one (lumen.rules.choices.TIME_SPREAD_REACH)"
   },
-  "warning": "sbndcode v10_26_00 adds the TPB time in [0, 1) ns (CLHEP::RandGeneral of the table); this set uses the table in ns; production SPE shapes and gains are per-channel calibrations, not these defaults"
+  "warning": "sbndcode draws the TPB re-emission time (timeTPB) with CLHEP::RandGeneral, whose fire() is in [0, 1), and adds it as ns (DigiPMTSBNDAlg.cc:58, 248, 308, 325, 385, 446, 467): its time is within 1 ns; this set reads the table in its 1 ns bins, the physical time (mean 30.24 ns, to 1000 ns), so its photons are later than sbndcode's by that. Not modelled: the PMT non-linearity (digi_pmt_sbnd.fcl:52: PMTNonLinearityTF1ChannelByChannel): from 100 photoelectrons within 5 ns on a tube (pmtnonlinearity_config.fcl:22, 21; PMTNonLinearityTF1ChannelByChannel_tool.cc:119) each 1 ns bin's photoelectrons are scaled by 1 / sqrt(1 + (x / PEsat)^alpha) (pmtnonlinearity_config.fcl:20), saturating at 7000; PEsat and alpha per channel (PMTNonLinearityTF1ChannelByChannel_tool.cc:96, 97; pds_calibration.db: PEsat 246 pe (130-400), alpha 1.91): a loss of 9 % (2-23 %) at 100 pe, rising above; production SPE shapes and gains are per-channel calibrations, not these defaults"
  },
  "qe": {
   "band_edges_nm": [
@@ -2060,7 +2061,8 @@
   "form": "gauss_exp",
   "sigma_pe": 0.418114,
   "fraction": 0.0,
-  "tau_pe": 1.0
+  "tau_pe": 1.0,
+  "crosstalk": 0.0
  },
  "gain": -23.373,
  "threshold": null,

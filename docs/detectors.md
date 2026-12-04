@@ -55,11 +55,34 @@ regenerated after a change to the value sets or the recipes.
 
 What SBND's sets do not take from sbndcode, or leave out, is each set's note (`provenance["warning"]`, read with
 `lumen.sensors.load_model("lumen_tpc:sbnd_pmt").provenance`; a transcribed set's note is not warned at load).
-sbndcode draws the TPB and X-ARAPUCA time tables with CLHEP::RandGeneral, which returns [0, 1) ns, where these sets
-read the tables in ns (1 ns bins); a VUV X-ARAPUCA's visible light is timed with TimeXArapucaVUV, where sbndcode adds
-timeTPB (DigiArapucaSBNDAlg.cc:138). Not modelled: the SiPM cross-talk (digi_arapuca_sbnd.fcl:16: 0.424 of
-photoelectrons count twice) and the DAPHNE waveform. The SPE shapes and gains are sbndcode's defaults, not the
-per-channel calibrations of production. DUNE's sets: [dune.md](dune.md).
+DUNE's sets: [dune.md](dune.md).
+
+### SBND's value sets against sbndcode's digitisation
+
+Each set's `provenance.warning` states these, with their sbndcode v10_26_00 lines, as `tools/transcribe.py` writes them:
+
+- **Re-emission and box times.** sbndcode draws the TPB re-emission time (`timeTPB`) and the VUV X-ARAPUCA box time
+  (`TimeXArapucaVUV`) with `CLHEP::RandGeneral`, whose `fire()` returns a value in [0, 1). It adds that value as ns
+  (`DigiPMTSBNDAlg.cc:58, 248`; `DigiArapucaSBNDAlg.cc:45, 50, 118, 138, 210`), so in sbndcode both times are under
+  1 ns.
+  - lumen's sets keep the physical tables, read in their 1 ns bins.
+  - Their photons are later than sbndcode's: by the TPB time on PMTs and visible X-ARAPUCAs (mean 30.2 ns, a tail to
+    1 µs), and by the box time on VUV X-ARAPUCAs (mean 3.5 ns, to 20 ns).
+  - This matters for timing compared with sbndcode's digitised output. It does not matter against Geant4 or LArSoft's
+    SimPhotons, which have neither time.
+  - A VUV X-ARAPUCA's visible light is timed with the box time in sbndcode, not the TPB time
+    (`DigiArapucaSBNDAlg.cc:138`).
+- **SiPM cross-talk** (X-ARAPUCA). A photoelectron (or dark count) counts as two with the probability
+  `digi_arapuca_sbnd.fcl` sets, as one extra photoelectron's charge and never more (`DigiArapucaSBNDAlg.cc:120, 440`).
+  It is the SPE's `crosstalk` field; the PMTs have none.
+- **PMT non-linearity**, not modelled. From 100 photoelectrons within 5 ns on one tube, sbndcode scales each 1 ns
+  bin's photoelectrons by 1 / sqrt(1 + (x / PEsat)^alpha), with PEsat and alpha per channel from its calibration
+  database (`digi_pmt_sbnd.fcl:52`, `PMTAlg/pmtnonlinearity_config.fcl`). That is a 9 % loss at 100 photoelectrons on
+  average (2–23 % by channel), rising above.
+- **Hits.** sbndcode's digitisers write waveforms; hits come from a hit finder downstream, which is not transcribed. A
+  hits set's zero window and zero charge noise are therefore stated choices.
+- **Not modelled either:** the DAPHNE waveform; the SPE shapes and gains are sbndcode's defaults, not the per-channel
+  calibrations of production.
 
 ## Overlapping siblings
 
