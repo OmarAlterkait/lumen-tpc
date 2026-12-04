@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
+from lumen.sensors.value_sets import skeleton
 from lumen.units import wavelength_of
 
 SBNDCODE = "SBNSoftware/sbndcode v10_26_00 (commit b21d990d4e60e30118d462f1bd303a94bfdf0a37)"
@@ -204,16 +205,6 @@ def number(token):
         return float(token)
 
 
-def base(name, source, status, readout="hits"):
-    return dict(
-        schema="lumen-sensor-values/1",
-        model="lumen:sensor",
-        name=name,
-        readout=readout,
-        provenance=dict(source=source, status=status, fields={}, choices={}),
-    )
-
-
 class Sbnd:
     """sbndcode's, sbnd_data's and larsim's files, and the numbers read from them that more than one set uses."""
 
@@ -358,7 +349,7 @@ def sbnd_sets(s):
         ("sbnd_pmt", (v["PMTCoatedVUVEff_tpc0"], v["PMTCoatedVISEff_tpc0"])),
         ("sbnd_pmt_uncoated", (0.0, v["PMTUncoatedEff_tpc0"])),
     ):
-        d = base(name, SBND_REF, "transcribed", readout="waveform")
+        d = skeleton(name, SBND_REF, "transcribed", readout="waveform")
         d.update(qe=dict(band_edges_nm=list(s.edges), values=[float(x) for x in eff]), ce=None, efficiency=1.0,
                  t_offset_ns=v["CableTime"], tts=dict(form="gaussian", sigma_ns=round(v["TTS"] / fwhm, 8)),
                  delay=dict(form="table", edges_ns=list(range(len(tpb) + 1)), pdf=[float(x) for x in tpb]),
@@ -469,7 +460,7 @@ def xarapuca_sets(s):
         ("sbnd_xarapuca_vis", (0.0, v["XArapucaVISEff"])),
     ):
         tts, delay, tnote = timing[name]
-        d = base(name, SBND_REF, "transcribed", readout="hits")
+        d = skeleton(name, SBND_REF, "transcribed", readout="hits")
         d.update(qe=dict(band_edges_nm=list(s.edges), values=list(eff)), ce=None, efficiency=1.0, t_offset_ns=0.0,
                  tts=tts, **({"delay": delay} if delay else {}),
                  charge=dict(form="gauss_exp", sigma_pe=v["AmpFluctuation"], fraction=0.0, tau_pe=1.0,
@@ -523,9 +514,9 @@ def microboone_set(fcl, chconfig):
     if len(qe) != 1:
         raise ValueError(f"pmtconfig_microboone.fcl QE: {sorted(qe)} on the PMT channels (want one value)")
     div = Text(chconfig).at(r"tmp_float_params\.at\( kQE \)\[i\] /=\s*LarProp->ScintPreScale\(\)")
-    d = base("microboone_qe", f"{UBEVT} ({github(UBEVT)}): ubevt/Utilities/pmtconfig_microboone.fcl; {UBSIM} "
-             f"({github(UBSIM)}): ubsim/OpticalDetectorSim/UBOpticalChConfig.cc", "transcribed",
-             readout="pe")  # fmt: skip
+    d = skeleton("microboone_qe", f"{UBEVT} ({github(UBEVT)}): ubevt/Utilities/pmtconfig_microboone.fcl; {UBSIM} "
+                 f"({github(UBSIM)}): ubsim/OpticalDetectorSim/UBOpticalChConfig.cc", "transcribed",
+                 readout="pe")  # fmt: skip
     d.update(
         qe=dict(band_edges_nm=[], values=[qe.pop()]),  # one QE at every wavelength
         ce=None,

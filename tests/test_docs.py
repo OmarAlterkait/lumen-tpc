@@ -16,11 +16,17 @@ def test_the_detectors_page_runs(tmp_path, monkeypatch):
 
 
 def test_the_version_needs_no_installed_metadata():
-    """``lumen_tpc.__version__`` is the release (the one pyproject.toml builds), and notebook 02 reads it and lumen's
-    ``__version__``, not the installed metadata: a checkout on PYTHONPATH (the lumen image) has none."""
+    """``lumen_tpc.__version__`` is the release (the one pyproject.toml builds), and the reference build
+    commands notebook 02 prints read it and lumen's ``__version__``, not the installed metadata: a checkout on
+    PYTHONPATH (the lumen image) has none."""
     from importlib.metadata import version
 
+    import lumen
     import lumen_tpc
+    from lumen.compare import references
 
     assert lumen_tpc.__version__ == version("lumen-tpc")
+    commands = references.build_commands(["a", "b"], "lumen_tpc", "0-9")
+    assert f"--branch v{lumen_tpc.__version__} https://github.com/OmarAlterkait/lumen-tpc.git" in commands
+    assert f"lumen-sim:{lumen.__version__}" in commands and "--package lumen_tpc --chunks 0-9" in commands
     assert "importlib.metadata" not in (ROOT / "notebooks/02_compare_geant4.ipynb").read_text()

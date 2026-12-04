@@ -127,29 +127,10 @@ def _band_edges(m):
     return m.axis("wavelength").edges[1:-1]
 
 
-def _numbered(d):
-    """The value set's fields a source or a choice must account for: every non-null top-level field, and each
-    numeric field of the front end."""
-    skip = {"schema", "model", "name", "readout", "provenance", "frontend"}
-    out = {k for k, v in d.items() if k not in skip and v is not None}
-    return out | {f"frontend/{k}" for k, v in d["frontend"].items() if not isinstance(v, str)}
-
-
 @pytest.mark.parametrize("name", SETS)
-def test_every_number_has_a_source_or_is_a_stated_choice(name):
-    """Each field is either transcribed (provenance.fields: file:line) or a stated choice of this package
-    (provenance.choices: the value and its reason), never both and never neither."""
-    import json
-    from importlib import resources
-
-    d = json.loads((resources.files("lumen_tpc") / "sensor_values" / f"{name}.json").read_text())
-    fields, choices = d["provenance"]["fields"], d["provenance"]["choices"]
-    assert not set(fields) & set(choices)
-    assert _numbered(d) <= set(fields) | set(choices), _numbered(d) - set(fields) - set(choices)
-
-
-@pytest.mark.parametrize("name", SETS)
-def test_shipped_set_loads_with_provenance(name):
+def test_shipped_set_loads_each_number_sourced(name):
+    """Each set loads with its provenance; each number is transcribed (provenance.fields) or a stated choice
+    (provenance.choices), never both and never neither (lumen.testing.check_value_set)."""
     testing.check_value_set(f"lumen_tpc:{name}")
 
 
@@ -410,7 +391,7 @@ def test_every_input_is_checked_by_one_rule(tmp_path):
     """Every file a conversion reads has a sha256 this package records (SBND's pds_mapping as its GDML, both shipped in
     gdml/ with SOURCES.json); another file is refused before anything reads it."""
     import lumen_tpc
-    from lumen_tpc import inputs
+    from lumen import inputs
 
     d = tmp_path / "gdml"
     d.mkdir()

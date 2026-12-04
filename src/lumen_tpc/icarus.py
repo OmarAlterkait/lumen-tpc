@@ -3,8 +3,9 @@
     path = lumen.convert("lumen_tpc:icarus", out="icarus.lumen")
     python tools/icarus_inputs.py icarus_dir     # rebuild the three INPUTS files, from public sources at pinned commits
 
-``recipe(gdml, inputs)`` refuses to build unless every input is there with its expected sha256 (``INPUTS``). The
-recipe is LArSoft's legacy optical loader read from the inputs, as MicroBooNE's is from LArSoft's public tables:
+``ICARUS(gdml, inputs)`` (a ``lumen.MadeRecipe``) refuses to build unless every input is there with its expected sha256
+(``INPUTS``). The recipe is LArSoft's legacy optical loader read from the inputs, as MicroBooNE's is from LArSoft's
+public tables:
 
 - LAr takes LArSoft's tables (``lumen_tpc.larsoft_optics``) and LArSoft's scintillation at its physical yield
   under ICARUS's fcl, from the ``optics`` input's ``lar`` record (``lumen_tpc.larsoft_scintillation``, the one rule
@@ -25,9 +26,9 @@ from pathlib import Path
 
 import numpy as np
 
-from lumen import Recipe, SensorGroup
+from lumen import MadeRecipe, Recipe, SensorGroup
 from lumen.format import schema
-from lumen_tpc import inputs as checked
+from lumen.inputs import require
 from lumen_tpc import larsoft_optics
 from lumen_tpc.larsoft_scintillation import lar_scintillation
 
@@ -57,24 +58,14 @@ INPUTS = {
 }  # fmt: skip
 
 
-@dataclasses.dataclass(frozen=True)
-class InputRecipe(Recipe):
-    """A recipe whose sensor values are one of its inputs: called with the input paths, it checks them (sha256) and
-    returns the recipe that reads them; as it stands its group has no model (no value set yet)."""  # noqa: D205, D209
-
-    def __call__(self, gdml, inputs: dict) -> Recipe:
-        """Return the recipe for the given input paths, refusing unless each is there with its expected sha256."""
-        return recipe(gdml, inputs)
-
-
-def recipe(gdml, inputs: dict) -> Recipe:
-    """Return ICARUS's recipe for the given input paths, refusing unless each is there with its expected sha256."""
+def made(base: Recipe, gdml, inputs: dict) -> Recipe:
+    """Return ICARUS's recipe for the given input paths (each defaults to its ``INPUTS`` name beside the GDML),
+    refusing unless each is there with its expected sha256: its group read with the ``pmt`` input."""  # noqa: D205, D209
     paths = {"gdml": Path(gdml)} | {k: Path(inputs[k]) if k in inputs else Path(gdml).parent / INPUTS[k]["file"]
                                     for k in ("optics", "pmt")}  # fmt: skip
-    checked.require({k: (p, INPUTS[k]["sha256"], INPUTS[k]["source"]) for k, p in paths.items()})
-    group = SensorGroup("pmt", rule="any_entry", lv=SENSOR_LV, values=str(paths["pmt"]))
-    return Recipe(name="icarus", detector_volume=DETECTOR_VOLUME, groups=(group,), decisions=(icarus_optics,),
-                  inputs=("optics", "pmt"))  # fmt: skip
+    require({k: (p, INPUTS[k]["sha256"], INPUTS[k]["source"]) for k, p in paths.items()})
+    groups = tuple(dataclasses.replace(g, values=str(paths["pmt"])) for g in base.groups)
+    return dataclasses.replace(base, groups=groups)
 
 
 def icarus_optics(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
@@ -109,6 +100,7 @@ def icarus_optics(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
     return dataclasses.replace(df, materials=mats, surfaces=surfaces, skins=tuple(skins), report=tuple(rep))
 
 
-ICARUS = InputRecipe(name="icarus", detector_volume=DETECTOR_VOLUME,
-                     groups=(SensorGroup("pmt", rule="any_entry", lv=SENSOR_LV),), decisions=(icarus_optics,),
-                     inputs=("optics", "pmt"))  # fmt: skip
+# as it stands its group has no value set: the pmt input is its value set, read when the recipe is made (``made``)
+ICARUS = MadeRecipe(Recipe(name="icarus", detector_volume=DETECTOR_VOLUME,
+                           groups=(SensorGroup("pmt", rule="any_entry", lv=SENSOR_LV),), decisions=(icarus_optics,),
+                           inputs=("optics", "pmt")), made)  # fmt: skip
