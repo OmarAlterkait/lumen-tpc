@@ -47,7 +47,9 @@ pytest tests/test_notebooks.py                       # on a GPU: the five notebo
   `../lumen/tools/ci/local.sh`.
 - **Results are bitwise.** A change to a recipe, a value set or an input that is meant to keep outputs identical must
   keep them bit for bit: the MC gate, `python -m lumen.compare gate --package lumen_tpc` (run by lumen's `tools/ci/gpu.sh
-  ../lumen-tpc` on a GPU), compares this tree with the last release on the same GPU. A change meant to move results fails
+  ../lumen-tpc` on a GPU), compares this tree and lumen's with the last release of both (each side runs
+  from its own trees: a release that follows a lumen API change is gated too) on the same GPU; it needs the release
+  tags in both clones (`git fetch --tags`). A change meant to move results fails
   it by design; it is validated by the charge and gradient checks and the validation report regenerated
   (`docs/validation-report.md`, lumen's `tools/validation/reports.sh`).
 - Every number in a value set or input cites its source (`provenance`); the tests check it. Value sets and inputs are written by

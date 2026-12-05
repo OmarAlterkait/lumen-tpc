@@ -38,6 +38,13 @@ def work(tmp_path_factory):
     return path
 
 
+def test_the_test_process_leaves_the_gpu_to_the_notebooks():
+    """Each notebook's kernel is a process of its own on the same GPU: the test process takes device memory as it needs
+    it (``lumen.testing.pytest_configure``, from conftest.py), not JAX's 75 % at its first operation (an in-process
+    test before them left notebook 03 out of memory on an 11 GB GPU)."""
+    assert os.environ.get("XLA_PYTHON_CLIENT_PREALLOCATE") == "false"
+
+
 def test_notebooks_are_committed_without_outputs():
     testing.check_notebooks_clean(NOTEBOOKS)
 
