@@ -163,7 +163,8 @@ MicroBooNE Geant4 on the export sees 0.792 of the light Geant4 on the original s
 ## Validation summary (0.2.3)
 
 Every gated row of the 0.2.3 checks (charge, Geant4 events, geometry and gradients; lumen 0.2.3, lumen-sim 0.2.3)
-passes, 260 of 260: the numbers are in [validation-report.md](validation-report.md).
+passes, 260 of 260 (MicroBooNE's and ICARUS's rows rerun on the GDML each one's simulation loads): the numbers
+are in [validation-report.md](validation-report.md).
 
 ## Comparisons
 
