@@ -19,7 +19,7 @@ print(len(det.params()), "parameters;", len(det.sensor_table().name), "sensors")
 | Name | Detector | Sensors | PMT values (sensor model `lumen:sensor`) |
 |---|---|---|---|
 | `sbnd` | SBND (sbndcode's full-simulation GDML) | PMTs and X-ARAPUCAs, counted on entry, in four groups by sbndcode's type: `pmt_coated` (96), `pmt_uncoated` (24), `xarapuca_vuv` (96), `xarapuca_vis` (96) | `lumen_tpc:sbnd_pmt`, `lumen_tpc:sbnd_pmt_uncoated`, `lumen_tpc:sbnd_xarapuca_vuv`, `lumen_tpc:sbnd_xarapuca_vis` (one per group) |
-| `microboone` | MicroBooNE (LArSoft's public optics and scintillation) | the optical-detector discs, counted on entry | `lumen_tpc:microboone_qe` (readout `pe`) |
+| `microboone` | MicroBooNE (LArSoft's public optics and scintillation) | the optical-detector discs, counted on entry (30 in the shipped GDML; below) | `lumen_tpc:microboone_qe` (readout `pe`) |
 | `dune_fd1`, `dune_fd1_1x2x6`, `dune_fd2`, `dune_ndlar` | DUNE's far detectors and ND-LAr, their GDML shipped here: [dune.md](dune.md) | X-ARAPUCAs, ArCLight tiles | `lumen_tpc:dune_*` |
 | `icarus` | ICARUS, made from its inputs (shipped here): [icarus.md](icarus.md) | the PMTs of both cryostats | the PMT input |
 
@@ -33,15 +33,20 @@ LAr's 1.3 µs slow scintillation time constants); `lumen.simulate(..., gate=(sta
 SBND's GDML gives its scintillation in Geant4 10's keys (FASTCOMPONENT, YIELDRATIO, ...); the recipe replaces them
 with the keys above. MicroBooNE's GDML has none: its LAr scintillates as MicroBooNE's Geant4 jobs give it
 (uboonecode standard_g4_uboone.fcl: ubevt services_microboone_simulation.fcl's microboone_g4_services over
-standard_properties): 40000 photons/MeV, the muon's fast share 0.23 (ScintByParticleType true), time constants 6 ns and
-1590 ns. Its ScintPreScale 0.0093 and Cherenkov switch (off) are settings of MicroBooNE's run, not of the detector:
+standard_properties): 40000 photons/MeV, the muon's fast share 0.23, time constants 6 ns and 1590 ns. Those are the
+muon's; MicroBooNE's jobs set ScintByParticleType true with a yield per particle (electron 33333, proton 32000, alpha
+28000 photons/MeV; `services_microboone_simulation.fcl:91-103`), which its legacy LArG4 reads (larsim's default
+calculator, `ISCalculationSeparate.cxx:128-186`). Here every particle takes the muon's 40000 and 0.23, so an
+electron's light is 1.20 times MicroBooNE's, a proton's 1.25 and an alpha's 1.43. Its ScintPreScale 0.0093 and Cherenkov switch (off) are settings of MicroBooNE's run, not of the detector:
 `lumen_tpc.runs.config("microboone", "larsoft")` sets them for a comparison with its LArSoft output.
 
 ## Where the GDML comes from
 
 Every detector's inputs ship in the package (`src/lumen_tpc/gdml/`, the GDML xz-compressed), so a conversion reads
 nothing else: SBND's `sbnd_v02_00_full_simulation.gdml` with its channel map `sbnd_pds_mapping.json` (sbndcode), and
-MicroBooNE's `microboone.gdml` (ubcore), both as published. `gdml/SOURCES.json` gives each file's source repository,
+MicroBooNE's `microboone.gdml` (ubcore), both as published. That file places 30 PMTs (`volPMT`), so MicroBooNE's
+detector file has 30 sensors; MicroBooNE has 32, which ubcore's `microboonev11.gdml` places (with 4 paddles), and its
+QE table has 36 channels: a per-PMT comparison with MicroBooNE's output needs a channel map this file cannot give. `gdml/SOURCES.json` gives each file's source repository,
 commit and path, its sha256 (checked when it is converted), its rebuild, and why this file: MicroBooNE's is not its default: the
 older MCC5 geometry, on which the recipe, sources and references were made, where MicroBooNE's own configuration loads
 `microboonev12.gdml` (ICARUS, DUNE and ND-LAr: their pages).
@@ -106,9 +111,16 @@ a name says less than the value:
   `ISCalcCorrelated.cxx:152-160`): a step's photons come from its energy less the electrons that escape
   recombination at its field and dE/dx, and ScintByParticleType only picks the fast share per particle
   (`ISCalc.cxx:41-63`). On SBND's own event files (the notebooks' mu800 and e30) at 0.5 kV/cm that model gives
-  muons 23,378 photons/MeV and electrons 23,482 to 24,026, so the single 24000 is within 3 % of it. What differs per
-  particle is not modelled here: the fast share (electron 0.27, proton 0.29, alpha 0.56, where every step here takes
-  0.23), and the quenching of protons and alphas and their dE/dx-dependent recombination.
+  muons 23,378 photons/MeV and electrons 23,482 to 24,026, so the single 24000 is within 3 % of it in the TPC's
+  active volume. Outside it the field is 0 there (`ISCalcCorrelated.cxx:174`): no recombination model applies, only
+  LArQL's escaping electrons are taken away, and a step makes 39,400 to 41,600 photons/MeV between 1.7 and
+  5 MeV/cm, 1.6 to 1.7 times the 24000 (computed from larsim's constants, `simulationservices.fcl`, and sbndcode's
+  `simulationservices_sbnd.fcl`; not run in LArSoft). SBND's LArSoft makes that light in the LAr outside the TPCs
+  (`ionandscint_sbnd.fcl:13-15`: the cryostat, wire planes, field cage and PDS boxes); here it takes the 24000.
+  ICARUS's makes none there (`ionandscint_icarus.fcl:8`: the TPCs and wire planes only), where here all LAr
+  scintillates. What differs per particle is not modelled here: the fast share (electron 0.27, proton 0.29, alpha
+  0.56, where every step here takes 0.23), and the quenching of protons and alphas and their dE/dx-dependent
+  recombination.
 - **The X-ARAPUCA efficiencies are sbndcode's digitiser's**, which carry the factors its comments give
   (`digi_arapuca_sbnd.fcl:25-27`): 0.8 for the APA mesh ("not simulated in G4"), and on visible light 0.79 for the
   "CPA TPB area". The GDML already places the cathode's TPB as 16 foils on each cathode face, 84 % of its area, so

@@ -39,13 +39,14 @@ light = event.simulate(det, muon, samples=2**18, seed=0)           # scintillati
 pe = lumen.readout.pe(light, det.params())
 print(f"{float(pe.sum()):.0f} photoelectrons on {pe.shape[0]} sensors")
 
-run = runs.config("sbnd", "g4ref")            # the settings lumen's Geant4 references ran (scintillation prescaled)
+run = runs.config("sbnd", "g4ref")            # the settings lumen's Geant4 references ran (prescaled, Cherenkov on)
 res = event.compare(det, muon, run.params(det.params()), lights=run.lights, samples=2**18, seed=0, dt=4.0, nt=1000)
 s = res["summary"]
 print(f"lumen / Geant4 = {s['ratio']:.4f} ± {s['err']:.4f}; chi2/ndf {s['chi2'] / s['ndf']:.2f} over {s['ndf']} sensors")
 ```
 
-This takes about a minute on a GPU or a CPU, most of it the conversion and the first compilation.
+The first run takes a few minutes, most of it the conversion and the first compilation (3.6 minutes on an RTX 2080
+Ti with empty caches; 1.2 minutes when run again); a CPU runs it too.
 `samples` is how many Monte Carlo photons stand for the light (more samples, smaller errors); the physics comes from
 the steps. The ratio should be 1 within its error (0.9988 ± 0.0071 here). Notebooks 00 and 02 go through each step with plots.
 
@@ -74,18 +75,22 @@ the check finds it. `python -m lumen.compare list --package lumen_tpc` lists eve
 ## Notebooks
 
 Five notebooks in `notebooks/` of the repository (clone it as above), SBND as the running example. `LUMEN_NOTEBOOKS`
-names where they put the converted detector (default `./lumen-notebooks`).
+names where they put the converted detector (default `./lumen-notebooks`). Run 00 first: 02 to 04 load the detector
+file it converts.
 
-| Notebook | What it shows | Time: 48 CPU cores (A100) |
-|---|---|---|
-| [`00_quickstart`](notebooks/00_quickstart.ipynb) | a muon and an electron from Geant4 steps: charge and time per sensor, event displays | 2.5 min |
-| [`01_convert`](notebooks/01_convert.ipynb) | the GDML and the recipe to a detector file; the geometry and overlap checks | 0.5 min |
-| [`02_compare_geant4`](notebooks/02_compare_geant4.ipynb) | the same steps through lumen and Geant4; the charge check against SBND's references | 2 min |
-| [`03_gradients`](notebooks/03_gradients.ipynb) | derivatives of a run against finite differences; the Cramér-Rao bound; a loss landscape | 17 min (7 min) |
-| [`04_calibrate`](notebooks/04_calibrate.ipynb) | three optical parameters fitted; their uncertainty, a profile scan, coverage over toys | GPU only (24 min) |
+| Notebook | What it shows | Minutes: 48 CPU cores | RTX 2080 Ti | A100 | H200 |
+|---|---|---|---|---|---|
+| [`00_quickstart`](notebooks/00_quickstart.ipynb) | a muon and an electron from Geant4 steps: charge and time per sensor, event displays | 2.5 | 3.5 | 2.4 | 1.1 |
+| [`01_convert`](notebooks/01_convert.ipynb) | the GDML and the recipe to a detector file; the geometry and overlap checks | 0.5 | 0.6 | 0.3 | 0.2 |
+| [`02_compare_geant4`](notebooks/02_compare_geant4.ipynb) | the same steps through lumen and Geant4; the charge check against SBND's references | 2 | 3.4 | 1.5 | 1.1 |
+| [`03_gradients`](notebooks/03_gradients.ipynb) | derivatives of a run against finite differences; the Cramér-Rao bound; a loss landscape | 17 | 13 | 7.5 | 4.7 |
+| [`04_calibrate`](notebooks/04_calibrate.ipynb) | three optical parameters fitted; their uncertainty, a profile scan, coverage over toys | GPU only | 31 | 18 | 12 |
+
+The GPU columns are measured with lumen 0.2.4, the notebooks in order from empty caches (compilation included);
+the CPU column was not measured again for this release.
 
 Section 2 of notebook 02 needs a tenth of SBND's two references; until they are built its cell prints the command
-(`sbnd-g4ref-export sbnd-g4ref-original --chunks 0-59`, 3.5 minutes on 28 cores).
+(`sbnd-g4ref-export sbnd-g4ref-original --chunks 0-59`, 3 minutes on 32 cores).
 
 ## More
 

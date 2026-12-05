@@ -4,17 +4,17 @@ SBND (sbnd_v02_00_full_simulation.gdml, sbndcode 4e41b3d8): the GDML holds every
 optical simulation gives Geant4. The recipe's decisions, each checked against the GDML first:
 
 - The TPB film (volCPATPB, 23 nm on one face of each CPA foil volCPAFoil, vm2000 50.8 um) is thinner than the float32
-  band lumen's navigator resolves (~3 um at the CPA; ``lumen.build.import_rules.thin_wls`` refuses it), and lumen
-  lowers no film onto a surface: the recipe splits the foil into a front half of TPB (25.4 um, on the film's side, bulk
-  WLS) and a back half of vm2000 that keeps the foil's Surface_vm2000 skin; the 23 nm box is dropped
-  (``sbnd_cpa_tpb``). TPB's WLSABSLENGTH is multiplied by the thickness ratio (25.4 um / 23 nm), so the half keeps the
-  film's optical depth d / (L cos(theta)) at every energy and angle (exact: the factor commutes with Geant4's linear
-  interpolation): G4OpWLS's law on the film. The GDML's table (WLA) is not short everywhere: 1e-14 m from 7.75 eV up
-  (the VUV, absorbed either way), but 1e-6 m at 7.42 eV, falling linearly to 1e-14 m at 7.75 eV, so the film passes
-  most of the 160-167 nm light (2.3 % to 53 % absorbed at normal incidence) and a 25.4 um half with the film's table
-  would absorb all of it. TPB is index-matched to LAr (RINDEX ArINDEX), nearly transparent to its own light (d/L
-  2.3e-10, kept) and re-emits at once (WLSTIMECONSTANT 0); the differences from the 23 nm volume are <= 0.2 ps of
-  flight, ~50 um x tan(theta) laterally and ~1e-4 of side-face entries.
+  band lumen's navigator resolves (~3 um at the CPA; ``lumen.build.import_rules.thin_wls`` refuses it), and lumen lowers
+  no film onto a surface: the recipe splits the foil into a front half of TPB (25.4 um, on the film's side, bulk WLS)
+  and a back half of vm2000 that keeps the foil's Surface_vm2000 skin (whose table, in the GDML, is stainless steel's);
+  the 23 nm box is dropped (``sbnd_cpa_tpb``). TPB's WLSABSLENGTH is multiplied by the thickness ratio (25.4 um / 23
+  nm), so the half keeps the film's optical depth d / (L cos(theta)) at every energy and angle (exact: the factor
+  commutes with Geant4's linear interpolation): G4OpWLS's law on the film. The GDML's table (WLA) is not short
+  everywhere: 1e-14 m from 7.75 eV up (the VUV, absorbed either way), but 1e-6 m at 7.42 eV, falling linearly to 1e-14 m
+  at 7.75 eV, so the film passes most of the 160-167 nm light (2.3 % to 53 % absorbed at normal incidence) and a 25.4 um
+  half with the film's table would absorb all of it. TPB is index-matched to LAr (RINDEX ArINDEX), nearly transparent to
+  its own light (d/L 2.3e-10, kept) and re-emits at once (WLSTIMECONSTANT 0); the differences from the 23 nm volume are
+  <= 0.2 ps of flight, ~50 um x tan(theta) laterally and ~1e-4 of side-face entries.
 - The outside: the detector volume (volCryostat) fills the hole of volCryoMembrane (steel); the general outside rule
   (``lumen.rules.binding.outside_volume``) gives the outside the membrane's skin, as Geant4 does.
 - The sensors are the volumes with the SensDet aux value PhotonDetector: 120 PMTs (volOpDetSensitive) and 192
@@ -23,23 +23,25 @@ optical simulation gives Geant4. The recipe's decisions, each checked against th
   ``type``), each read by ``lumen:sensor`` with that type's sbndcode values: pmt_coated (96), pmt_uncoated (24),
   xarapuca_vuv (96), xarapuca_vis (96).
 - LAr's scintillation is sbndcode's LArProperties: lardataalg's standard_properties under sbndcode's
-  opticalproperties_sbnd.fcl (ScintSlowTimeConst 1300 ns, ScintByParticleType true: the muon's fast share, 0.23), at
-  the physical ScintYield (``larsoft_scintillation``), in place of the GDML's. The GDML's SCINTILLATIONYIELD is
-  lardataalg's ScintYield x its default ScintPreScale, 0.03 (the prescale stands in for the detection efficiency in
-  LArSoft, which the sensor models here apply instead; sbndcode's is 0.0392), and its YIELDRATIO 0.27 is not
-  sbndcode's LArProperties'. LArProperties' values are those of SBND's standard (PDFastSim) light simulation. SBND's
-  full optical simulation reads the GDML's instead: larg4 builds its materials from the GDML (larsim v10_22_01 has no
-  MaterialPropertyLoader, the legacy LArG4's), with ScintillationByParticleType and Cherenkov light off
-  (larg4_services_sbnd.fcl, which g4_full_simulation_sbnd.fcl does not override for either): the g4ref run's
-  scintillation (``lumen_tpc.runs``). Every particle scintillates with one yield and the muon's fast share (a
-  material holds one): SBND's LArSoft (ISCalcCorrelated) gives muons and electrons within 3 % of that yield, but
-  each particle its own fast share and protons and alphas less light (docs/detectors.md).
+  opticalproperties_sbnd.fcl (ScintSlowTimeConst 1300 ns, ScintByParticleType true: the muon's fast share, 0.23), its
+  ScintYield 24000 /MeV unprescaled (``larsoft_scintillation``), in place of the GDML's. The GDML's SCINTILLATIONYIELD
+  is lardataalg's ScintYield x its default ScintPreScale, 0.03 (the prescale stands in for the detection efficiency in
+  LArSoft, which the sensor models here apply instead; sbndcode's is 0.0392), and its YIELDRATIO 0.27 is not sbndcode's
+  LArProperties'. SBND's full optical simulation reads the GDML's instead: larg4 builds its materials from the GDML
+  (larsim v10_22_01 has no MaterialPropertyLoader, the legacy LArG4's), with ScintillationByParticleType and Cherenkov
+  light off (larg4_services_sbnd.fcl, which g4_full_simulation_sbnd.fcl does not override for either): the g4ref run's
+  scintillation (``lumen_tpc.runs``). Every particle scintillates with one yield and the muon's fast share (a material
+  holds one). SBND's LArSoft does not read ScintYield: ISCalcCorrelated makes a step's photons from its energy and
+  recombination, which gives muons and electrons within 3 % of 24000 in the TPCs' active volume and 1.6 to 1.7 times it
+  in the field-free LAr outside, each particle its own fast share, and protons and alphas less light
+  (docs/detectors.md).
 
 MicroBooNE (microboone.gdml, which holds no optical property): only LAr carries optical properties in LArSoft's
 MicroBooNE simulation (LArSoft's tables, ``lumen_tpc.larsoft_optics``, and its scintillation as MicroBooNE's Geant4
 jobs give it: uboone/ubevt services_microboone_simulation.fcl's microboone_g4_services over standard_properties,
 ScintYield 40000 /MeV and ScintByParticleType true, at the physical yield with the muon's fast share,
-MuonScintYieldRatio 0.23, ``lumen_tpc.larsoft_scintillation``; its ScintPreScale 0.0093 and Cherenkov switch are run
+MuonScintYieldRatio 0.23, ``lumen_tpc.larsoft_scintillation``: the muon's yield for every particle, where MicroBooNE's
+jobs give electrons, protons and alphas less, docs/detectors.md; its ScintPreScale 0.0093 and Cherenkov switch are run
 settings, ``lumen_tpc.runs`` run "larsoft"); every other material has no RINDEX in the
 GDML, so it kills a photon at its boundary, except the stainless steel, which carries LArSoft's reflector in its Geant4
 form (a dielectric_metal, unified, ground surface of sigma_alpha 0, its spike 1 - LArSoft's diffuse fraction:

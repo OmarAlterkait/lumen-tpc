@@ -72,7 +72,7 @@
    "bytes": 1341527,
    "sha256": "f18c8e60aefb445b335598727ebd879b9c740cc608a3c85736eae3c4f849e970",
    "rebuild": "curl -sL https://raw.githubusercontent.com/uboone/ubcore/4039e3fd42f69b61d9fb7b73d0c5e5cb69925ac7/ubcore/Geometry/gdml/microboone.gdml | xz -9e > microboone.gdml.xz",
-   "why": "Not MicroBooNE's default: ubcore's Geometry/gdml/README describes it as the old MCC5 geometry, and geometry_microboone.fcl (v11_00_00 and develop) loads microboonev12.gdml. lumen-tpc's MicroBooNE recipe, sources and references were made on this file and have not been moved to v12."
+   "why": "Not MicroBooNE's default: ubcore's Geometry/gdml/README describes it as the old MCC5 geometry, and geometry_microboone.fcl (v11_00_00 and develop) loads microboonev12.gdml. lumen-tpc's MicroBooNE recipe, sources and references were made on this file and have not been moved to v12. It places 30 PMTs (volPMT); MicroBooNE has 32, as microboonev11.gdml at this commit places them (with 4 paddles)."
   },
   "icarus_complete_20220518_overburden.gdml": {
    "url": "https://raw.githubusercontent.com/SBNSoftware/icarusalg/692ba35c2cbaad8a7023fc6b58350a261b3a0808/icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml",

@@ -38,7 +38,10 @@ ICARUS's public sources give less than SBND's, and the detector file says only w
   `lumen.sensors.load_model(lumen_tpc.GDML_DIR / "icarus_pmt.json")`.
 - **The reflectors are SBND's old tables.** ICARUS's fcl says its reflectivities are "stolen from SBND (sbndcode
   v09_00_00)" and ignored by its fast optical simulation; LArSoft's legacy loader, which the recipe follows, gives a
-  skin to every volume of the materials it names (steel and aluminium). The recipe skins only the volumes a photon
+  skin to every volume of the materials its code names (`MaterialPropertyLoader.cxx`: Copper, G10, vm2000,
+  ALUMINUM_Al, STEEL_STAINLESS_Fe7Cr2Ni), not of every material the fcl lists: the fcl's ALUMINUM_PMT (the PMTs'
+  passive part, volNotOpDetSensitive) and ALUMINUM_CRYO (the cryostat's shell, volAlumShell) get none, and are black
+  in ICARUS's simulation and here. The recipe skins only the volumes a photon
   can reach (`lumen_tpc.icarus`): light travels only in the LAr, whose cryostats border Air, so ICARUS's aluminium
   (the thermal shield and the CRT modules, all outside the cryostats) has no surface and no parameter. The steel
   reflector is `surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY` (and its `polish`).
@@ -58,6 +61,10 @@ from lumen_tpc import runs
 run = runs.config("icarus", "larsoft")
 params = run.params(det.params())          # the run's values; emit only the lights in run.lights
 ```
+
+The larsoft run's photoelectrons are 0.073 times ICARUS's digitised ones (1 / 13.7): ICARUS's PMT simulation divides
+its QE by the ScintPreScale (`PMTsimulationAlg.cxx:95`), and with both 0.073 its efficiency per tracked photon is 1
+(before the run-2 distance survival factors). The run is for comparing photon hits, as SBND's g4ref run is ([detectors.md](detectors.md)).
 
 ## Using ICARUS, step by step
 
@@ -152,19 +159,24 @@ the steel reflector, `surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY` 
 Absorption and the steel reflector both take light away on its way to the PMTs, in nearly the same proportions at
 every PMT, so their estimates are strongly correlated; a correlation is not a degeneracy, and enough light from
 enough positions fixes both. Measured with lumen 0.2.4 (128 nm flashes, 2^20 samples per flash; the Cramér-Rao bound
-per factor, notebook 03):
+of each factor, `space.sigma(np.linalg.inv(tools.fisher(model, space, space.vector())))` with the model and space
+below, as notebook 03 prints it):
 
 | Flashes (`icarus.cfg` sources) | Photons per flash | RAYLEIGH | ABSLENGTH | steel reflector | Correlation ABSLENGTH-steel |
 |---|---|---|---|---|---|
-| 1 (the first) | 1e8 | 0.94 % | 14.8 % | 42 % | -0.996 |
-| 1 | 1e10 | 0.094 % | 1.5 % | 4.2 % | -0.996 |
-| 2 (the first two) | 1e8 | 0.66 % | 10.1 % | 29 % | -0.996 |
-| 5 (all) | 1e8 | 0.43 % | 3.0 % | 7.2 % | -0.973 |
-| 5 | 1e9 | 0.14 % | 0.96 % | 2.3 % | -0.973 |
-| 5 | 1e10 | 0.043 % | 0.30 % | 0.72 % | -0.973 |
+| 1 (the first) | 1e8 | 0.94 % | 14.8 % | 14.4 % | -0.996 |
+| 1 | 1e10 | 0.094 % | 1.5 % | 1.4 % | -0.996 |
+| 2 (the first two) | 1e8 | 0.66 % | 10.1 % | 9.9 % | -0.996 |
+| 5 (all) | 1e8 | 0.43 % | 3.0 % | 2.4 % | -0.973 |
+| 5 | 1e9 | 0.14 % | 0.96 % | 0.77 % | -0.973 |
+| 5 | 1e10 | 0.043 % | 0.30 % | 0.24 % | -0.973 |
 
 The bounds fall as one over the square root of the photons, at the same correlations; more positions lower the
-correlation and the bounds. A closure fit of all three with the five flashes at 1e8 photons each (data from truth
+correlation and the bounds. The steel factor enters the vector in logit (its table's largest value, 0.66, puts its
+range at [0, 1.52]): the vector's own standard deviation is 2.9 times its factor's at 1, so read the bound in the
+factor's units, as `space.sigma` gives it. A fit from the first flash alone (2^19 samples) left one direction
+undetermined at the model's Monte Carlo noise, every key's `sigma` infinite and the fit not converged: fit with the
+five flashes. A closure fit of all three with the five flashes at 1e8 photons each (data from truth
 (0.9, 1.1, 0.9) on other seeds, `tools.fit` from all factors 1, 20 steps at most) converged in 5 to 7 Fisher steps on
 each of 5 toys: RAYLEIGH ± 0.0061, ABSLENGTH ± 0.057 to 0.068, steel ± 0.040, pulls between -1.4 and 1.2. The
 fit's error includes the model's own Monte Carlo noise, which does not fall with the photons: at 1e9 photons per

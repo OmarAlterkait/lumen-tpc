@@ -6,7 +6,7 @@ converted; its `why` says which public file this is and why). No data directory 
 
 ```python
 import lumen
-det = lumen.load(lumen.convert("lumen_tpc:dune_fd2", out="dune_fd2.lumen"))
+det = lumen.load(lumen.convert("lumen_tpc:dune_fd2", out="dune_fd2.lumen", overwrite=True))
 ```
 
 | Name | Detector (GDML) | Sensors, counted on entry | Value set (`lumen:sensor`, readout `pe`) |
