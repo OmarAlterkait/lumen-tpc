@@ -38,8 +38,10 @@ ICARUS's public sources give less than SBND's, and the detector file says only w
   `lumen.sensors.load_model(lumen_tpc.GDML_DIR / "icarus_pmt.json")`.
 - **The reflectors are SBND's old tables.** ICARUS's fcl says its reflectivities are "stolen from SBND (sbndcode
   v09_00_00)" and ignored by its fast optical simulation; LArSoft's legacy loader, which the recipe follows, gives a
-  skin only to the materials it names (steel and aluminium). The aluminium skin has no effect: its derivative is
-  exactly 0 at every PMT (section 5).
+  skin to every volume of the materials it names (steel and aluminium). The recipe skins only the volumes a photon
+  can reach (`lumen_tpc.icarus`): light travels only in the LAr, whose cryostats border Air, so ICARUS's aluminium
+  (the thermal shield and the CRT modules, all outside the cryostats) has no surface and no parameter. The steel
+  reflector is `surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY` (and its `polish`).
 - **Absorption** is LArSoft's table, 8000 cm up to 8 eV and 2000 cm from 9 eV (SBND's GDML gives 2000 cm at every
   energy). Every particle scintillates with one yield and the muon's fast share, as on SBND
   ([detectors.md](detectors.md)).
@@ -143,29 +145,46 @@ output is yours to make and keep.
 Every optical number of the detector file is a parameter (`det.params()`; `p.explain(key)` says where its value came
 from). Notebooks 03 and 04 show derivatives of a run by each parameter, checked against finite differences, and a
 calibration of LAr's optics by gradient steps and by Fisher scoring. On ICARUS, load `icarus.lumen` in place of
-`sbnd.lumen`, put the flash in ICARUS's argon (the first source of `sources/icarus.cfg` below) and fit parameters that
-one flash can tell apart. ICARUS's reflector keys are `surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY` and
-`surfaces/reflector:ALUMINUM_Al/REFLECTIVITY` (SBND's `surfaces/Surface_vm2000/REFLECTIVITY` has no ICARUS
-counterpart). Measured with lumen 0.2.4 at that flash (1e8 photons at 128 nm, 2^20 samples; the Cramér-Rao bound
-per factor, notebook 03):
-
-| Parameters | Bound per factor | Correlation |
-|---|---|---|
-| RAYLEIGH, ABSLENGTH, steel reflector | 0.94 %, 14.8 %, 42 % | ABSLENGTH with the steel reflector -0.996 |
-| the same, from the five sources of `icarus.cfg` | 0.43 %, 3.0 %, 7.2 % | -0.973 |
-| RAYLEIGH, ABSLENGTH | 0.87 %, 1.27 % | -0.15 |
-| RAYLEIGH, steel reflector | 0.88 %, 3.6 % | -0.18 |
+`sbnd.lumen`, put the flashes in ICARUS's argon (the sources of `sources/icarus.cfg`) and fit RAYLEIGH, ABSLENGTH and
+the steel reflector, `surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY` (SBND's
+`surfaces/Surface_vm2000/REFLECTIVITY` has no ICARUS counterpart).
 
 Absorption and the steel reflector both take light away on its way to the PMTs, in nearly the same proportions at
-every PMT, so one flash, or five, cannot tell them apart: fit RAYLEIGH with one of them and keep the other fixed. The
-aluminium reflector has no effect: its derivative is exactly 0 at every PMT (no photon that reaches a PMT has met
-it), so leave it out. A closure fit of RAYLEIGH and ABSLENGTH as notebook 04 makes it (`tools.fit`, data from
-truth (0.9, 1.1), started at 1) gave 0.907 ± 0.012 and 1.093 ± 0.022 in 10 Fisher steps:
+every PMT, so their estimates are strongly correlated; a correlation is not a degeneracy, and enough light from
+enough positions fixes both. Measured with lumen 0.2.4 (128 nm flashes, 2^20 samples per flash; the Cramér-Rao bound
+per factor, notebook 03):
+
+| Flashes (`icarus.cfg` sources) | Photons per flash | RAYLEIGH | ABSLENGTH | steel reflector | Correlation ABSLENGTH-steel |
+|---|---|---|---|---|---|
+| 1 (the first) | 1e8 | 0.94 % | 14.8 % | 42 % | -0.996 |
+| 1 | 1e10 | 0.094 % | 1.5 % | 4.2 % | -0.996 |
+| 2 (the first two) | 1e8 | 0.66 % | 10.1 % | 29 % | -0.996 |
+| 5 (all) | 1e8 | 0.43 % | 3.0 % | 7.2 % | -0.973 |
+| 5 | 1e9 | 0.14 % | 0.96 % | 2.3 % | -0.973 |
+| 5 | 1e10 | 0.043 % | 0.30 % | 0.72 % | -0.973 |
+
+The bounds fall as one over the square root of the photons, at the same correlations; more positions lower the
+correlation and the bounds. A closure fit of all three with the five flashes at 1e8 photons each (data from truth
+(0.9, 1.1, 0.9) on other seeds, `tools.fit` from all factors 1, 20 steps at most) converged in 5 to 7 Fisher steps on
+each of 5 toys: RAYLEIGH ± 0.0061, ABSLENGTH ± 0.057 to 0.068, steel ± 0.040, pulls between -1.4 and 1.2. The
+fit's error includes the model's own Monte Carlo noise, which does not fall with the photons: at 1e9 photons per
+flash and 2^21 samples it was 0.0038 on RAYLEIGH, against a bound of 0.0012, and the five toys, sharing the model's
+seeds, shared one offset (RAYLEIGH's pulls -2.3 to -0.6). Raise `samples` with the photons.
 
 ```python
 RAY, ABS = "materials/LAr/RAYLEIGH", "materials/LAr/ABSLENGTH"
-flash = lumen.sources.Point((-2.844, -0.234, -4.475), n_photons=1e8, lam=128.0)   # sources/icarus.cfg, the first
-space = tools.Space(p0, factors=[RAY, ABS])
+STEEL = "surfaces/reflector:STEEL_STAINLESS_Fe7Cr2Ni/REFLECTIVITY"
+cfg = Path(lumen_tpc.__file__).parent / "sources" / "icarus.cfg"
+flashes = [lumen.sources.Point(tuple(float(v) / 1000 for v in line.split()[:3]), n_photons=1e8, lam=128.0)
+           for line in cfg.read_text().splitlines() if line.strip() and not line.startswith("#")]
+
+
+def model(p, seed):
+    return jnp.concatenate([lumen.readout.pe(lumen.simulate(det, f, p, samples=2**20, seed=seed, reference=p0), p)
+                            for f in flashes])
+
+
+space = tools.Space(p0, factors=[RAY, ABS, STEEL])
 ```
 
 Notebook 00 and section 1 of notebook 02 use SBND's Geant4 events: give ICARUS your own. The family's gradient check
