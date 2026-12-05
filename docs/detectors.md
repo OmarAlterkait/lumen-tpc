@@ -19,7 +19,7 @@ print(len(det.params()), "parameters;", len(det.sensor_table().name), "sensors")
 | Name | Detector | Sensors | PMT values (sensor model `lumen:sensor`) |
 |---|---|---|---|
 | `sbnd` | SBND (sbndcode's full-simulation GDML) | PMTs and X-ARAPUCAs, counted on entry, in four groups by sbndcode's type: `pmt_coated` (96), `pmt_uncoated` (24), `xarapuca_vuv` (96), `xarapuca_vis` (96) | `lumen_tpc:sbnd_pmt`, `lumen_tpc:sbnd_pmt_uncoated`, `lumen_tpc:sbnd_xarapuca_vuv`, `lumen_tpc:sbnd_xarapuca_vis` (one per group) |
-| `microboone` | MicroBooNE (LArSoft's public optics and scintillation) | the optical-detector discs, counted on entry (30 in the shipped GDML; below) | `lumen_tpc:microboone_qe` (readout `pe`) |
+| `microboone` | MicroBooNE (LArSoft's public optics and scintillation) | its 32 PMTs' optical-detector discs, counted on entry | `lumen_tpc:microboone_qe` (readout `pe`) |
 | `dune_fd1`, `dune_fd1_1x2x6`, `dune_fd2`, `dune_ndlar` | DUNE's far detectors and ND-LAr, their GDML shipped here: [dune.md](dune.md) | X-ARAPUCAs, ArCLight tiles | `lumen_tpc:dune_*` |
 | `icarus` | ICARUS, made from its inputs (shipped here): [icarus.md](icarus.md) | the PMTs of both cryostats | the PMT input |
 
@@ -44,12 +44,19 @@ electron's light is 1.20 times MicroBooNE's, a proton's 1.25 and an alpha's 1.43
 
 Every detector's inputs ship in the package (`src/lumen_tpc/gdml/`, the GDML xz-compressed), so a conversion reads
 nothing else: SBND's `sbnd_v02_00_full_simulation.gdml` with its channel map `sbnd_pds_mapping.json` (sbndcode), and
-MicroBooNE's `microboone.gdml` (ubcore), both as published. That file places 30 PMTs (`volPMT`), so MicroBooNE's
-detector file has 30 sensors; MicroBooNE has 32, which ubcore's `microboonev11.gdml` places (with 4 paddles), and its
-QE table has 36 channels: a per-PMT comparison with MicroBooNE's output needs a channel map this file cannot give. `gdml/SOURCES.json` gives each file's source repository,
-commit and path, its sha256 (checked when it is converted), its rebuild, and why this file: MicroBooNE's is not its default: the
-older MCC5 geometry, on which the recipe, sources and references were made, where MicroBooNE's own configuration loads
-`microboonev12.gdml` (ICARUS, DUNE and ND-LAr: their pages).
+MicroBooNE's `microboonev12.gdml` (ubcore), both as published. `gdml/SOURCES.json` gives each file's source
+repository, commit and path, its sha256 (checked when it is converted), its rebuild, and why this file (ICARUS, DUNE
+and ND-LAr: their pages).
+
+MicroBooNE's is the file its LArSoft jobs load: ubcore's `geometry_microboone.fcl` (`microboone_geo`, GDML
+`microboonev12.gdml` since ubcore 324c1ad6, 2018, through v11_01_00), the Geometry service of every MicroBooNE job
+(ubevt `services_microboone_basic.fcl:33`). It places the 32 PMTs (`volPMT`) and the 4 acrylic light-guide paddles
+(`volPaddle_PMT`). LArSoft's optical detectors are the volumes named `volOpDetSensitive` (larcorealg
+`GeometryBuilderStandard`), one in each PMT and none in a paddle, so the detector file has 32 sensors and the paddles
+are opaque acrylic, as in LArSoft's simulation. ubcore's readout map counts 36 optical detectors
+(`microboone_opdetmap.fcl`: the 32 PMTs and the 4 paddles) and the QE table 36 channels; the value set is one QE for
+every PMT. lumen-tpc before 0.2.4 shipped `microboone.gdml` instead: ubcore's README calls it the old MCC5 geometry
+(MicroBooNE's default until 2015), with 30 PMTs on an idealised grid and no paddles.
 
 What each recipe decides, and why, is in the module docstring of `lumen_tpc.larsoft`. The value sets are written by
 `tools/transcribe.py` from sbndcode v10_26_00, sbnd_data v01_42_00, larsim v10_22_01 (the PhotonHitConverter energy
@@ -151,7 +158,7 @@ each shared region one owner (`lumen.geometry.ownership`); Geant4 on the origina
 way. `lumen.compare.ownership.export(det, path)` writes the overlap-free GDML that says lumen's ownership in Geant4's
 terms, so a Geant4 reference runs the geometry lumen simulates. The charge and geometry comparisons gate against
 Geant4 on that export (the g4ref products whose producer has an `export`) and report Geant4 on the original GDML beside it; on
-MicroBooNE Geant4 on the export sees 0.784 of the light Geant4 on the original sees, on SBND 0.9994 ± 0.0007.
+MicroBooNE Geant4 on the export sees 0.792 of the light Geant4 on the original sees, on SBND 0.9994 ± 0.0007.
 
 ## Validation summary (0.2.3)
 

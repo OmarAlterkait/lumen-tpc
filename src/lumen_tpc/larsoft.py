@@ -36,18 +36,20 @@ optical simulation gives Geant4. The recipe's decisions, each checked against th
   in the field-free LAr outside, each particle its own fast share, and protons and alphas less light
   (docs/detectors.md).
 
-MicroBooNE (microboone.gdml, which holds no optical property): only LAr carries optical properties in LArSoft's
-MicroBooNE simulation (LArSoft's tables, ``lumen_tpc.larsoft_optics``, and its scintillation as MicroBooNE's Geant4
-jobs give it: uboone/ubevt services_microboone_simulation.fcl's microboone_g4_services over standard_properties,
-ScintYield 40000 /MeV and ScintByParticleType true, at the physical yield with the muon's fast share,
-MuonScintYieldRatio 0.23, ``lumen_tpc.larsoft_scintillation``: the muon's yield for every particle, where MicroBooNE's
-jobs give electrons, protons and alphas less, docs/detectors.md; its ScintPreScale 0.0093 and Cherenkov switch are run
-settings, ``lumen_tpc.runs`` run "larsoft"); every other material has no RINDEX in the
-GDML, so it kills a photon at its boundary, except the stainless steel, which carries LArSoft's reflector in its Geant4
-form (a dielectric_metal, unified, ground surface of sigma_alpha 0, its spike 1 - LArSoft's diffuse fraction:
-``larsoft_optics.reflector_tables``). Photons are counted on entering the volOpDetSensitive discs. The tables keep their
-source tokens (the numbers in eV and cm, as LArSoft hands them to Geant4), so a GDML export makes Geant4 read the
-doubles LArSoft's Geant4 reads."""
+MicroBooNE (microboonev12.gdml, the GDML its LArSoft jobs load, which holds no optical property): only LAr carries
+optical properties in LArSoft's MicroBooNE simulation (LArSoft's tables, ``lumen_tpc.larsoft_optics``, and its
+scintillation as MicroBooNE's Geant4 jobs give it: uboone/ubevt services_microboone_simulation.fcl's
+microboone_g4_services over standard_properties, ScintYield 40000 /MeV and ScintByParticleType true, at the physical
+yield with the muon's fast share, MuonScintYieldRatio 0.23, ``lumen_tpc.larsoft_scintillation``: the muon's yield for
+every particle, where MicroBooNE's jobs give electrons, protons and alphas less, docs/detectors.md; its ScintPreScale
+0.0093 and Cherenkov switch are run settings, ``lumen_tpc.runs`` run "larsoft"); every other material has no RINDEX in
+the GDML, so it kills a photon at its boundary, except the stainless steel, which carries LArSoft's reflector in its
+Geant4 form (a dielectric_metal, unified, ground surface of sigma_alpha 0, its spike 1 - LArSoft's diffuse fraction:
+``larsoft_optics.reflector_tables``); the light-guide paddles (acrylic), the G10 bars and the ullage's gas are opaque
+too. Photons are counted on entering the volOpDetSensitive discs, one in each of the 32 PMTs: LArSoft's optical
+detectors (larcorealg's GeometryBuilderStandard takes the volumes named volOpDetSensitive; the paddles hold none). The
+tables keep their source tokens (the numbers in eV and cm, as LArSoft hands them to Geant4), so a GDML export makes
+Geant4 read the doubles LArSoft's Geant4 reads."""
 
 from __future__ import annotations
 

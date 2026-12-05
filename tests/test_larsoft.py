@@ -405,3 +405,35 @@ def test_every_input_is_checked_by_one_rule(tmp_path):
             pass
     with pytest.raises(inputs.InputError, match="records no sha256"):
         lumen_tpc.expected(tmp_path / "other.json")
+
+
+def test_microboone_is_the_geometry_its_simulation_loads(tmp_path):
+    """MicroBooNE's entry is the GDML its LArSoft jobs load (ubcore geometry_microboone.fcl: microboonev12.gdml), with
+    its 32 PMTs as sensors; its 4 light-guide paddles hold no optical detector and are not sensors."""
+    import lumen
+    from lumen import inputs
+    from lumen_tpc import GDML_DIR
+
+    src = inputs.shipped(GDML_DIR)[DETECTORS["microboone"].gdml.name.removesuffix(".xz")]
+    assert src["repo"] == "https://github.com/uboone/ubcore"
+    assert src["path"] == "ubcore/Geometry/gdml/microboonev12.gdml"
+    det = lumen.load(lumen.convert("lumen_tpc:microboone", out=tmp_path / "microboone.lumen"))
+    names = det.sensor_table().name
+    assert len(names) == 32 and not any("Paddle" in n for n in names)
+
+
+def test_the_g4ref_optics_find_lar_whatever_its_attribute_order():
+    """lumen_tpc.microboone_optics adds LArSoft's tables to the GDML's LAr whether its <material> writes name first
+    (microboone.gdml) or formula first (microboonev12.gdml)."""
+    import json
+
+    from lumen_tpc import microboone_optics as mo
+
+    tables = json.loads(mo.TABLES.read_text())
+    for head in ('<material name="LAr" formula="LAr">', '<material formula="LAr" name="LAr">'):
+        text = (
+            f"<gdml><define></define><materials>{head}<D value='1.4'/></material></materials><solids></solids>"
+            "<structure></structure></gdml>"
+        )
+        out = mo.enrich(text, tables)
+        assert out.count('<property name="RINDEX" ref="LArRINDEX"/>') == 1, head
