@@ -49,6 +49,23 @@ def _hist(m, n=400, n_sensors=3, gate=(0.0, 120.0), t0=20.0, seed=0):
     return testing.histograms(m, gate, n_sensors, ph, group="pmt")
 
 
+@pytest.mark.parametrize("name", ["sbnd_xarapuca_vuv", "sbnd_xarapuca_vis"])
+def test_an_sbnd_xarapuca_event_samples_from_light_at_one_instant(name):
+    """A flash near an X-ARAPUCA (light at one instant): its table time spread (and the visible bar's TPB delay) are
+    split linearly on nodes at a sixteenth of a 1 ns bin, so the expected density is negative only by its rounding and
+    ``sample`` draws the event (the cubic split overshot the table's steps, and sample refused both groups)."""
+    m = _load(name)
+    n, rng = 200000, np.random.default_rng(0)
+    lam = 128.0 if name.endswith("vuv") else 450.0  # each box's own light: argon's VUV, the visible re-emission
+    ph = dict(sensor=rng.integers(0, 4, n), lam=np.full(n, lam), pos=np.tile([0.0, 0.0, 1.0], (n, 1)),
+              time=np.full(n, 50.0), weight=np.ones(n))  # fmt: skip
+    h = testing.histograms(m, (-100.0, 1500.0), 4, ph, group="pmt")
+    p = {k: np.asarray(v, np.float32) for k, v in m.defaults("pmt", 4).items()}
+    ev = rd.sample(h, p, seed=1)
+    assert ev.pe.sum() > 0 and len(ev.hits.t) > 0
+    assert (h.grid.split, h.grid.dt) == ("linear", 1.0 / 16)
+
+
 GDML = """<?xml version="1.0" encoding="UTF-8" ?>
 <gdml>
 <define>
