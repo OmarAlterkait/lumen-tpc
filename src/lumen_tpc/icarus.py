@@ -17,7 +17,7 @@ public tables:
   mother or one of its daughters is LAr; a volume with neither gets no skin, and a material with no such volume no
   surface and no parameter. The cryostats' LAr (volCryostat) borders the Air of volDetEnclosure, which kills a photon,
   and the placement check proves no other volume touches it. So ICARUS's ALUMINUM_Al (the thermal shield volShield,
-  outside the warm vessel, insulation and plywood, and the 305 CRT modules volAuxDet_*) has no surface, and four steel
+  outside the warm vessel, insulation and plywood, and the 305 CRT modules volAuxDet*) has no surface, and four steel
   volumes in the Air (the building's walls and roof deck, the feedthrough crosses volCrossCF200) no skin.
 - The sensors are the volOpDetSensitive shells, counted on entry, read by ``lumen:sensor`` with the ``pmt`` input.
 - The detector volume is volDetEnclosure, the common mother of both cryostats.
@@ -45,10 +45,11 @@ SENSOR_LV = "volOpDetSensitive"
 # name: its file name in the directory given, its sha256, where it comes from: each written from public sources at
 # pinned commits by tools/icarus_inputs.py (which downloads and transcribes them)
 INPUTS = {
-    "gdml": dict(file="icarus_complete_20220518_overburden.gdml",
-                 sha256="6618ab11ed161a6e1ee4434a276fba6a8a467a7a992974f960762821cbb0da9e",
-                 source="ICARUS's GDML as published: SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c) "
-                 "icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml"),
+    "gdml": dict(file="icarus_refactored_nounderscore_20230918.gdml",
+                 sha256="16d861401fb73df5b621cd367234c28f03c07fc1b1593b5740211b6e874921f8",
+                 source="ICARUS's GDML as published, the one its Geant4 stage loads (geometry_icarus.fcl:95): "
+                 "SBNSoftware/icarusalg v10_31_00_02 (commit 692ba35c) "
+                 "icarusalg/Geometry/gdml/icarus_refactored_nounderscore_20230918.gdml"),
     "optics": dict(file="icarus_optics.json",
                    sha256="37b7a1ffc8657bafb2e3b9428ed67a482d96cda134282c76498efc4bdc4b8e58",
                    source="ICARUS's LAr scintillation record (lar), reflective-surface tables and LArSoft run settings,"

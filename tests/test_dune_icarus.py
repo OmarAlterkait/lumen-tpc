@@ -125,6 +125,19 @@ def test_icarus_inputs_are_the_ones_its_recipe_expects():
         assert shipped[i["file"]]["sha256"] == i["sha256"], name
 
 
+def test_icarus_is_the_geometry_its_geant4_stage_loads(tmp_path):
+    """ICARUS's GDML input is the file its Geant4 stage loads (icarusalg geometry_icarus.fcl's icarus_geometry_template,
+    which larg4_icarus.fcl's services reach): icarus_refactored_nounderscore_20230918.gdml, with its 360 PMTs."""
+    import lumen
+
+    src = inputs.shipped(GDML_DIR)[icarus.INPUTS["gdml"]["file"]]
+    assert src["repo"] == "https://github.com/SBNSoftware/icarusalg"
+    assert src["path"] == "icarusalg/Geometry/gdml/icarus_refactored_nounderscore_20230918.gdml"
+    assert "geometry_icarus.fcl:92-95" in src["why"] and "larg4_icarus.fcl:7" in src["why"]
+    det = lumen.load(lumen.convert("lumen_tpc:icarus", out=tmp_path / "icarus.lumen"))
+    assert len(det.sensor_table().name) == 360
+
+
 def test_icarus_recipe_refuses_another_file(tmp_path):
     for i in icarus.INPUTS.values():
         (tmp_path / i["file"]).write_text("not ICARUS's\n")

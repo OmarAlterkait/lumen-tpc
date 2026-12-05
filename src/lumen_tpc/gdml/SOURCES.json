@@ -74,16 +74,16 @@
    "rebuild": "curl -sL https://raw.githubusercontent.com/uboone/ubcore/3f2c428c65b6fb92fb3efa387dc4127d40ba8826/ubcore/Geometry/gdml/microboonev12.gdml | xz -9e > microboonev12.gdml.xz",
    "why": "MicroBooNE's default: ubcore's geometry_microboone.fcl (microboone_geo, GDML microboonev12.gdml), which MicroBooNE's jobs take as their Geometry service (ubevt services_microboone_basic.fcl:33; uboonecode v11_01_00 overrides it nowhere). It places MicroBooNE's 32 PMTs (volPMT, each with one volOpDetSensitive: LArSoft's 32 optical detectors) and 4 acrylic light-guide paddles (volPaddle_PMT, holding no sensitive volume: not optical detectors in LArSoft)."
   },
-  "icarus_complete_20220518_overburden.gdml": {
-   "url": "https://raw.githubusercontent.com/SBNSoftware/icarusalg/692ba35c2cbaad8a7023fc6b58350a261b3a0808/icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml",
+  "icarus_refactored_nounderscore_20230918.gdml": {
+   "url": "https://raw.githubusercontent.com/SBNSoftware/icarusalg/692ba35c2cbaad8a7023fc6b58350a261b3a0808/icarusalg/Geometry/gdml/icarus_refactored_nounderscore_20230918.gdml",
    "repo": "https://github.com/SBNSoftware/icarusalg",
    "commit": "692ba35c2cbaad8a7023fc6b58350a261b3a0808",
-   "path": "icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml",
+   "path": "icarusalg/Geometry/gdml/icarus_refactored_nounderscore_20230918.gdml",
    "note": "icarusalg v10_31_00_02 (develop's head on 2026-12-02)",
-   "bytes": 4843871,
-   "sha256": "6618ab11ed161a6e1ee4434a276fba6a8a467a7a992974f960762821cbb0da9e",
-   "rebuild": "curl -sL https://raw.githubusercontent.com/SBNSoftware/icarusalg/692ba35c2cbaad8a7023fc6b58350a261b3a0808/icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml | xz -9e > icarus_complete_20220518_overburden.gdml.xz",
-   "why": "Not ICARUS's geometry-service default: geometry_icarus.fcl loads icarus_refactored_nounderscore_20230918.gdml. This one (with the overburden) is the file ICARUS's detector-simulation fcls and SBNSoftware's icaruscode_wiki Detector_geometry page name; lumen-tpc's ICARUS recipe was made on it and has not been moved to the 2023 file."
+   "bytes": 4088981,
+   "sha256": "16d861401fb73df5b621cd367234c28f03c07fc1b1593b5740211b6e874921f8",
+   "rebuild": "curl -sL https://raw.githubusercontent.com/SBNSoftware/icarusalg/692ba35c2cbaad8a7023fc6b58350a261b3a0808/icarusalg/Geometry/gdml/icarus_refactored_nounderscore_20230918.gdml | xz -9e > icarus_refactored_nounderscore_20230918.gdml.xz",
+   "why": "ICARUS's simulation geometry: the GDML its Geant4 stage loads at v10_31_00_02 (icaruscode d740fc7b, icarusalg 692ba35c). larg4_icarus.fcl:7 (services: icarus_all_larg4_services) -> larg4_icarus_defs.fcl:67-68 (icarus_g4_services) -> services_icarus_simulation.fcl:114-116, 76-78, 63-65 -> services_common_icarus.fcl:132-134, 111-120 (icarus_basic_services) -> icarusalg services_basic_icarus.fcl:55-59 (@table::icarus_geometry_services) -> geometry_icarus.fcl:228, 190-193, 168-169 -> icarus_geometry_template, geometry_icarus.fcl:92-95 (GDML: icarus_refactored_nounderscore_20230918.gdml); the larg4 detector reads the same (larg4_services_icarus.fcl:80, gdmlFileName_: @local::icarus_standard_geometry.GDML). lumen-tpc before 0.2.4 shipped icarus_complete_20220518_overburden.gdml, which v10_31_00_02 names only in detsim (detsim_1d_icarus.fcl:98), OpReco driver and archived LegacyLArG4 fcls: every volume the two files share is the same (material, solid, placements); this one renames the CRT and building volumes (no underscores) and places the CRT strips from 11 logical volumes in place of 6220."
   },
   "icarus_optics.json": {
    "url": "lumen-tpc tools/icarus_inputs.py",
