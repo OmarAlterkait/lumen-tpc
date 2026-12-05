@@ -2,9 +2,15 @@
 
 ICARUS's inputs are public and ship in the package (`src/lumen_tpc/gdml/`): ICARUS's GDML, and its optics and PMT
 efficiency transcribed from SBNSoftware/icarusalg and icaruscode v10_31_00_02 and LArSoft/larsim at pinned commits,
-every number with its file and line. `gdml/SOURCES.json` gives each file's source, sha256 and rebuild
-(`python tools/icarus_inputs.py DIR` writes all three), and why this GDML. The recipe checks each file's sha256 and
-refuses another file, by name:
+every number with its file and line. `gdml/SOURCES.json` gives each file's source, sha256 and rebuild (`python
+tools/icarus_inputs.py DIR` writes all three), and why this GDML. The recipe checks each file's sha256 and refuses
+another file, by name. The GDML is `icarus_refactored_nounderscore_20230918.gdml`, the one ICARUS's Geant4 stage loads
+at v10_31_00_02 (`larg4_icarus.fcl`'s services reach icarusalg's `geometry_icarus.fcl:92-95`,
+`icarus_geometry_template`; the chain, file by file, is in `SOURCES.json`). lumen-tpc before 0.2.4 shipped
+`icarus_complete_20220518_overburden.gdml`, which v10_31_00_02 names only in detsim, OpReco driver and archived
+LegacyLArG4 fcls. The two files place every volume they share alike; the 2023 one renames the CRT and building volumes
+and places the CRT strips from 11 logical volumes in place of 6,220. On the 2023 file lumen's light at
+`sources/icarus.cfg` is the same, bit for bit, and so are the bounds and closure fits of section 5:
 
 ```python
 import lumen

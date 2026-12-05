@@ -1,4 +1,4 @@
-"""Write microboone_optics.gdml, the GDML the g4ref MicroBooNE references read: MicroBooNE's public microboone.gdml
+"""Write microboone_optics.gdml, the GDML the g4ref MicroBooNE references read: MicroBooNE's public microboonev12.gdml
 (the product ``gdml``) with LArSoft's public standard optics added, as LArSoft's MaterialPropertyLoader gives them to
 Geant4 at run time, from this package's tables (``src/lumen_tpc/data/larsoft_optics_public.json``).
 
@@ -14,8 +14,8 @@ Geant4 at run time, from this package's tables (``src/lumen_tpc/data/larsoft_opt
 Nothing else changes: the text is inserted at the end of <define>, <solids> and <structure> and into LAr's <material>.
 Every number is written with "%g", which is lossless for these tables (checked here). The input's and the output's
 sha256 are printed; the stored microboone-g4ref-original read the output of the shipped tables, sha256
-2268bca0b7180cfbcddd15b8f70e7260281e68eff3723d83097583068fdd9065, from microboone.gdml sha256
-f18c8e60aefb445b335598727ebd879b9c740cc608a3c85736eae3c4f849e970.
+d48852d45af27b2a58fb90bb840554c3841d9d1ebf6ddd9b5ab7a50ba21af4d4, from microboonev12.gdml sha256
+9837bc9cae7c4d3b4d27fa891b7d7aee1a771e51e8bc185a9ef61d5cc375fad6.
 """
 
 import hashlib
@@ -61,7 +61,7 @@ def enrich(text: str, tables: dict) -> str:
             raise ValueError(f"the GDML has {text.count(tag)} {tag}")
     text = text.replace("</define>", "<!-- g4ref: LArSoft standard optics (lartpc_optics_public.json) -->\n" + defs
                         + "</define>")  # fmt: skip
-    m = re.search(r'(<material name="LAr"[^>]*>)(.*?)(</material>)', text, re.S)
+    m = re.search(r'(<material\b[^>]*\bname="LAr"[^>]*>)(.*?)(</material>)', text, re.S)  # in any attribute order
     if not m or "<property" in m.group(2):
         raise ValueError("the GDML's LAr is missing or has optical properties already")
     props = ('\n   <property name="RINDEX" ref="LArRINDEX"/>'

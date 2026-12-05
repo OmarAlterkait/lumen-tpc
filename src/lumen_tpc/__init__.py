@@ -31,7 +31,7 @@ DETECTORS: dict[str, DetectorEntry] = {
         gdml=GDML_DIR / "sbnd_v02_00_full_simulation.gdml.xz",
         inputs={"pds_mapping": GDML_DIR / "sbnd_pds_mapping.json"},
     ),
-    "microboone": DetectorEntry(recipe=larsoft.MICROBOONE, gdml=GDML_DIR / "microboone.gdml.xz"),
+    "microboone": DetectorEntry(recipe=larsoft.MICROBOONE, gdml=GDML_DIR / "microboonev12.gdml.xz"),
     "dune_fd1": DetectorEntry(recipe=dune.FD1, gdml=GDML_DIR / "dune10kt_v6_refactored_nowires.gdml.xz"),
     "dune_fd1_1x2x6": DetectorEntry(recipe=dune.FD1_1X2X6, gdml=GDML_DIR / "dune10kt_v6_refactored_1x2x6.gdml.xz"),
     "dune_fd2": DetectorEntry(recipe=dune.FD2, gdml=GDML_DIR / "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml.xz"),

@@ -5,16 +5,17 @@
 Downloads, at the commits below (or reads them from ``--sources``, a directory holding the same relative paths):
 
 - SBNSoftware/icarusalg v10_31_00_02 (``ICARUSALG``): the GDML ``icarusalg/Geometry/gdml/
-  icarus_complete_20220518_overburden.gdml``, written as published; ``fcl/services/opticalproperties_icarus.fcl`` (the
-  scintillation constants, ScintPreScale, Cherenkov switch, reflective surfaces of ``icarus_opticalproperties``) and
+  icarus_refactored_nounderscore_20230918.gdml`` (the one ICARUS's Geant4 stage loads), written as published;
+  ``fcl/services/opticalproperties_icarus.fcl`` (the scintillation constants, ScintPreScale, Cherenkov switch,
+  reflective surfaces of ``icarus_opticalproperties``) and
   ``fcl/services/detectorproperties_icarus.fcl`` (SimpleBoundaryProcess false: the full optical simulation's surfaces);
 - LArSoft/larsim (``LARSIM``) ``larsim/LegacyLArG4/MaterialPropertyLoader.cxx``: which materials get a skin surface
   and its model, finish and polish;
 - SBNSoftware/icaruscode v10_31_00_02 (``ICARUSCODE``; its ups/product_deps pins icarusalg v10_31_00_02)
   ``icaruscode/PMT/Algorithms/pmtsimulation_icarus.fcl`` and ``PMTsimulationAlg.cxx``: the PMTs' detection efficiency.
 
-and writes OUT_DIR/{icarus_complete_20220518_overburden.gdml, icarus_optics.json, icarus_pmt.json}, each number parsed
-from its source with its file and line. The optics JSON is the form ``lumen_tpc.icarus`` reads (``lar``: the
+and writes OUT_DIR/{icarus_refactored_nounderscore_20230918.gdml, icarus_optics.json, icarus_pmt.json}, each number
+parsed from its source with its file and line. The optics JSON is the form ``lumen_tpc.icarus`` reads (``lar``: the
 experiment's fcl over lardataalg's standard_properties; ``surfaces``; ``provenance``; ``runs``); the PMT JSON is a
 ``lumen-sensor-values/1`` set. Prints each file's sha256.
 """
@@ -31,7 +32,7 @@ from pathlib import Path
 ICARUSALG = ("SBNSoftware/icarusalg", "v10_31_00_02", "692ba35c2cbaad8a7023fc6b58350a261b3a0808")
 LARSIM = ("LArSoft/larsim", None, "0c42311b0925a0d1e1f4e734bcc53fe092d22689")
 ICARUSCODE = ("SBNSoftware/icaruscode", "v10_31_00_02", "d740fc7bf9e3508229c72b5f3c49ad5f1c89694e")
-GDML = "icarusalg/Geometry/gdml/icarus_complete_20220518_overburden.gdml"
+GDML = "icarusalg/Geometry/gdml/icarus_refactored_nounderscore_20230918.gdml"
 OPTICS_FCL = "fcl/services/opticalproperties_icarus.fcl"
 DETPROP_FCL = "fcl/services/detectorproperties_icarus.fcl"
 LOADER = "larsim/LegacyLArG4/MaterialPropertyLoader.cxx"
