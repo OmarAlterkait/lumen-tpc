@@ -10,9 +10,15 @@ public tables:
 - LAr takes LArSoft's tables (``lumen_tpc.larsoft_optics``) and LArSoft's scintillation at its physical yield
   under ICARUS's fcl, from the ``optics`` input's ``lar`` record (``lumen_tpc.larsoft_scintillation``, the one rule
   and record form of every LArSoft experiment); every other material is opaque (no RINDEX).
-- Each material of the ``optics`` input's ``surfaces.reflectivity`` gets one skin surface on every LV made of it, of the
-  input's type, model, finish and polish, with its REFLECTIVITY table (LArSoft's MaterialPropertyLoader builds these
-  in code when SimpleBoundaryProcess is false).
+- Each material of the ``optics`` input's ``surfaces.reflectivity`` gets one skin surface on every LV made of it that a
+  photon can reach, of the input's type, model, finish and polish, with its REFLECTIVITY table (LArSoft's
+  MaterialPropertyLoader builds these in code when SimpleBoundaryProcess is false, on every LV of the material). A
+  photon travels only in LAr (the one material with RINDEX), so it meets a volume's skin only where the volume's
+  mother or one of its daughters is LAr; a volume with neither gets no skin, and a material with no such volume no
+  surface and no parameter. The cryostats' LAr (volCryostat) borders the Air of volDetEnclosure, which kills a photon,
+  and the placement check proves no other volume touches it. So ICARUS's ALUMINUM_Al (the thermal shield volShield,
+  outside the warm vessel, insulation and plywood, and the 305 CRT modules volAuxDet_*) has no surface, and four steel
+  volumes in the Air (the building's walls and roof deck, the feedthrough crosses volCrossCF200) no skin.
 - The sensors are the volOpDetSensitive shells, counted on entry, read by ``lumen:sensor`` with the ``pmt`` input.
 - The detector volume is volDetEnclosure, the common mother of both cryostats.
 - The ``optics`` input's ``runs`` record holds the LArSoft run's settings, for comparisons only (``lumen_tpc.runs``).
@@ -80,8 +86,22 @@ def icarus_optics(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
     mats = {**df.materials, LAR: dataclasses.replace(lar, properties=props, optics=o)}
     e = np.asarray(s["energies_eV"], np.float64)
     surfaces, skins = dict(df.surfaces), list(df.skins)
+    optical = {m for m, mat in mats.items() if "RINDEX" in mat.properties}  # every other material kills a photon
+    mothers = {}
+    for pl in df.placements:
+        mothers.setdefault(pl.volume, set()).add(pl.mother)
+
+    def borders_light(lv):  # a photon meets a volume's skin from its mother or from one of its daughters
+        near = {df.volumes[m].material for m in mothers.get(lv, ()) if m in df.volumes}
+        near |= {df.volumes[df.placements[i].volume].material for i in df.volumes[lv].daughters}
+        return bool(near & optical)
+
+    unreached = {}
     for material, values in s["reflectivity"].items():
-        lvs = [lv for lv, v in df.volumes.items() if v.material == material]
+        all_lvs = [lv for lv, v in df.volumes.items() if v.material == material]
+        lvs = [lv for lv in all_lvs if borders_light(lv)]
+        if len(lvs) < len(all_lvs):
+            unreached[material] = len(all_lvs) - len(lvs)
         if not lvs:
             continue
         name = f"reflector:{material}"
@@ -96,7 +116,9 @@ def icarus_optics(df: schema.DetectorFile, inputs: dict) -> schema.DetectorFile:
             schema.Skin(f"{name}:{lv}", surface=name, volume=lv, origin="recipe", note=prov["surface"]) for lv in lvs
         ]
     rep = list(df.report) + [f"recipe: LAr from LArSoft's tables; reflector skins on {sorted(s['reflectivity'])} from "
-                             "the optics input; every other material opaque"]  # fmt: skip
+                             "the optics input, on the volumes whose mother or a daughter carries light (RINDEX); no "
+                             f"skin on the {unreached} volumes no photon reaches; every other material "
+                             "opaque"]  # fmt: skip
     return dataclasses.replace(df, materials=mats, surfaces=surfaces, skins=tuple(skins), report=tuple(rep))
 
 

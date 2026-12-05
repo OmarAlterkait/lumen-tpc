@@ -39,7 +39,7 @@ light = event.simulate(det, muon, samples=2**18, seed=0)           # scintillati
 pe = lumen.readout.pe(light, det.params())
 print(f"{float(pe.sum()):.0f} photoelectrons on {pe.shape[0]} sensors")
 
-run = runs.config("sbnd", "gdml")             # Geant4 ran with the GDML's settings (its scintillation prescaled)
+run = runs.config("sbnd", "g4ref")            # the settings lumen's Geant4 references ran (scintillation prescaled)
 res = event.compare(det, muon, run.params(det.params()), lights=run.lights, samples=2**18, seed=0, dt=4.0, nt=1000)
 s = res["summary"]
 print(f"lumen / Geant4 = {s['ratio']:.4f} ± {s['err']:.4f}; chi2/ndf {s['chi2'] / s['ndf']:.2f} over {s['ndf']} sensors")

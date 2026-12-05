@@ -73,22 +73,27 @@ MICROBOONE_LARSOFT = {
     "(EnableCerenkovLight: false); uboone/uboonecode@6145f306bc231aa1a947059473b1cb6d1654c64d "
     "fcl/g4/standard_g4_uboone.fcl:16 (@table::microboone_g4_services)",
 }
-# SBND's GDML as written, which Geant4 reads in the g4ref references. Its LAr scintillation differs from the detector
-# file's (sbndcode's LArSoft, larsoft.sbnd_scintillation) in two values: SCINTILLATIONYIELD 720 /MeV, lardataalg's
-# ScintYield x ScintPreScale (24000 x 0.03; sbndcode's own fcl later sets ScintPreScale 0.0392), and YIELDRATIO 0.27
-# (Geant4 11: SCINTILLATIONYIELD1 0.27, SCINTILLATIONYIELD2 0.73) where sbndcode's LArSoft gives the muon's 0.23. Its
-# spectra and time constants (6 ns, 1300 ns) are the detector file's. Cherenkov light on
-SBND_GDML = {
+# The settings lumen's Geant4 references (g4ref) ran SBND's GDML with: the notebooks' events and the g4ref products.
+# Their LAr scintillation is the GDML's as written, which differs from the detector file's (sbndcode's LArSoft,
+# larsoft.sbnd_scintillation) in two values: SCINTILLATIONYIELD 720 /MeV, lardataalg's ScintYield x ScintPreScale (24000
+# x 0.03; sbndcode's own fcl sets ScintPreScale 0.0392, so 720 is not SBND's prescale), and YIELDRATIO 0.27 (Geant4 11:
+# SCINTILLATIONYIELD1 0.27, SCINTILLATIONYIELD2 0.73) where sbndcode's LArSoft gives the muon's 0.23. Its spectra and
+# time constants (6 ns, 1300 ns) are the detector file's. Cherenkov light is on, as g4ref ran: SBND's own full optical
+# simulation (sbndcode's g4_full_simulation_sbnd.fcl) reads the same GDML scintillation with Cherenkov light off
+# (larg4_services_sbnd.fcl's enableCerenkov: false, which it does not override): emit only the scintillation to compare
+# with it
+SBND_G4REF = {
     "lights": ["scintillation", "cherenkov"],
     "scale": {"materials/LAr/SCINTILLATIONYIELD": 0.03},
     "values": {"materials/LAr/SCINTILLATIONYIELD1": 0.27, "materials/LAr/SCINTILLATIONYIELD2": 0.73},
     "source": "sbnd_v02_00_full_simulation.gdml (sbndcode 4e41b3d8) l.83 (SY 720/MeV), l.87 (YR 0.27), l.85-86 (FTC "
     "6, STC 1300 ns): the LAr scintillation Geant4 reads (g4ref); its yield is LArSoft/lardataalg@03f5e9a2 "
-    "lardataalg/DetectorInfo/larproperties.fcl:29-30 (ScintYield 24000, ScintPreScale 0.03)",
+    "lardataalg/DetectorInfo/larproperties.fcl:29-30 (ScintYield 24000, ScintPreScale 0.03); Cherenkov light on, as "
+    "g4ref ran (SBNSoftware/sbndcode@b21d990d sbndcode/LArG4/larg4_services_sbnd.fcl:18 has it off in SBND's own)",
 }
 # name: {run name: record}; the physical run needs no record
 REFERENCE_RUNS: dict = {
-    "sbnd": {"gdml": SBND_GDML},
+    "sbnd": {"g4ref": SBND_G4REF},
     "dune_fd1": {"larsoft": DUNE_LARSOFT},
     "dune_fd1_1x2x6": {"larsoft": DUNE_LARSOFT},
     "dune_fd2": {"larsoft": DUNE_LARSOFT},
