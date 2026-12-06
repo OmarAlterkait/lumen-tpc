@@ -321,6 +321,16 @@ def test_sbnd_s_events_checks_gate_on_the_export_and_report_the_original():
     assert kinds == {("mu-", 800.0): 100, ("e-", 30.0): 100} and len({r["name"] for r in rows}) == 200
 
 
+def test_no_reference_is_downloaded():
+    """Every Geant4 reference the checks and notebooks compare against is built by a recipe in lumen-sim
+    (refs/README.md); the one product is LArSoft's, which its user makes: the manifest lists nothing to fetch."""
+    import json
+
+    products = json.loads(Path(REFERENCES).read_text())["products"]
+    assert set(products) == {"larsoft-sbnd-v10_26_00"}
+    assert all(p.get("user_supplied") and "url" not in p for p in products.values())
+
+
 def test_every_detector_s_mc_gate_entry_names_its_keys_and_sources():
     """The MC gate (lumen's base ref against the working tree, nothing stored) covers every detector (one whose inputs
     are given by path converts from them under LUMEN_DATA on both sides): each entry names the parameter keys it

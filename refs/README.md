@@ -19,12 +19,12 @@ each recipe names the volumes it counts on (its `sensors`: `^volOpDetSensitive` 
 detector's own sensitive volumes). SBND's charge check splits the light at 6.19 eV (the check's `split_ev`, larsim's
 PhotonHitConverter energy).
 
-Fixed inputs, not rebuilt (each file's sha256 in the manifest):
-
-- `g4ref-events-tpc-933e631d` (two Geant4 events of SBND, a muon of 800 MeV and an electron of 30 MeV, the notebooks'
-  examples).
-- The MC gate stores nothing: `python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or `--base REF`) and the working tree
-  on the same GPU, photons and seeds and compares their records bit for bit (lumen's `lumen.compare.mc`).
+Nothing is downloaded: every Geant4 reference the checks and the validation report compare against is built by its
+recipe in lumen-sim. The `events` checks' references too (`sbnd-g4ref-events-export`, `sbnd-g4ref-events-original`):
+each chunk is one Geant4 event, a row of `src/lumen_tpc/sources/sbnd_events.json` (lumen's `tools/g4ref/events.py
+table`: 100 mu- of 800 MeV, then 100 e- of 30 MeV), so `--chunks` picks the events. The MC gate stores nothing:
+`python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or `--base REF`) and the working
+tree on the same GPU, photons and seeds and compares their records bit for bit (lumen's `lumen.compare.mc`).
 
 ## The LArSoft cross-check (optional)
 
