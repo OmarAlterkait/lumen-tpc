@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
+from lumen.sensors.value_sets import skeleton
 from lumen.units import wavelength_of
 
 SBNDCODE = "SBNSoftware/sbndcode v10_26_00 (commit b21d990d4e60e30118d462f1bd303a94bfdf0a37)"
@@ -74,10 +75,15 @@ SBND_FILES = {
     "opticalproperties_sbnd.fcl": "sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl",
     "calibration_database_PDS_TagSets_sbnd.fcl": "sbndcode/Calibration/configurations/"
     "calibration_database_PDS_TagSets_sbnd.fcl",
+    "pmtgainfluctuations_config.fcl": "sbndcode/OpDetSim/PMTAlg/pmtgainfluctuations_config.fcl",
+    "pmtnonlinearity_config.fcl": "sbndcode/OpDetSim/PMTAlg/pmtnonlinearity_config.fcl",
+    "PMTNonLinearityTF1ChannelByChannel_tool.cc": "sbndcode/OpDetSim/PMTAlg/PMTNonLinearityTF1ChannelByChannel_tool.cc",
 }
 SBND_REF = (
     f"{SBNDCODE} ({github(SBNDCODE)}): sbndcode/OpDetSim/{{digi_pmt_sbnd.fcl, digi_arapuca_sbnd.fcl, "
-    "DigiPMTSBNDAlg.cc, DigiPMTSBNDAlg.hh, DigiArapucaSBNDAlg.cc, opDetDigitizerWorker.cc}, "
+    "DigiPMTSBNDAlg.cc, DigiPMTSBNDAlg.hh, DigiArapucaSBNDAlg.cc, opDetDigitizerWorker.cc, "
+    "PMTAlg/pmtgainfluctuations_config.fcl, PMTAlg/pmtnonlinearity_config.fcl, "
+    "PMTAlg/PMTNonLinearityTF1ChannelByChannel_tool.cc}, "
     "sbndcode/Utilities/detectorclocks_sbnd.fcl, sbndcode/LArSoftConfigurations/opticalproperties_sbnd.fcl, "
     f"sbndcode/Calibration/configurations/calibration_database_PDS_TagSets_sbnd.fcl; {SBND_DATA} "
     f"({github(SBND_DATA)}): OpDetSim/digi_pmt_sbnd_v2int0.root, OpDetSim/digi_arapuca_sbnd.root, "
@@ -96,6 +102,16 @@ CHOICES = {
     "frontend/charge_noise_pe": "0: no charge noise beyond the single photoelectron's spread (charge)",
     "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit)",
     "frontend/charge_step_pe": "0.25: the charge histogram's step, a quarter of a photoelectron",
+}
+# the SBND sets' front-end choices, with why no source gives them: sbndcode's digitisers write waveforms
+SBND_CHOICES = CHOICES | {
+    "frontend/charge_noise_pe": "0: no charge noise beyond the single photoelectron's spread (charge): the "
+    "digitiser's baseline noise (frontend/noise, per sample) reaches a hit's charge only through a hit finder's "
+    "integration, which is downstream of the simulation and not transcribed",
+    "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit): the digitiser writes "
+    "waveforms and has no window; hits are formed downstream by a hit finder, not transcribed",
+    "frontend/charge_step_pe": "0.25: the charge lattice's step, a quarter of a photoelectron (lumen's numerics; the "
+    "simulation has no charge grid)",
 }
 
 
@@ -128,6 +144,25 @@ class Text:
     def at(self, pattern):
         """ "<name>:<l1>, <l2>, ...": the lines matching ``pattern``."""
         return f"{self.name}:{self.lines_of(pattern)}"
+
+    def none(self, pattern, what):
+        """ "no <what> in <name>": refusing if a line matches ``pattern`` (a term the source does not have)."""
+        hits = self.find(pattern)
+        if hits:
+            raise ValueError(f"{self.name}: {what} at lines {[i for i, _ in hits]} (this set assumes none)")
+        return f"no {what} in {self.name}"
+
+
+def table_note(vec, what, cite):
+    """The size of the difference sbndcode's [0, 1) ns draw of a 1 ns-binned time table makes: the table's mean and
+    reach in ns (bin centres), as lumen reads it."""  # noqa: D205, D209
+    p = np.asarray(vec, np.float64) / np.sum(vec)
+    mean = float(p @ (np.arange(p.size) + 0.5))
+    return (
+        f"sbndcode draws {what} with CLHEP::RandGeneral, whose fire() is in [0, 1), and adds it as ns ({cite}): "
+        f"its time is within 1 ns; this set reads the table in its 1 ns bins, the physical time (mean "
+        f"{mean:.2f} ns, to {p.size} ns), so its photons are later than sbndcode's by that"
+    )
 
 
 def fcl_values(path, keys):
@@ -170,16 +205,6 @@ def number(token):
         return float(token)
 
 
-def base(name, source, status, readout="hits"):
-    return dict(
-        schema="lumen-sensor-values/1",
-        model="lumen:sensor",
-        name=name,
-        readout=readout,
-        provenance=dict(source=source, status=status, fields={}, choices={}),
-    )
-
-
 class Sbnd:
     """sbndcode's, sbnd_data's and larsim's files, and the numbers read from them that more than one set uses."""
 
@@ -211,8 +236,46 @@ class Sbnd:
 
         return np.asarray(list(uproot.open(self.data / "OpDetSim" / root_file)[name]), np.float64)
 
-    def calibration(self):
-        """The mean over the calibrated PMT channels of spe_amp_std / spe_amp, at the tag sbndcode's fcl names."""
+    def nonlinearity(self):
+        """The PMT non-linearity sbndcode applies (digi_pmt_sbnd.fcl NonLinearityParams), as a warning: its range and
+        window from the tool's fcl and code, its per-channel loss at the range's start from the calibration
+        database's PEsat and alpha."""  # noqa: D205, D209
+        fcl = Text(self.file("digi_pmt_sbnd.fcl"))
+        m, ln = fcl.one(r"^\s*NonLinearityParams:\s*@local::(\w+)")
+        tool, cfg = m.group(1), Text(self.file("pmtnonlinearity_config.fcl"))
+        _, start = cfg.one(rf"^{tool}:")
+        block = cfg.lines[start:]
+        end = next(i for i, x in enumerate(block) if x.strip() == "}")
+
+        def key(k):
+            i, mm = next((i, re.match(rf"\s*{k}:\s*(.+?)\s*(#.*)?$", x)) for i, x in enumerate(block[:end])
+                         if re.match(rf"\s*{k}:", x))  # fmt: skip
+            return mm.group(1), start + 1 + i
+
+        form, lf = key("AttenuationForm")
+        if form.strip('"') != "x/sqrt(1+(x/[0])**[1])":
+            raise ValueError(f"pmtnonlinearity_config.fcl:{lf}: AttenuationForm {form} (want x/sqrt(1+(x/[0])**[1]))")
+        pre, lp = key("AttenuationPreTime")
+        rng, lr = key("NonLinearRange")
+        lo, hi = (int(x) for x in re.findall(r"\d+", rng))
+        code = Text(self.file("PMTNonLinearityTF1ChannelByChannel_tool.cc"))
+        acc = code.at(r"npe_acc = std::accumulate\(pe_vector\.begin\(\)\+start_bin")
+        par = code.at(r"getNonLineatiry(PESat|Alpha)\(opch\)")
+        rows = self._calibration_rows("nonlinearity_pesat, nonlinearity_alpha")[0]
+        sat, alpha = rows[:, 0], rows[:, 1]
+        loss = 1.0 - 1.0 / np.sqrt(1.0 + (lo / sat) ** alpha)
+        return (
+            f"the PMT non-linearity (digi_pmt_sbnd.fcl:{ln}: {tool}): from {lo} photoelectrons within "
+            f"{int(pre) + 1} ns on a tube (pmtnonlinearity_config.fcl:{lr}, {lp}; {acc}) each 1 ns bin's "
+            f"photoelectrons are scaled by 1 / sqrt(1 + (x / PEsat)^alpha) (pmtnonlinearity_config.fcl:{lf}), "
+            f"saturating at {hi}; PEsat and alpha per channel ({par}; pds_calibration.db: PEsat {sat.mean():.0f} "
+            f"pe ({sat.min():.0f}-{sat.max():.0f}), alpha {alpha.mean():.2f}): a loss of {100 * loss.mean():.0f} %"
+            f" ({100 * loss.min():.0f}-{100 * loss.max():.0f} %) at {lo} pe, rising above"
+        )
+
+    def _calibration_rows(self, columns):
+        """(rows, tag, iov, tag line, stamp line): the calibrated PMT channels' ``columns`` (reconstruct_channel) at
+        the tag and time stamp sbndcode's fcl names."""  # noqa: D205, D209
         tags = Text(self.file("calibration_database_PDS_TagSets_sbnd.fcl"))
         (m, lt), (s, ls) = tags.one(r'PMTCalibrationDatabaseTag:\s*"(\w+)"'), tags.one(r"DatabaseTimeStamp:\s*(\d+)")
         tag, stamp = m.group(1), int(s.group(1)) // 10**9  # ns -> s, the iovs' unit
@@ -221,13 +284,17 @@ class Sbnd:
         iov = c.execute("select i.iov_id from pds_calibration_iovs i join pds_calibration_tag_iovs t on "
                         "i.iov_id = t.iov_id where t.tag = ? and i.begin_time <= ? order by i.begin_time desc, "
                         "i.iov_id desc limit 1", (tag, stamp)).fetchone()[0]  # fmt: skip
-        rows = np.asarray(c.execute("select reconstruct_channel, spe_amp, spe_amp_std from pds_calibration_data "
+        rows = np.asarray(c.execute(f"select reconstruct_channel, {columns} from pds_calibration_data "
                                     "where __iov_id = ? order by channel", (iov,)).fetchall(), np.float64)  # fmt: skip
-        rec = rows[:, 0] > 0
-        rel = float(np.mean(rows[rec, 2] / rows[rec, 1]))
+        return rows[rows[:, 0] > 0, 1:], tag, iov, lt, ls
+
+    def calibration(self):
+        """The mean over the calibrated PMT channels of spe_amp_std / spe_amp, at the tag sbndcode's fcl names."""
+        rows, tag, iov, lt, ls = self._calibration_rows("spe_amp, spe_amp_std")
+        rel = float(np.mean(rows[:, 1] / rows[:, 0]))
         cite = (f"{SBND_DATA} CalibrationDatabase/pds_calibration.db, table pds_calibration_data at tag {tag} (iov "
                 f"{iov}; calibration_database_PDS_TagSets_sbnd.fcl:{lt}, {ls}): the mean of spe_amp_std / spe_amp "
-                f"over its {int(rec.sum())} calibrated channels (reconstruct_channel)")  # fmt: skip
+                f"over its {len(rows)} calibrated channels (reconstruct_channel)")  # fmt: skip
         return rel, cite
 
 
@@ -260,7 +327,19 @@ def sbnd_sets(s):
         cable=alg.at(r"\+ fParams\.CableTime;"),
         tpb=alg.at(r"ttpb = fTimeTPB->fire\(\)"),
         clock=alg.at(r"params\.frequency = clockData\.OpticalClock"),
+        anode=alg.at(r"npe_anode=fPMTGainFluctuationsPtr->GainFluctuation\(ch, npe"),
+        tpb_draw=alg.at(r"fTimeTPB = std::make_unique<CLHEP::RandGeneral>|ttpb = fTimeTPB->fire\(\)"),
     )
+    fcl = Text(s.file("digi_pmt_sbnd.fcl"))
+    m, lg = fcl.one(r"^\s*GainFluctuationsParams:\s*@local::(\w+)")
+    gf = Text(s.file("pmtgainfluctuations_config.fcl"))
+    _, lt = gf.one(rf"^{m.group(1)}:")
+    tool = next(x for x in gf.lines[lt:] if "tool_type" in x).split('"')[1]
+    if tool != "PMTGaussianGainFluctuation":
+        raise ValueError(f"digi_pmt_sbnd.fcl:{lg}: gain fluctuation tool {tool} (this set is its Gaussian one)")
+    gauss = f"digi_pmt_sbnd.fcl:{lg}: {m.group(1)}, tool {tool} (pmtgainfluctuations_config.fcl:{lt + 1})"
+    no_xt = f"{fcl.none(r'(?i)cross.?talk', 'cross-talk')}, {alg.none(r'(?i)cross.?talk', 'cross-talk')}"
+    nonlin = s.nonlinearity()
     per_real = (f"per real photon: sbndcode divides each by ScintPreScale ({cites['eff_div']}) and applies it to the "
                 f"photons Geant4 tracked, ScintYield x ScintPreScale per MeV; ScintPreScale is {s.prescale} "
                 f"({s.prescale_cite}), set equal to the largest efficiency (the coated tube's VUV one), so that "
@@ -270,7 +349,7 @@ def sbnd_sets(s):
         ("sbnd_pmt", (v["PMTCoatedVUVEff_tpc0"], v["PMTCoatedVISEff_tpc0"])),
         ("sbnd_pmt_uncoated", (0.0, v["PMTUncoatedEff_tpc0"])),
     ):
-        d = base(name, SBND_REF, "transcribed", readout="waveform")
+        d = skeleton(name, SBND_REF, "transcribed", readout="waveform")
         d.update(qe=dict(band_edges_nm=list(s.edges), values=[float(x) for x in eff]), ce=None, efficiency=1.0,
                  t_offset_ns=v["CableTime"], tts=dict(form="gaussian", sigma_ns=round(v["TTS"] / fwhm, 8)),
                  delay=dict(form="table", edges_ns=list(range(len(tpb) + 1)), pdf=[float(x) for x in tpb]),
@@ -300,6 +379,9 @@ def sbnd_sets(s):
             "delay": f"{SBND_DATA} OpDetSim/digi_pmt_sbnd_v2int0.root timeTPB (digi_pmt_sbnd.fcl PMTDataFile): the "
             f"TPB emission time in 1 ns bins, drawn for every PMT photon ({cites['tpb']})",
             "charge": f"{rel_cite}: PMTGaussianGainFluctuation, N(1, (spe_amp_std / spe_amp)^2) per photoelectron",
+            "charge/fraction": f"0: {gauss}: a Gaussian gain fluctuation only (no exponential part)",
+            "charge/crosstalk": f"omitted, so 0 and fixed: {no_xt}: the photoelectrons of a 1 ns bin are one gain "
+            f"fluctuation of their count ({cites['anode']})",
             "gain": f"{ln['PMTChargeToADC']} x {ln['PMTMeanAmplitude']}: ADC at the single photoelectron's peak",
             "pulse": f"{ln['TransitTime']}, {ln['PMTRiseTime']}, {ln['PMTFallTime']}: the ideal single "
             "photoelectron, two half-Gaussians about the transit time, each sigma its 10-90 % time / "
@@ -311,15 +393,15 @@ def sbnd_sets(s):
             "frontend/noise": ln["PMTBaselineRMS"],
         }
         d["provenance"]["choices"] = {
-            **CHOICES,
-            "charge/fraction": "0: sbndcode's gain fluctuation is Gaussian only (no exponential part)",
+            **SBND_CHOICES,
             "charge/tau_pe": "1: unused at fraction 0",
             "frontend/charge_max_pe": "64: the charge histogram's top",
             "ranges": RANGES_CHOICE,
         }
-        d["provenance"]["warning"] = ("sbndcode v10_26_00 adds the TPB time in [0, 1) ns (CLHEP::RandGeneral of the "
-                                      "table); this set uses the table in ns; production SPE shapes and gains are "
-                                      "per-channel calibrations, not these defaults")  # fmt: skip
+        d["provenance"]["warning"] = (
+            f"{table_note(tpb, 'the TPB re-emission time (timeTPB)', cites['tpb_draw'])}. Not modelled: {nonlin}; "
+            "production SPE shapes and gains are per-channel calibrations, not these defaults"
+        )
         out[name] = d
     return out
 
@@ -350,7 +432,18 @@ def xarapuca_sets(s):
         div=xa.at(r"/ fParams\.larProp->ScintPreScale"),
         worker=s.worker.at(r"pdtype == .xarapuca_(vuv|vis)."),
         aux=xa.at(r"auxphotons\[j\]\.Time \+ fTimeTPB->fire\(\)"),
+        ct=xa.at(r"fFlatGen\.fire\(1\.0\) < fParams\.CrossTalk\) nCT = 2"),
+        amp=xa.at(r"fGaussQGen\.fire\(nphotons, std::sqrt\(nphotons\) \* fParams\.AmpFluctuation\)"),
+        vuv_draw=xa.at(r"fTimeXArapucaVUV = std::make_unique<CLHEP::RandGeneral>|fTimeXArapucaVUV->fire\(\)"),
+        tpb_draw=xa.at(r"fTimeTPB = std::make_unique<CLHEP::RandGeneral>|fTimeTPB->fire\(\)"),
     )
+    no_delay = xa.none(r"CableTime|TransitTime", "transit or cable delay")
+    xa_fcl = Text(s.file("digi_arapuca_sbnd.fcl"))
+    no_delay += f", {xa_fcl.none(r'CableTime|TransitTime', 'transit or cable delay')}"
+    timing_notes = {
+        "sbnd_xarapuca_vuv": table_note(vuv_t, "the VUV box time (TimeXArapucaVUV)", cites["vuv_draw"]),
+        "sbnd_xarapuca_vis": table_note(tpb, "the TPB re-emission time (timeTPB)", cites["tpb_draw"]),
+    }
     timing = {
         "sbnd_xarapuca_vuv": (vuv_tts, None, f"{SBND_DATA} OpDetSim/digi_arapuca_sbnd.root TimeXArapucaVUV: the "
                               f"photon time inside the VUV box, read in 1 ns bins, on direct light ({cites['vuv']})"),
@@ -367,10 +460,11 @@ def xarapuca_sets(s):
         ("sbnd_xarapuca_vis", (0.0, v["XArapucaVISEff"])),
     ):
         tts, delay, tnote = timing[name]
-        d = base(name, SBND_REF, "transcribed", readout="hits")
+        d = skeleton(name, SBND_REF, "transcribed", readout="hits")
         d.update(qe=dict(band_edges_nm=list(s.edges), values=list(eff)), ce=None, efficiency=1.0, t_offset_ns=0.0,
                  tts=tts, **({"delay": delay} if delay else {}),
-                 charge=dict(form="gauss_exp", sigma_pe=v["AmpFluctuation"], fraction=0.0, tau_pe=1.0),
+                 charge=dict(form="gauss_exp", sigma_pe=v["AmpFluctuation"], fraction=0.0, tau_pe=1.0,
+                             crosstalk=v["CrossTalk"]),
                  gain=v["ArapucaMeanAmplitude"], threshold=None, dark_rate_hz=v["ArapucaDarkNoiseRate"],
                  frontend=dict(sampling_ns=round(1e3 / v["DaphneFrequency"], 6), unit="ADC",
                                baseline=v["ArapucaBaseline"], noise=v["ArapucaBaselineRMS"], window_ns=0.0,
@@ -387,6 +481,11 @@ def xarapuca_sets(s):
             "tts": tnote,
             **({"delay": tnote} if delay else {}),
             "charge": f"{ln['AmpFluctuation']}: N(1, {v['AmpFluctuation']}^2) per photoelectron",
+            "charge/fraction": f"0: the amplitude is one Gaussian draw ({cites['amp']}): no exponential part",
+            "t_offset_ns": f"0: {no_delay}",
+            "charge/crosstalk": f"{ln['CrossTalk']}: the share of photoelectrons (and dark counts) whose pulse is "
+            f"two photoelectrons' ({cites['ct']}): amplitude N(2, 2 x {v['AmpFluctuation']}^2), the sum of two "
+            f"({cites['amp']}); one extra, never more",
             "gain": f"{ln['ArapucaMeanAmplitude']}: ADC at the single photoelectron's peak",
             "dark_rate_hz": ln["ArapucaDarkNoiseRate"],
             "frontend/sampling_ns": f"{ln['DaphneFrequency']}: the DAPHNE sampling ({v['DaphneFrequency']:g} MHz)",
@@ -394,17 +493,13 @@ def xarapuca_sets(s):
             "frontend/noise": ln["ArapucaBaselineRMS"],
         }
         d["provenance"]["choices"] = {
-            **CHOICES,
-            "t_offset_ns": "0: sbndcode adds no transit or cable delay to an X-ARAPUCA photon",
-            "charge/fraction": "0: sbndcode's amplitude fluctuation is Gaussian only (no exponential part)",
+            **SBND_CHOICES,
             "charge/tau_pe": "1: unused at fraction 0",
             "frontend/charge_max_pe": "64: the charge histogram's top",
             "ranges": RANGES_CHOICE,
         }
         d["provenance"]["warning"] = (
-            "sbndcode v10_26_00 draws the time tables with CLHEP::RandGeneral, in [0, 1) ns; this set reads them in 1 "
-            f"ns bins, as sbnd_pmt does timeTPB. Not modelled: the SiPM cross-talk ({ln['CrossTalk']}: "
-            f"{v['CrossTalk']} of photoelectrons count twice) and the DAPHNE waveform (readout hits)"
+            f"{timing_notes[name]}. Not modelled: the DAPHNE waveform (readout hits)"
             + ("; the visible light a VUV X-ARAPUCA reads is timed with TimeXArapucaVUV, where sbndcode adds timeTPB "
                f"({cites['aux']})" if name == "sbnd_xarapuca_vuv" else "")
         )  # fmt: skip
@@ -419,9 +514,9 @@ def microboone_set(fcl, chconfig):
     if len(qe) != 1:
         raise ValueError(f"pmtconfig_microboone.fcl QE: {sorted(qe)} on the PMT channels (want one value)")
     div = Text(chconfig).at(r"tmp_float_params\.at\( kQE \)\[i\] /=\s*LarProp->ScintPreScale\(\)")
-    d = base("microboone_qe", f"{UBEVT} ({github(UBEVT)}): ubevt/Utilities/pmtconfig_microboone.fcl; {UBSIM} "
-             f"({github(UBSIM)}): ubsim/OpticalDetectorSim/UBOpticalChConfig.cc", "transcribed",
-             readout="pe")  # fmt: skip
+    d = skeleton("microboone_qe", f"{UBEVT} ({github(UBEVT)}): ubevt/Utilities/pmtconfig_microboone.fcl; {UBSIM} "
+                 f"({github(UBSIM)}): ubsim/OpticalDetectorSim/UBOpticalChConfig.cc", "transcribed",
+                 readout="pe")  # fmt: skip
     d.update(
         qe=dict(band_edges_nm=[], values=[qe.pop()]),  # one QE at every wavelength
         ce=None,

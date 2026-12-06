@@ -18,6 +18,22 @@ from lumen_tpc import DETECTORS, REFERENCES, larsoft
 SETS = ("sbnd_pmt", "sbnd_pmt_uncoated", "microboone_qe", "sbnd_xarapuca_vuv", "sbnd_xarapuca_vis")
 
 
+def test_the_sbnd_sets_load_without_warnings_their_notes_in_their_provenance():
+    """SBND's four transcribed sets warn nothing at load (they did at every lumen.load); what each leaves out of
+    sbndcode stays in its provenance (and docs/detectors.md)."""
+    import warnings
+
+    from lumen.sensors import value_sets
+
+    for name in ("sbnd_pmt", "sbnd_pmt_uncoated", "sbnd_xarapuca_vuv", "sbnd_xarapuca_vis"):
+        d = value_sets.read_values(f"lumen_tpc:{name}")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            m = value_sets.model_from_dict(d)  # not the cached load: every load is checked
+        # the note says where the set departs from sbndcode; the version it departs from is the set's source
+        assert "sbndcode" in m.provenance["warning"] and "sbndcode v10_26_00" in m.provenance["source"]
+
+
 def _load(name):
     return testing.load_value_set(f"lumen_tpc:{name}")
 
@@ -31,6 +47,23 @@ def _hist(m, n=400, n_sensors=3, gate=(0.0, 120.0), t0=20.0, seed=0):
               pos=np.stack([np.sin(a), np.zeros(n), np.cos(a)], -1), time=t0 + 0.0 * rng.standard_normal(n),
               weight=rng.uniform(0.5, 1.5, n))  # fmt: skip
     return testing.histograms(m, gate, n_sensors, ph, group="pmt")
+
+
+@pytest.mark.parametrize("name", ["sbnd_xarapuca_vuv", "sbnd_xarapuca_vis"])
+def test_an_sbnd_xarapuca_event_samples_from_light_at_one_instant(name):
+    """A flash near an X-ARAPUCA (light at one instant): its table time spread (and the visible bar's TPB delay) are
+    split linearly on nodes at a sixteenth of a 1 ns bin, so the expected density is negative only by its rounding and
+    ``sample`` draws the event (the cubic split overshot the table's steps, and sample refused both groups)."""
+    m = _load(name)
+    n, rng = 200000, np.random.default_rng(0)
+    lam = 128.0 if name.endswith("vuv") else 450.0  # each box's own light: argon's VUV, the visible re-emission
+    ph = dict(sensor=rng.integers(0, 4, n), lam=np.full(n, lam), pos=np.tile([0.0, 0.0, 1.0], (n, 1)),
+              time=np.full(n, 50.0), weight=np.ones(n))  # fmt: skip
+    h = testing.histograms(m, (-100.0, 1500.0), 4, ph, group="pmt")
+    p = {k: np.asarray(v, np.float32) for k, v in m.defaults("pmt", 4).items()}
+    ev = rd.sample(h, p, seed=1)
+    assert ev.pe.sum() > 0 and len(ev.hits.t) > 0
+    assert (h.grid.split, h.grid.dt) == ("linear", 1.0 / 16)
 
 
 GDML = """<?xml version="1.0" encoding="UTF-8" ?>
@@ -112,29 +145,10 @@ def _band_edges(m):
     return m.axis("wavelength").edges[1:-1]
 
 
-def _numbered(d):
-    """The value set's fields a source or a choice must account for: every non-null top-level field, and each
-    numeric field of the front end."""
-    skip = {"schema", "model", "name", "readout", "provenance", "frontend"}
-    out = {k for k, v in d.items() if k not in skip and v is not None}
-    return out | {f"frontend/{k}" for k, v in d["frontend"].items() if not isinstance(v, str)}
-
-
 @pytest.mark.parametrize("name", SETS)
-def test_every_number_has_a_source_or_is_a_stated_choice(name):
-    """Each field is either transcribed (provenance.fields: file:line) or a stated choice of this package
-    (provenance.choices: the value and its reason), never both and never neither."""
-    import json
-    from importlib import resources
-
-    d = json.loads((resources.files("lumen_tpc") / "sensor_values" / f"{name}.json").read_text())
-    fields, choices = d["provenance"]["fields"], d["provenance"]["choices"]
-    assert not set(fields) & set(choices)
-    assert _numbered(d) <= set(fields) | set(choices), _numbered(d) - set(fields) - set(choices)
-
-
-@pytest.mark.parametrize("name", SETS)
-def test_shipped_set_loads_with_provenance(name):
+def test_shipped_set_loads_each_number_sourced(name):
+    """Each set loads with its provenance; each number is transcribed (provenance.fields) or a stated choice
+    (provenance.choices), never both and never neither (lumen.testing.check_value_set)."""
     testing.check_value_set(f"lumen_tpc:{name}")
 
 
@@ -160,6 +174,24 @@ def test_sbnd_pmt_qe_is_sbndcode_s_two_numbers():
     assert "digi_pmt_sbnd.fcl:40" in bare.provenance["fields"]["qe"]
     assert all("PhotonHitConverter_module.cc" in m.provenance["fields"]["qe"] for m in (coated, bare))
     assert all("ScintPreScale" in m.provenance["fields"]["qe"] for m in (coated, bare))
+    # sbndcode has no PMT cross-talk: the sets omit the field, so it is 0 and fixed (a set giving it frees it in [0, 1])
+    assert all(float(m.values["charge/crosstalk"]) == 0.0 for m in (coated, bare))
+    assert all(m.range("charge/crosstalk") == (0.0, 0.0) for m in (coated, bare))
+
+
+def test_sbnd_sets_state_where_sbndcode_s_digitisation_differs():
+    """Each SBND set's warning: sbndcode's sub-ns re-emission and box times (the sets keep the physical tables), and on
+    the PMTs the non-linearity lumen does not model."""
+    for name, table in (
+        ("sbnd_pmt", "timeTPB"),
+        ("sbnd_pmt_uncoated", "timeTPB"),
+        ("sbnd_xarapuca_vuv", "TimeXArapucaVUV"),
+        ("sbnd_xarapuca_vis", "timeTPB"),
+    ):
+        w = _load(name).provenance["warning"]
+        assert f"({table}) with CLHEP::RandGeneral, whose fire() is in [0, 1)" in w, name
+        assert ("mean 3.45 ns, to 20 ns" if table == "TimeXArapucaVUV" else "mean 30.24 ns, to 1000 ns") in w, name
+        assert ("PMT non-linearity" in w) == name.startswith("sbnd_pmt"), name
 
 
 def test_sbnd_xarapuca_sets_are_sbndcode_s():
@@ -167,10 +199,13 @@ def test_sbnd_xarapuca_sets_are_sbndcode_s():
     the VUV box's time table, and the visible bar's 8.5 ns decay followed by the TPB time; their time grids hold."""
     vuv, vis = _load("sbnd_xarapuca_vuv"), _load("sbnd_xarapuca_vis")
     assert vuv.values["qe"].tolist() == [0.01752, 0.00271] and vis.values["qe"].tolist() == [0.0, 0.01264]
+    # sbndcode's SiPM cross-talk (DigiArapucaSBNDAlg AddSPE): one extra photoelectron's charge for 0.424 of them
+    assert float(vuv.values["charge/crosstalk"]) == float(vis.values["charge/crosstalk"]) == 0.424
     assert _band_edges(vuv) == _band_edges(vis) == _split_edge()  # the one edge, between the VUV and visible bands
     assert vuv.tts.edges == tuple(float(x) for x in range(21)) and vuv.delay is None
-    mean, _ = vis.tts.moments({"pdf": jnp.asarray(vis.values["tts/pdf"])})
-    np.testing.assert_allclose(float(mean), 8.5, atol=0.02)  # an exponential of 8.5 ns, uniform within 1 ns bins
+    e, w = np.asarray(vis.tts.edges), np.asarray(vis.values["tts/pdf"])
+    mean = np.sum(w * 0.5 * (e[1:] + e[:-1])) / np.sum(w)
+    np.testing.assert_allclose(mean, 8.5, atol=0.02)  # an exponential of 8.5 ns, uniform within 1 ns bins
     assert vis.delay is not None and len(vis.delay.edges) == 1001
     for m in (vuv, vis):
         g = m.grid((-100.0, 1500.0))
@@ -375,7 +410,7 @@ def test_every_input_is_checked_by_one_rule(tmp_path):
     """Every file a conversion reads has a sha256 this package records (SBND's pds_mapping as its GDML, both shipped in
     gdml/ with SOURCES.json); another file is refused before anything reads it."""
     import lumen_tpc
-    from lumen_tpc import inputs
+    from lumen import inputs
 
     d = tmp_path / "gdml"
     d.mkdir()
@@ -387,3 +422,35 @@ def test_every_input_is_checked_by_one_rule(tmp_path):
             pass
     with pytest.raises(inputs.InputError, match="records no sha256"):
         lumen_tpc.expected(tmp_path / "other.json")
+
+
+def test_microboone_is_the_geometry_its_simulation_loads(tmp_path):
+    """MicroBooNE's entry is the GDML its LArSoft jobs load (ubcore geometry_microboone.fcl: microboonev12.gdml), with
+    its 32 PMTs as sensors; its 4 light-guide paddles hold no optical detector and are not sensors."""
+    import lumen
+    from lumen import inputs
+    from lumen_tpc import GDML_DIR
+
+    src = inputs.shipped(GDML_DIR)[DETECTORS["microboone"].gdml.name.removesuffix(".xz")]
+    assert src["repo"] == "https://github.com/uboone/ubcore"
+    assert src["path"] == "ubcore/Geometry/gdml/microboonev12.gdml"
+    det = lumen.load(lumen.convert("lumen_tpc:microboone", out=tmp_path / "microboone.lumen"))
+    names = det.sensor_table().name
+    assert len(names) == 32 and not any("Paddle" in n for n in names)
+
+
+def test_the_g4ref_optics_find_lar_whatever_its_attribute_order():
+    """lumen_tpc.microboone_optics adds LArSoft's tables to the GDML's LAr whether its <material> writes name first
+    (microboone.gdml) or formula first (microboonev12.gdml)."""
+    import json
+
+    from lumen_tpc import microboone_optics as mo
+
+    tables = json.loads(mo.TABLES.read_text())
+    for head in ('<material name="LAr" formula="LAr">', '<material formula="LAr" name="LAr">'):
+        text = (
+            f"<gdml><define></define><materials>{head}<D value='1.4'/></material></materials><solids></solids>"
+            "<structure></structure></gdml>"
+        )
+        out = mo.enrich(text, tables)
+        assert out.count('<property name="RINDEX" ref="LArRINDEX"/>') == 1, head

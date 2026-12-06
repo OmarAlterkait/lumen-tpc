@@ -19,9 +19,10 @@ def test_the_physical_run_is_the_default_and_changes_nothing():
     assert run.lights == ("scintillation", "cherenkov") and run.params(p) == p
 
 
-def test_sbnd_gdml_run_is_the_scintillation_geant4_reads_from_its_gdml():
-    """The yield and the fast share as the GDML writes them (720 /MeV, YIELDRATIO 0.27), not sbndcode's LArSoft's."""
-    run = runs.config("sbnd", "gdml")
+def test_sbnd_g4ref_run_is_the_scintillation_geant4_reads_from_its_gdml():
+    """The yield and the fast share as the GDML writes them (720 /MeV, YIELDRATIO 0.27), not sbndcode's LArSoft's,
+    with Cherenkov light as g4ref ran it."""
+    run = runs.config("sbnd", "g4ref")
     assert run.lights == ("scintillation", "cherenkov") and "sbnd_v02_00_full_simulation.gdml" in run.source
     lar = "materials/LAr/SCINTILLATIONYIELD"
     p = run.params(_Params({lar: 24000.0, f"{lar}1": 0.23, f"{lar}2": 0.77}))

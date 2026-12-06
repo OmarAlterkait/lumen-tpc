@@ -14,7 +14,7 @@
     "detector": "microboone",
     "dt": 1.0,
     "name": "microboone",
-    "note": "The GDML places the three wire planes as siblings overlapping volTPCActive; lumen's ownership gives the shared region to the planes (proved inside it), so their wires shadow the PMTs. The reference is g4ref on the overlap-free GDML (lumen.compare.ownership); the run on the original GDML, reported beside it, sees 1/0.784 times that light (G4(export) / G4(original) 0.7843 +- 0.0008, measured 2026-11-19): the overlap effect",
+    "note": "The GDML places the three wire planes as siblings overlapping volTPCActive; lumen's ownership gives the shared region to the planes (proved inside it), so their wires shadow the PMTs. The reference is g4ref on the overlap-free GDML (lumen.compare.ownership); the run on the original GDML, reported beside it, sees 1/0.792 times that light (G4(export) / G4(original) 0.7919 +- 0.0008 on microboonev12.gdml, measured 2026-12-05): the overlap effect",
     "nt": 1000,
     "reference": "microboone-g4ref-export"
    },

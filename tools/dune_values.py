@@ -26,6 +26,8 @@ from pathlib import Path
 
 import numpy as np
 
+from lumen.sensors.value_sets import skeleton
+
 OUT = Path(__file__).resolve().parents[1] / "src" / "lumen_tpc" / "sensor_values"
 
 # the delay tables' bin edges, ns: 0.5 ns to 100 ns, 5 ns to 1 us, 50 ns to 8 us, then one bin to 12 us
@@ -117,16 +119,28 @@ def dune_qe(fcl) -> tuple[float, str]:
     return qe, src
 
 
+# the numbers no DUNE source gives, each a stated choice of this package
+CHOICES = {
+    "efficiency": "1: no per-sensor scale beyond the detection efficiency in qe",
+    "t_offset_ns": "0: no per-sensor time offset is published",
+    "gain": "1: readout pe counts photoelectrons",
+    "ranges": "t_offset [-10, 10] ns: the range a fit may move the per-sensor time offset in",
+    "frontend/window_ns": "0: no integration window (each photoelectron its own pulse or hit)",
+    "frontend/charge_step_pe": "0.25: the charge histogram's step, a quarter of a photoelectron",
+    "frontend/charge_max_pe": "4: the charge histogram's top",
+}
+
+
 def _set(name, pde, pde_source, delay, delay_source, dark, warning, status="unverified", context=None) -> dict:
-    prov = {"source": pde_source, "status": status,
-            "fields": {"qe": pde_source, "delay": delay_source, "frontend": SOURCES["daphne"],
-                       "dark_rate": SOURCES["dark"] if dark else "not published: 0"},
-            "warning": warning}  # fmt: skip
-    if context:
-        prov["context"] = context
-    return {
-        "schema": "lumen-sensor-values/1", "model": "lumen:sensor", "name": name, "readout": "pe",
-        "provenance": prov,
+    fields = {"qe": pde_source, "delay": delay_source, "frontend/sampling_ns": SOURCES["daphne"]}
+    choices = dict(CHOICES)
+    if dark:
+        fields["dark_rate_hz"] = SOURCES["dark"]
+    else:
+        choices["dark_rate_hz"] = "0: no dark rate is published"
+    d = skeleton(name, pde_source, status, readout="pe", fields=fields, choices=choices, warning=warning,
+                 **({"context": context} if context else {}))  # fmt: skip
+    return d | {
         "qe": {"band_edges_nm": [], "values": [pde]}, "ce": None, "efficiency": 1.0, "t_offset_ns": 0.0,
         "tts": None, "delay": delay, "charge": None, "gain": 1.0, "threshold": None, "dark_rate_hz": dark,
         "ranges": {"t_offset": [-10.0, 10.0]},

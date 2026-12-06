@@ -17,19 +17,21 @@ from pathlib import Path
 from lumen import DetectorEntry
 from lumen.inputs import package
 from lumen_tpc import dune, icarus, larsoft
-from lumen_tpc.inputs import GDML_DIR
 
+# the release (pyproject.toml reads it): known without the installed metadata, as with a checkout on PYTHONPATH
+__version__ = "0.2.4"
 REFERENCES = Path(__file__).parent / "references.json"
+GDML_DIR = Path(__file__).parent / "gdml"  # the shipped inputs, with their sources (SOURCES.json)
 # name: lumen.DetectorEntry (the recipe, its GDML, the recipe's inputs). Every input ships here, each GDML as published
 # (xz) and every other file as it is, with its source, sha256 and rebuild command in gdml/SOURCES.json; ``data`` is not
-# read. ICARUS's recipe is made from its inputs (icarus.InputRecipe), after checking them.
+# read. ICARUS's recipe is made from its inputs (a lumen.MadeRecipe), after checking them.
 DETECTORS: dict[str, DetectorEntry] = {
     "sbnd": DetectorEntry(
         recipe=larsoft.SBND,
         gdml=GDML_DIR / "sbnd_v02_00_full_simulation.gdml.xz",
         inputs={"pds_mapping": GDML_DIR / "sbnd_pds_mapping.json"},
     ),
-    "microboone": DetectorEntry(recipe=larsoft.MICROBOONE, gdml=GDML_DIR / "microboone.gdml.xz"),
+    "microboone": DetectorEntry(recipe=larsoft.MICROBOONE, gdml=GDML_DIR / "microboonev12.gdml.xz"),
     "dune_fd1": DetectorEntry(recipe=dune.FD1, gdml=GDML_DIR / "dune10kt_v6_refactored_nowires.gdml.xz"),
     "dune_fd1_1x2x6": DetectorEntry(recipe=dune.FD1_1X2X6, gdml=GDML_DIR / "dune10kt_v6_refactored_1x2x6.gdml.xz"),
     "dune_fd2": DetectorEntry(recipe=dune.FD2, gdml=GDML_DIR / "dunevd10kt_3view_30deg_v6_refactored_nowires.gdml.xz"),
@@ -45,5 +47,5 @@ DETECTORS: dict[str, DetectorEntry] = {
 
 
 # the package's prepare (lumen.convert("lumen_tpc:NAME")) and the sha256 of each file a conversion reads: lumen's one
-# input pipeline (lumen.inputs.package); a recipe made from its inputs (icarus.InputRecipe) is made after the check
+# input pipeline (lumen.inputs.package); a recipe made from its inputs (lumen.MadeRecipe) is made after the check
 prepare, expected = package(REFERENCES, GDML_DIR)
