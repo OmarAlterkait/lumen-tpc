@@ -19,6 +19,33 @@ mkdir -p $LUMEN_CACHE
 This installs lumen 0.2.4 with it. If pip or JAX complains, see lumen's
 [install page](https://github.com/OmarAlterkait/lumen/blob/v0.2.4/docs/howto/install.md#when-it-fails).
 
+### Or in a container
+
+Instead of pip, lumen's container image holds everything lumen and lumen-tpc need to run: Python, JAX with CUDA 12,
+tallymap and Jupyter. The code is not inside it: it comes from your clones, so one image serves any commit and your
+edits take effect. The images are public on the GitHub Container Registry (no login), one per release, built by lumen's
+`images` workflow from its `tools/images/`:
+
+| Image | Holds | For | Size |
+|---|---|---|---|
+| `ghcr.io/omaralterkait/lumen:0.2.4` | Python 3.10, JAX 0.6.2 with CUDA 12, tallymap v0.9.3, Jupyter | simulating, fitting, the notebooks | 3.6 GB |
+| `ghcr.io/omaralterkait/lumen-sim:0.2.4` | the above, plus Geant4 10.7.4, ROOT 6.26 and WCSim | building the Geant4 references | 4.9 GB |
+
+```bash
+apptainer pull docker://ghcr.io/omaralterkait/lumen:0.2.4          # writes lumen_0.2.4.sif (or: docker pull ...)
+git clone --branch v0.2.4 https://github.com/OmarAlterkait/lumen.git
+git clone --branch v0.2.4 https://github.com/OmarAlterkait/lumen-tpc.git
+export LUMEN_CACHE=/path/with/space/lumen-cache && mkdir -p $LUMEN_CACHE
+apptainer exec --nv -B $LUMEN_CACHE lumen_0.2.4.sif env PYTHONPATH=$PWD/lumen/src:$PWD/lumen-tpc/src \
+    python -c "import lumen, lumen_tpc, jax; print(lumen.__version__, jax.devices())"      # --nv: use the GPU
+```
+
+Every command on this page runs the same way, prefixed with `apptainer exec --nv -B $LUMEN_CACHE lumen_0.2.4.sif env
+PYTHONPATH=...`. Run it from the directory that holds the clones: apptainer sees only your home, the current directory
+and `/tmp`; bind (`-B`) every other directory a run reads or writes. [The images
+page](https://github.com/OmarAlterkait/lumen/blob/v0.2.4/docs/howto/images.md) covers Docker, the notebooks and pinning
+an image by digest.
+
 ## Quick start: a muon in SBND, against Geant4
 
 Geant4 tracked an 800 MeV muon through SBND and saved its charged steps and the photon hits it recorded (a 0.7 MB file
@@ -98,7 +125,6 @@ Section 2 of notebook 02 needs a tenth of SBND's two references; until they are 
   [DUNE](docs/dune.md).
 - [The validation report](docs/validation-report.md): every comparison with Geant4 and LArSoft.
 - [How each reference is made](refs/README.md), and the optional LArSoft cross-check.
-- Without pip, in lumen's container image: [images](https://github.com/OmarAlterkait/lumen/blob/v0.2.4/docs/howto/images.md#use-them).
 - lumen's [documentation](https://github.com/OmarAlterkait/lumen/blob/v0.2.4/docs/index.md): the API, errors,
   parameters, the container images.
 - Working on this repository: [AGENTS.md](AGENTS.md).
