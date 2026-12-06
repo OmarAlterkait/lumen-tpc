@@ -48,4 +48,4 @@ DETECTORS: dict[str, DetectorEntry] = {
 
 # the package's prepare (lumen.convert("lumen_tpc:NAME")) and the sha256 of each file a conversion reads: lumen's one
 # input pipeline (lumen.inputs.package); a recipe made from its inputs (lumen.MadeRecipe) is made after the check
-prepare, expected = package(REFERENCES, GDML_DIR)
+prepare, expected = package(GDML_DIR)
