@@ -23,7 +23,10 @@ PhotonHitConverter energy).
 Nothing is downloaded: every Geant4 reference the checks and the validation report compare against is built by its
 recipe in lumen-sim. The `events` checks' references too (`sbnd-g4ref-events-export`, `sbnd-g4ref-events-original`):
 each chunk is one Geant4 event, a row of `src/lumen_tpc/sources/sbnd_events.json` (lumen's `tools/g4ref/events.py
-table`: 100 mu- of 800 MeV, then 100 e- of 30 MeV), so `--chunks` picks the events. The MC gate stores nothing:
+table`: 100 mu- of 800 MeV, then 100 e- of 30 MeV), so `--chunks` picks the events. Those events carry the detector file's physics (the export writes argon's full 24,000
+photons per MeV): the gated `events` checks and notebook 02 compare them with lumen run on the detector's own
+parameters. `sbnd-g4ref-examples`, lumen-tpc 0.2.0's two events rebuilt on the prescaled original GDML, serve notebook
+00's `GEANT4_EVENTS` switch and the README's Geant4 block (with `runs.config("sbnd", "g4ref")`), and gate nothing. The MC gate stores nothing:
 `python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or `--base REF`) and the working
 tree on the same GPU, photons and seeds and compares their records bit for bit (lumen's `lumen.compare.mc`).
 

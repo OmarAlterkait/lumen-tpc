@@ -147,7 +147,9 @@ a name says less than the value:
 - **Run settings.** The g4ref run (`runs.config("sbnd", "g4ref")`) is the settings lumen's Geant4 references ran
   the GDML with: its scintillation (720 /MeV, fast share 0.27) and Cherenkov light. SBND's own full optical
   simulation reads the same scintillation with Cherenkov light off (sbndcode's `larg4_services_sbnd.fcl:18`); in the
-  g4ref run Cherenkov light is 41 % of the notebooks' muon's arrivals and 45 % of the electron's. The g4ref run's
+  g4ref run Cherenkov light is 41 % of the arrivals of `sbnd-g4ref-examples`' muon (notebook 00's and the README's)
+  and 45 % of its electron's. The full-yield events of the `events` checks and notebook 02 run with the detector's
+  own parameters instead (`runs.config("sbnd")`). The g4ref run's
   photoelectrons are 1 / 0.0392 = 25.5 times below sbndcode's digitised ones, whose efficiencies are divided by
   SBND's ScintPreScale 0.0392: it is for comparing photon hits with g4ref.
 

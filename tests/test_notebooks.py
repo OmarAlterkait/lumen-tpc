@@ -2,8 +2,9 @@
 
     pytest tests/test_notebooks.py --durations=0     # on a machine with a GPU
 
-Skipped without a GPU (JAX's default backend in a fresh interpreter). The notebooks fetch the reference data they read
-into ``lumen.compare.references.store()`` (``LUMEN_DATA``, else lumen's cache) on first use. ``LUMEN_NOTEBOOKS`` names
+Skipped without a GPU (JAX's default backend in a fresh interpreter). The notebooks read the references they compare
+against from ``lumen.compare.references.store()`` (``LUMEN_DATA``, else lumen's cache), built there in lumen-sim;
+without them they print the build commands. ``LUMEN_NOTEBOOKS`` names
 the work directory (default: a temporary one), where each executed notebook is written with its outputs; ``G4REF``
 (the g4ref binary) lets notebook 01 run its geometry check against Geant4. The checks are lumen's
 (``lumen.testing.notebooks``, ``check_notebooks_clean``, ``run_notebook``).
