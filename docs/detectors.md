@@ -162,14 +162,14 @@ terms, so a Geant4 reference runs the geometry lumen simulates. The charge and g
 Geant4 on that export (the g4ref products whose producer has an `export`) and report Geant4 on the original GDML beside it; on
 MicroBooNE Geant4 on the export sees 0.792 of the light Geant4 on the original sees, on SBND 0.9994 ± 0.0007.
 
-## Validation summary (0.2.4)
+## Validation summary
 
-Every gated row of the 0.2.4 checks (charge, Geant4 events, geometry and gradients; lumen 0.2.4, lumen-sim 0.2.4)
+Every gated row of the checks (charge, Geant4 events, geometry and gradients; references built in lumen-sim 0.2.4)
 passes, 260 of 260 (MicroBooNE and ICARUS on the GDML each one's simulation loads): the numbers are in
 [validation-report.md](validation-report.md).
 
 ## Comparisons
 
-The README shows a comparison end to end; lumen's [CLI page](https://github.com/OmarAlterkait/lumen/blob/v0.2.4/docs/reference/cli.md)
+The README shows a comparison end to end; lumen's [CLI page](https://github.com/OmarAlterkait/lumen/blob/v0.2.5/docs/reference/cli.md)
 lists every check (`python -m lumen.compare ... --package lumen_tpc`), and [refs/README.md](../refs/README.md) what each
 reference runs and how to build it.

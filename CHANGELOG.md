@@ -1,10 +1,9 @@
 # Changelog
 
 Changes a user of lumen-tpc can see, newest first. Each entry says what changed, what an old call or file does now,
-and what to do. Every change marked **Breaking** removes public API or needs a new lumen; they are why this release
-may be numbered 0.3.0 rather than 0.2.5.
+and what to do. Every change marked **Breaking** removes public API or needs a new lumen.
 
-## Unreleased
+## 0.2.5 - 2026-12-07
 
 ### Removed
 
@@ -15,7 +14,7 @@ may be numbered 0.3.0 rather than 0.2.5.
 
 ### Changed
 
-- **Breaking: needs the lumen release that removes downloads.** The package's inputs are `inputs.package(GDML_DIR)`
+- **Breaking: needs lumen 0.2.5.** The package's inputs are `inputs.package(GDML_DIR)`
   (lumen's new signature); lumen 0.2.4 refuses that call, and the new lumen refuses lumen-tpc 0.2.4's manifest.
   Install the two releases together.
 - **Notebook 02 compares Geant4's full-yield events with lumen on the detector's own parameters.** It builds rows 0
