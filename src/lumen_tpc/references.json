@@ -454,6 +454,18 @@
    "flags": [
     "--cherenkov"
    ]
+  },
+  "sbnd-g4ref-examples": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "original",
+   "events": "sources/sbnd_examples.json",
+   "sensors": "^volOpDetSensitive",
+   "flags": [
+    "--cherenkov",
+    "--scintillation",
+    "--geant4-stock"
+   ]
   }
  }
 }

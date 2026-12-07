@@ -321,6 +321,27 @@ def test_sbnd_s_events_checks_gate_on_the_export_and_report_the_original():
     assert kinds == {("mu-", 800.0): 100, ("e-", 30.0): 100} and len({r["name"] for r in rows}) == 200
 
 
+def test_the_examples_recipe_regenerates_lumen_tpc_0_2_0_s_two_events():
+    """sbnd-g4ref-examples runs what made the events lumen-tpc 0.2.0 downloaded (g4ref-events-tpc-933e631d, their
+    meta): SBND's original GDML (its 720 photons per MeV), a mu- of 800 MeV and an e- of 30 MeV from
+    (-1006.5, 0, 2547) mm along z, seeds 3111009 and 3111011, Cherenkov and scintillation light with Geant4's own
+    photon count and fast/slow split (--geant4-stock); built in lumen-sim it gives the same steps and hits, bit for bit
+    (refs/README.md)."""
+    import json
+
+    from lumen.compare import recipes
+
+    r = recipes.recipe("sbnd-g4ref-examples", (REFERENCES,))
+    assert (r["tool"], r["detector"], r["geometry"]) == ("g4ref", "sbnd", "original")
+    assert r["sensors"] == "^volOpDetSensitive"
+    assert set(r["flags"]) == {"--cherenkov", "--scintillation", "--geant4-stock"}
+    rows = json.loads((Path(REFERENCES).parent / r["events"]).read_text())["rows"]
+    assert [(x["name"], x["particle"], x["mev"], x["vertex_m"], x["direction"], x["seed"]) for x in rows] == [
+        ("sbnd_mu800", "mu-", 800.0, [-1.0065, 0.0, 2.547], [0.0, 0.0, 1.0], 3111009),
+        ("sbnd_e30", "e-", 30.0, [-1.0065, 0.0, 2.547], [0.0, 0.0, 1.0], 3111011),
+    ]
+
+
 def test_no_reference_is_downloaded():
     """Every Geant4 reference the checks and notebooks compare against is built by a recipe in lumen-sim
     (refs/README.md); the one product is LArSoft's, which its user makes: the manifest lists nothing to fetch."""
