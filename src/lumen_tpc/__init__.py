@@ -19,7 +19,7 @@ from lumen.inputs import package
 from lumen_tpc import dune, icarus, larsoft
 
 # the release (pyproject.toml reads it): known without the installed metadata, as with a checkout on PYTHONPATH
-__version__ = "0.2.4"
+__version__ = "0.2.5"
 REFERENCES = Path(__file__).parent / "references.json"
 GDML_DIR = Path(__file__).parent / "gdml"  # the shipped inputs, with their sources (SOURCES.json)
 # name: lumen.DetectorEntry (the recipe, its GDML, the recipe's inputs). Every input ships here, each GDML as published
@@ -48,4 +48,4 @@ DETECTORS: dict[str, DetectorEntry] = {
 
 # the package's prepare (lumen.convert("lumen_tpc:NAME")) and the sha256 of each file a conversion reads: lumen's one
 # input pipeline (lumen.inputs.package); a recipe made from its inputs (lumen.MadeRecipe) is made after the check
-prepare, expected = package(REFERENCES, GDML_DIR)
+prepare, expected = package(GDML_DIR)

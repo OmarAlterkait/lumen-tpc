@@ -11,6 +11,7 @@ python -m lumen.compare reference build sbnd-g4ref-export sbnd-g4ref-original --
 | Recipes | Geometry | Sources |
 |---|---|---|
 | `sbnd-g4ref-export`, `sbnd-g4ref-original` | the overlap-free export of `lumen_tpc:sbnd` (it cut an overlap); SBND's public GDML (shipped in `src/lumen_tpc/gdml/`), its run reported beside the export's | `src/lumen_tpc/sources/sbnd.cfg` |
+| `sbnd-g4ref-examples` (notebook 00's and the README's events) | SBND's public GDML as it is (its scintillation: LArSoft's prescaled 720 photons per MeV), g4ref `--cherenkov --scintillation --geant4-stock` (Geant4 10.7.4's own Cherenkov count and fast/slow split, as lumen-tpc 0.2.0's g4ref) | `sources/sbnd_examples.json`: a mu- of 800 MeV and an e- of 30 MeV from (-1.0065, 0, 2.547) m along z (seeds 3111009, 3111011); regenerates lumen-tpc 0.2.0's downloaded `g4ref-events-tpc-933e631d` (`sbnd_mu800.npz`, `sbnd_e30.npz`), every step and hit the same. Compare with lumen run as Geant4 ran: `runs.config("sbnd", "g4ref")` |
 | `microboone-g4ref-export`, `microboone-g4ref-original` | the export (it cut overlaps); MicroBooNE's public GDML with LArSoft's public optics added (`lumen_tpc.microboone_optics`, the recipe's `prepare` step: Geant4 has no other source of them) | `sources/microboone.cfg` |
 | `dune-fd1-`, `dune-fd1-1x2x6-`, `dune-fd2-`, `dune-ndlar-g4ref-export` | the export, which writes the optics DUNE's GDMLs lack (written as it is: no run on the original) | `sources/<det>.cfg` |
 
@@ -19,12 +20,15 @@ each recipe names the volumes it counts on (its `sensors`: `^volOpDetSensitive` 
 detector's own sensitive volumes). SBND's charge check splits the light at 6.19 eV (the check's `split_ev`, larsim's
 PhotonHitConverter energy).
 
-Fixed inputs, not rebuilt (each file's sha256 in the manifest):
-
-- `g4ref-events-tpc-933e631d` (two Geant4 events of SBND, a muon of 800 MeV and an electron of 30 MeV, the notebooks'
-  examples).
-- The MC gate stores nothing: `python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or `--base REF`) and the working tree
-  on the same GPU, photons and seeds and compares their records bit for bit (lumen's `lumen.compare.mc`).
+Nothing is downloaded: every Geant4 reference the checks and the validation report compare against is built by its
+recipe in lumen-sim. The `events` checks' references too (`sbnd-g4ref-events-export`, `sbnd-g4ref-events-original`):
+each chunk is one Geant4 event, a row of `src/lumen_tpc/sources/sbnd_events.json` (lumen's `tools/g4ref/events.py
+table`: 100 mu- of 800 MeV, then 100 e- of 30 MeV), so `--chunks` picks the events. Those events carry the detector file's physics (the export writes argon's full 24,000
+photons per MeV): the gated `events` checks and notebook 02 compare them with lumen run on the detector's own
+parameters. `sbnd-g4ref-examples`, lumen-tpc 0.2.0's two events rebuilt on the prescaled original GDML, serve notebook
+00's `GEANT4_EVENTS` switch and the README's Geant4 block (with `runs.config("sbnd", "g4ref")`), and gate nothing. The MC gate stores nothing:
+`python -m lumen.compare gate --package lumen_tpc` runs lumen's latest release tag (or `--base REF`) and the working
+tree on the same GPU, photons and seeds and compares their records bit for bit (lumen's `lumen.compare.mc`).
 
 ## The LArSoft cross-check (optional)
 
