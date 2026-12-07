@@ -322,23 +322,6 @@
   ]
  },
  "products": {
-  "g4ref-events-tpc-933e631d": {
-   "files": {
-    "sbnd_mu800.npz": "sha256:0cf1bc28a0ab47460449345d2837602b5e917b3499cc1df38e5b996ec38a6b91",
-    "sbnd_e30.npz": "sha256:70815034e4027eb81abcad902972301321232736947760b971d5e469ae1966cc"
-   },
-   "id": "g4ref-events-tpc-933e631d",
-   "producer": {
-    "tool": "g4ref",
-    "binary_sha256": "933e631d812bced3c1215f1a9dbd5b346d044901048f68a55fa8df1980377dcd",
-    "geant4": "10.7.4",
-    "physics": "a particle gun (one particle per Geant4 event) with G4OpticalPhysics; the charged steps and the hits dumped",
-    "events": "event 0 of chunk 0 of each run, written by lumen.compare.event.extract (steps in m, ns, eV; hits; the sensor table)"
-   },
-   "reduced": "2026-11-19",
-   "url": "https://github.com/OmarAlterkait/lumen-tpc/releases/download/v0.2.0/g4ref-events-tpc-933e631d.tar.gz",
-   "sha256": "sha256:aecf28935d32953c5c605345e4175d379fb7db38232be3ebc917e7c9ad7c58be"
-  },
   "larsoft-sbnd-v10_26_00": {
    "files": [
     "hits.npz",
@@ -470,6 +453,18 @@
    "sensors": "^volOpDetSensitive",
    "flags": [
     "--cherenkov"
+   ]
+  },
+  "sbnd-g4ref-examples": {
+   "tool": "g4ref",
+   "detector": "sbnd",
+   "geometry": "original",
+   "events": "sources/sbnd_examples.json",
+   "sensors": "^volOpDetSensitive",
+   "flags": [
+    "--cherenkov",
+    "--scintillation",
+    "--geant4-stock"
    ]
   }
  }
